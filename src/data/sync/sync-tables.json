@@ -1,0 +1,688 @@
+{
+  "version": 1,
+  "tables": [
+    {
+      "name": "muscle_groups",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "slug",
+        "name",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": false,
+      "pushColumns": [],
+      "owner": null,
+      "position": 1
+    },
+    {
+      "name": "equipment",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "slug",
+        "name",
+        "category",
+        "is_improvised",
+        "default_load_step_kg",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": false,
+      "pushColumns": [],
+      "owner": null,
+      "position": 2
+    },
+    {
+      "name": "exercise_families",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "slug",
+        "name",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": false,
+      "pushColumns": [],
+      "owner": null,
+      "position": 3
+    },
+    {
+      "name": "exercises",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "owner_id",
+        "slug",
+        "name",
+        "instructions",
+        "movement_pattern",
+        "difficulty",
+        "impact",
+        "is_compound",
+        "is_unilateral",
+        "tracks_reps",
+        "tracks_time",
+        "tracks_load",
+        "load_mode",
+        "space_required",
+        "prefers_mat",
+        "family_id",
+        "family_level",
+        "is_active",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "id",
+        "name",
+        "instructions",
+        "movement_pattern",
+        "difficulty",
+        "impact",
+        "is_compound",
+        "is_unilateral",
+        "tracks_reps",
+        "tracks_time",
+        "tracks_load",
+        "load_mode",
+        "space_required",
+        "prefers_mat",
+        "is_active",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": "owner_id",
+      "position": 4
+    },
+    {
+      "name": "exercise_muscles",
+      "key": [
+        "exercise_id",
+        "muscle_group_id"
+      ],
+      "columns": [
+        "exercise_id",
+        "muscle_group_id",
+        "role",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "exercise_id",
+        "muscle_group_id",
+        "role",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": null,
+      "position": 5
+    },
+    {
+      "name": "exercise_equipment",
+      "key": [
+        "exercise_id",
+        "option_group",
+        "equipment_id"
+      ],
+      "columns": [
+        "exercise_id",
+        "option_group",
+        "equipment_id",
+        "min_quantity",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "exercise_id",
+        "option_group",
+        "equipment_id",
+        "min_quantity",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": null,
+      "position": 6
+    },
+    {
+      "name": "exercise_contraindications",
+      "key": [
+        "exercise_id",
+        "body_area"
+      ],
+      "columns": [
+        "exercise_id",
+        "body_area",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "exercise_id",
+        "body_area",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": null,
+      "position": 7
+    },
+    {
+      "name": "profiles",
+      "key": [
+        "user_id"
+      ],
+      "columns": [
+        "user_id",
+        "name",
+        "birth_date",
+        "height_cm",
+        "sex",
+        "experience_level",
+        "onboarding_completed_at",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "name",
+        "birth_date",
+        "height_cm",
+        "sex",
+        "experience_level",
+        "onboarding_completed_at",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": "user_id",
+      "position": 8
+    },
+    {
+      "name": "body_measurements",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "user_id",
+        "weight_kg",
+        "measured_at",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "id",
+        "weight_kg",
+        "measured_at",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": "user_id",
+      "position": 9
+    },
+    {
+      "name": "training_preferences",
+      "key": [
+        "user_id"
+      ],
+      "columns": [
+        "user_id",
+        "goal",
+        "days_per_week",
+        "session_minutes",
+        "training_style",
+        "priority_muscle_ids",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "goal",
+        "days_per_week",
+        "session_minutes",
+        "training_style",
+        "priority_muscle_ids",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": "user_id",
+      "position": 10
+    },
+    {
+      "name": "health_screenings",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "user_id",
+        "answers",
+        "needs_clearance",
+        "clearance_confirmed_at",
+        "consent_version",
+        "consented_at",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "id",
+        "answers",
+        "needs_clearance",
+        "clearance_confirmed_at",
+        "consent_version",
+        "consented_at",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": "user_id",
+      "position": 11
+    },
+    {
+      "name": "user_limitations",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "user_id",
+        "body_area",
+        "notes",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "id",
+        "body_area",
+        "notes",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": "user_id",
+      "position": 12
+    },
+    {
+      "name": "user_exercise_preferences",
+      "key": [
+        "user_id",
+        "exercise_id"
+      ],
+      "columns": [
+        "user_id",
+        "exercise_id",
+        "preference",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "exercise_id",
+        "preference",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": "user_id",
+      "position": 13
+    },
+    {
+      "name": "training_environments",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "user_id",
+        "name",
+        "type",
+        "space",
+        "allows_impact",
+        "is_default",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "id",
+        "name",
+        "type",
+        "space",
+        "allows_impact",
+        "is_default",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": "user_id",
+      "position": 14
+    },
+    {
+      "name": "environment_equipment",
+      "key": [
+        "environment_id",
+        "equipment_id"
+      ],
+      "columns": [
+        "environment_id",
+        "equipment_id",
+        "user_id",
+        "quantity",
+        "available_loads_kg",
+        "load_step_kg",
+        "max_load_kg",
+        "safety_confirmed_at",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "environment_id",
+        "equipment_id",
+        "quantity",
+        "available_loads_kg",
+        "load_step_kg",
+        "max_load_kg",
+        "safety_confirmed_at",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": "user_id",
+      "position": 15
+    },
+    {
+      "name": "workout_plans",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "user_id",
+        "name",
+        "status",
+        "source",
+        "seed",
+        "generator_version",
+        "generation_input",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "id",
+        "name",
+        "status",
+        "source",
+        "seed",
+        "generator_version",
+        "generation_input",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": "user_id",
+      "position": 16
+    },
+    {
+      "name": "workouts",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "user_id",
+        "plan_id",
+        "name",
+        "position",
+        "estimated_minutes",
+        "environment_id",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "id",
+        "plan_id",
+        "name",
+        "position",
+        "estimated_minutes",
+        "environment_id",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": "user_id",
+      "position": 17
+    },
+    {
+      "name": "workout_exercises",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "user_id",
+        "workout_id",
+        "exercise_id",
+        "position",
+        "sets",
+        "tracks_reps",
+        "tracks_time",
+        "tracks_load",
+        "load_mode",
+        "reps_min",
+        "reps_max",
+        "duration_min_s",
+        "duration_max_s",
+        "target_load_kg",
+        "rest_s",
+        "notes",
+        "is_locked",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "id",
+        "workout_id",
+        "exercise_id",
+        "position",
+        "sets",
+        "tracks_reps",
+        "tracks_time",
+        "tracks_load",
+        "load_mode",
+        "reps_min",
+        "reps_max",
+        "duration_min_s",
+        "duration_max_s",
+        "target_load_kg",
+        "rest_s",
+        "notes",
+        "is_locked",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": "user_id",
+      "position": 18
+    },
+    {
+      "name": "workout_sessions",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "user_id",
+        "workout_id",
+        "environment_id",
+        "environment_snapshot",
+        "workout_name_snapshot",
+        "status",
+        "started_at",
+        "finished_at",
+        "notes",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "id",
+        "workout_id",
+        "environment_id",
+        "environment_snapshot",
+        "workout_name_snapshot",
+        "status",
+        "started_at",
+        "finished_at",
+        "notes",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": "user_id",
+      "position": 19
+    },
+    {
+      "name": "session_exercises",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "user_id",
+        "session_id",
+        "exercise_id",
+        "workout_exercise_id",
+        "exercise_name_snapshot",
+        "position",
+        "prescription_snapshot",
+        "effort",
+        "had_pain",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "id",
+        "session_id",
+        "exercise_id",
+        "workout_exercise_id",
+        "exercise_name_snapshot",
+        "position",
+        "prescription_snapshot",
+        "effort",
+        "had_pain",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": "user_id",
+      "position": 20
+    },
+    {
+      "name": "session_sets",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "user_id",
+        "session_exercise_id",
+        "set_number",
+        "is_warmup",
+        "reps",
+        "duration_s",
+        "load_kg",
+        "completed_at",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "id",
+        "session_exercise_id",
+        "set_number",
+        "is_warmup",
+        "reps",
+        "duration_s",
+        "load_kg",
+        "completed_at",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": "user_id",
+      "position": 21
+    },
+    {
+      "name": "progression_suggestions",
+      "key": [
+        "id"
+      ],
+      "columns": [
+        "id",
+        "user_id",
+        "workout_exercise_id",
+        "session_exercise_id",
+        "action",
+        "variable",
+        "current_value",
+        "suggested_value",
+        "suggested_exercise_id",
+        "reason_code",
+        "status",
+        "algorithm_version",
+        "created_at",
+        "updated_at",
+        "deleted_at"
+      ],
+      "push": true,
+      "pushColumns": [
+        "id",
+        "workout_exercise_id",
+        "session_exercise_id",
+        "action",
+        "variable",
+        "current_value",
+        "suggested_value",
+        "suggested_exercise_id",
+        "reason_code",
+        "status",
+        "algorithm_version",
+        "created_at",
+        "deleted_at"
+      ],
+      "owner": "user_id",
+      "position": 22
+    }
+  ],
+  "hash": "ed2376171256dd4f86e83c2479c5faa786d78de6ec917933ad17a4fbb3aa3929"
+}

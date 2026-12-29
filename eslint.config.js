@@ -35,7 +35,13 @@ const layerZones = [
 ];
 
 module.exports = defineConfig([
-  globalIgnores(['dist/*', 'coverage/*', '.expo/*', 'expo-env.d.ts']),
+  globalIgnores([
+    'dist/*',
+    'coverage/*',
+    '.expo/*',
+    'expo-env.d.ts',
+    'src/data/local/migrations/**',
+  ]),
   expoConfig,
   prettierConfig,
   {

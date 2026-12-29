@@ -1,0 +1,636 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "rule": "CTL-01",
+      "description": "só repetições (flexão 3 × 10–15)",
+      "valid": true,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": 10,
+        "reps_max": 15,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-01",
+      "description": "só tempo (bicicleta 1 × 15 min)",
+      "valid": true,
+      "row": {
+        "sets": 1,
+        "rest_s": 60,
+        "tracks_reps": false,
+        "tracks_time": true,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": null,
+        "reps_max": null,
+        "duration_min_s": 900,
+        "duration_max_s": 900,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-01",
+      "description": "repetições + tempo (prancha 3 × 4 de 20 s)",
+      "valid": true,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": true,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": 4,
+        "reps_max": 4,
+        "duration_min_s": 20,
+        "duration_max_s": 20,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-01",
+      "description": "repetições + carga (supino 3 × 8–12, 40 kg)",
+      "valid": true,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": true,
+        "load_mode": "total",
+        "reps_min": 8,
+        "reps_max": 12,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": 40
+      }
+    },
+    {
+      "rule": "CTL-01",
+      "description": "tempo + carga (caminhada do fazendeiro 3 × 40 s, 20 kg)",
+      "valid": true,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": false,
+        "tracks_time": true,
+        "tracks_load": true,
+        "load_mode": "per_side",
+        "reps_min": null,
+        "reps_max": null,
+        "duration_min_s": 40,
+        "duration_max_s": 40,
+        "target_load_kg": 20
+      }
+    },
+    {
+      "rule": "CTL-01",
+      "description": "repetições + tempo + carga",
+      "valid": true,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": true,
+        "tracks_load": true,
+        "load_mode": "total",
+        "reps_min": 8,
+        "reps_max": 12,
+        "duration_min_s": 2,
+        "duration_max_s": 3,
+        "target_load_kg": 20
+      }
+    },
+    {
+      "rule": "CTL-01",
+      "description": "só carga é recusado",
+      "valid": false,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": false,
+        "tracks_time": false,
+        "tracks_load": true,
+        "load_mode": "total",
+        "reps_min": null,
+        "reps_max": null,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": 40
+      }
+    },
+    {
+      "rule": "CTL-01",
+      "description": "nenhum controle é recusado",
+      "valid": false,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": false,
+        "tracks_time": false,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": null,
+        "reps_max": null,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-02",
+      "description": "carga desligada com 0 kg é recusada",
+      "valid": false,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": 8,
+        "reps_max": 12,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": 0
+      }
+    },
+    {
+      "rule": "CTL-02",
+      "description": "tempo desligado com 0 s é recusado",
+      "valid": false,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": 8,
+        "reps_max": 12,
+        "duration_min_s": 0,
+        "duration_max_s": 0,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-02",
+      "description": "repetições desligadas com 0 são recusadas",
+      "valid": false,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": false,
+        "tracks_time": true,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": 0,
+        "reps_max": 0,
+        "duration_min_s": 30,
+        "duration_max_s": 45,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-05",
+      "description": "faixa 8–12 aceita",
+      "valid": true,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": 8,
+        "reps_max": 12,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-05",
+      "description": "faixa 10–10 aceita",
+      "valid": true,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": 10,
+        "reps_max": 10,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-05",
+      "description": "faixa 12–8 recusada",
+      "valid": false,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": 12,
+        "reps_max": 8,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-05",
+      "description": "tempo 30–30 s aceito",
+      "valid": true,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": false,
+        "tracks_time": true,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": null,
+        "reps_max": null,
+        "duration_min_s": 30,
+        "duration_max_s": 30,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-05",
+      "description": "tempo 60–30 s recusado",
+      "valid": false,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": false,
+        "tracks_time": true,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": null,
+        "reps_max": null,
+        "duration_min_s": 60,
+        "duration_max_s": 30,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-06",
+      "description": "0 séries recusado",
+      "valid": false,
+      "row": {
+        "sets": 0,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": 8,
+        "reps_max": 12,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-06",
+      "description": "1 série aceita",
+      "valid": true,
+      "row": {
+        "sets": 1,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": 8,
+        "reps_max": 12,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-06",
+      "description": "10 séries aceitas",
+      "valid": true,
+      "row": {
+        "sets": 10,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": 8,
+        "reps_max": 12,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-06",
+      "description": "11 séries recusado",
+      "valid": false,
+      "row": {
+        "sets": 11,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": 8,
+        "reps_max": 12,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-09",
+      "description": "repetições negativas recusadas",
+      "valid": false,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": -1,
+        "reps_max": 12,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-09",
+      "description": "tempo negativo recusado",
+      "valid": false,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": false,
+        "tracks_time": true,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": null,
+        "reps_max": null,
+        "duration_min_s": -10,
+        "duration_max_s": 30,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-09",
+      "description": "carga negativa recusada",
+      "valid": false,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": true,
+        "load_mode": "total",
+        "reps_min": 8,
+        "reps_max": 12,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": -2.5
+      }
+    },
+    {
+      "rule": "CTL-09",
+      "description": "descanso negativo recusado",
+      "valid": false,
+      "row": {
+        "sets": 3,
+        "rest_s": -1,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": 8,
+        "reps_max": 12,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-10",
+      "description": "repetições ligadas sem faixa recusadas",
+      "valid": false,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": null,
+        "reps_max": null,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-10",
+      "description": "repetições ligadas só com o mínimo recusadas",
+      "valid": false,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": 8,
+        "reps_max": null,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-10",
+      "description": "tempo ligado sem faixa recusado",
+      "valid": false,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": false,
+        "tracks_time": true,
+        "tracks_load": false,
+        "load_mode": null,
+        "reps_min": null,
+        "reps_max": null,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-10",
+      "description": "carga ligada sem meta aceita",
+      "valid": true,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": true,
+        "load_mode": "total",
+        "reps_min": 8,
+        "reps_max": 12,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": null
+      }
+    },
+    {
+      "rule": "CTL-12",
+      "description": "load_mode total",
+      "valid": true,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": true,
+        "load_mode": "total",
+        "reps_min": 8,
+        "reps_max": 12,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": 40
+      }
+    },
+    {
+      "rule": "CTL-12",
+      "description": "load_mode per_side",
+      "valid": true,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": true,
+        "load_mode": "per_side",
+        "reps_min": 8,
+        "reps_max": 12,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": 12
+      }
+    },
+    {
+      "rule": "CTL-12",
+      "description": "load_mode added",
+      "valid": true,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": true,
+        "load_mode": "added",
+        "reps_min": 5,
+        "reps_max": 8,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": 10
+      }
+    },
+    {
+      "rule": "CTL-12",
+      "description": "load_mode assisted",
+      "valid": true,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": true,
+        "load_mode": "assisted",
+        "reps_min": 5,
+        "reps_max": 8,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": 30
+      }
+    },
+    {
+      "rule": "CTL-12",
+      "description": "load_mode desconhecido recusado",
+      "valid": false,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": true,
+        "load_mode": "kg",
+        "reps_min": 8,
+        "reps_max": 12,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": 40
+      }
+    },
+    {
+      "rule": "CTL-12",
+      "description": "carga ligada sem load_mode recusada",
+      "valid": false,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": true,
+        "load_mode": null,
+        "reps_min": 8,
+        "reps_max": 12,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": 40
+      }
+    },
+    {
+      "rule": "CTL-12",
+      "description": "carga desligada com load_mode recusada",
+      "valid": false,
+      "row": {
+        "sets": 3,
+        "rest_s": 60,
+        "tracks_reps": true,
+        "tracks_time": false,
+        "tracks_load": false,
+        "load_mode": "total",
+        "reps_min": 8,
+        "reps_max": 12,
+        "duration_min_s": null,
+        "duration_max_s": null,
+        "target_load_kg": null
+      }
+    }
+  ],
+  "hash": "18c555defe64dcc6542adcad58261128166d067b477fee113d5adb51e7c3877d"
+}

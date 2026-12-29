@@ -27,5 +27,7 @@ jobs:
         run: npm run typecheck
       - name: Formatação
         run: npm run format:check
+      - name: Migrações do SQLite em dia com o schema
+        run: npm run db:check
       - name: Testes
         run: npm test -- --ci --coverage
