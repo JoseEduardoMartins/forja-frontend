@@ -19,11 +19,33 @@ do teste).
 
 | Situação              |  Regras |
 | --------------------- | ------: |
-| coberto               |      20 |
+| coberto               |      31 |
 | falta teste           |       0 |
-| aguarda implementação |     204 |
+| aguarda implementação |     193 |
 | regra ambígua         |       0 |
 | **total**             | **224** |
+
+### Parte do banco já coberta
+
+Estas regras têm teste em mais de um lugar. A parte do banco já tem teste que falha se ela for
+quebrada; a regra passa a `coberto` quando a parte do app ou da RPC também tiver.
+
+| Regra                          | Já coberto no banco (`be/supabase/tests/`)                           | Falta                               |
+| ------------------------------ | -------------------------------------------------------------------- | ----------------------------------- |
+| CTL-01, 02, 05, 06, 09, 10, 12 | `010_controls`: tabela única de casos no treino e na cópia da sessão | Zod do domínio (Fase 4)             |
+| CTL-08                         | `010_controls`: Postgres com `generated/controls-cases.json`         | SQLite (2d) e Zod (Fase 4)          |
+| CTL-11                         | `010_controls`: série recusa valor de controle desligado             | validação no domínio (Fase 4)       |
+| USR-03                         | `020_health`: sem consentimento versionado, não grava                | tela da triagem (Fase 5)            |
+| USR-11                         | `020_health`: limites de dias, duração, nível, objetivo e estilo     | Zod do domínio (Fase 4)             |
+| AMB-06                         | `030_environments`: improvisado exige confirmação                    | disponibilidade no domínio (Fase 4) |
+| AMB-08                         | `030_environments`: índice de um ambiente padrão                     | RPC (2c) e repositório (Fase 3)     |
+| AMB-09                         | `030_environments`: treino e sessão continuam                        | tela do treino (Fase 6)             |
+| AMB-17                         | `070_integrity`: ligação desmarcada pode voltar                      | sincronização (Fase 3)              |
+| EXE-03                         | `050_history`: editar ou excluir treino não muda sessões             | repositório (Fase 7)                |
+| EXE-16                         | `070_integrity`: banco aceita duas sessões em andamento              | tela Hoje (Fase 7)                  |
+| SIN-08, 09                     | `070_integrity`: gatilhos de exclusão e de sessão finalizada         | RPC (2c) e sincronização (Fase 3)   |
+| SIN-10                         | `070_integrity`: séries com o mesmo número são mantidas              | sincronização (Fase 3)              |
+| SIN-11                         | `070_integrity`: índice de um plano ativo                            | RPC (2c) e sincronização (Fase 3)   |
 
 ---
 
@@ -50,22 +72,22 @@ do teste).
 | USR-02 | "Sim" na triagem bloqueia a geração até a confirmação profissional         | Unitário, Componente, E2E | `fe/src/domain/profile/screening.test.ts`, `fe/.maestro/05-triagem-bloqueia.yaml`        | P0  | 4, 5 | aguarda implementação |
 | USR-03 | Dados de saúde só são gravados com consentimento versionado                | Banco, Integração         | `be/supabase/tests/020_health.test.sql`, `fe/tests/integration/health-screening.test.ts` | P0  | 2, 5 | aguarda implementação |
 | USR-04 | Peso atual é a medida mais recente, mesmo com inserção fora de ordem       | Integração                | `fe/tests/integration/body-measurements.test.ts`                                         | P1  |  3   | aguarda implementação |
-| USR-05 | Excluir conta remove todos os dados do usuário e preserva os de outro      | Banco                     | `be/supabase/tests/060_delete_account.test.sql`                                          | P0  |  2   | aguarda implementação |
+| USR-05 | Excluir conta remove todos os dados do usuário e preserva os de outro      | Banco                     | `be/supabase/tests/060_delete_account.test.sql`                                          | P0  |  2   | coberto               |
 
 ### 1.3 Ambientes (`AMB`)
 
-| Código | Regra                                                                                                       | Tipo                   | Arquivo                                                                                         |  P  | Fase | Situação              |
-| ------ | ----------------------------------------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------------- | :-: | :--: | --------------------- |
-| AMB-01 | Mesmo `option_group`: todos os itens são necessários (halteres sem banco: supino com halteres indisponível) | Unitário               | `fe/src/domain/environment/availability.test.ts`                                                | P0  |  4   | aguarda implementação |
-| AMB-02 | Grupos diferentes são alternativas (fita **ou** barra baixa libera a remada invertida)                      | Unitário               | `fe/src/domain/environment/availability.test.ts`                                                | P0  |  4   | aguarda implementação |
-| AMB-03 | Sem requisitos, só corpo e chão: disponível em ambiente vazio                                               | Unitário               | `fe/src/domain/environment/availability.test.ts`                                                | P0  |  4   | aguarda implementação |
-| AMB-04 | Quantidade mínima respeitada (precisa de 2 halteres; com 1, indisponível)                                   | Tabela                 | `fe/src/domain/environment/availability.test.ts`                                                | P1  |  4   | aguarda implementação |
-| AMB-05 | Falta de colchonete não elimina exercício; reduz a prioridade                                               | Unitário               | `fe/src/domain/generator/scoring.test.ts`                                                       | P1  |  4   | aguarda implementação |
-| AMB-06 | Objeto improvisado só conta marcado **e** confirmado como seguro                                            | Tabela, Banco          | `fe/src/domain/environment/availability.test.ts`, `be/supabase/tests/030_environments.test.sql` | P0  | 2, 4 | aguarda implementação |
-| AMB-07 | Espaço e impacto filtram (`allows_impact = false`: nenhum alto impacto)                                     | Propriedade            | `fe/src/domain/environment/availability.test.ts`                                                | P0  |  4   | aguarda implementação |
-| AMB-08 | Apenas um ambiente padrão; definir B desmarca A na mesma transação (aparelho e RPC)                         | Banco, Integração      | `be/supabase/tests/040_sync_push.test.sql`, `fe/tests/integration/environments.test.ts`         | P1  | 2, 3 | aguarda implementação |
-| AMB-09 | Excluir ambiente preserva treino e histórico; treino pede novo ambiente                                     | Banco, Integração      | `be/supabase/tests/030_environments.test.sql`, `fe/tests/integration/environments.test.ts`      | P0  | 2, 6 | aguarda implementação |
-| AMB-10 | Mudar equipamentos marca exercícios indisponíveis e pede confirmação; nada muda sozinho                     | Integração, Componente | `fe/tests/integration/environment-impact.test.ts`                                               | P0  |  6   | aguarda implementação |
+| Código | Regra                                                                                                       | Tipo                   | Arquivo                                                                                                                                |  P  | Fase | Situação              |
+| ------ | ----------------------------------------------------------------------------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | :-: | :--: | --------------------- |
+| AMB-01 | Mesmo `option_group`: todos os itens são necessários (halteres sem banco: supino com halteres indisponível) | Unitário               | `fe/src/domain/environment/availability.test.ts`                                                                                       | P0  |  4   | aguarda implementação |
+| AMB-02 | Grupos diferentes são alternativas (fita **ou** barra baixa libera a remada invertida)                      | Unitário               | `fe/src/domain/environment/availability.test.ts`                                                                                       | P0  |  4   | aguarda implementação |
+| AMB-03 | Sem requisitos, só corpo e chão: disponível em ambiente vazio                                               | Unitário               | `fe/src/domain/environment/availability.test.ts`                                                                                       | P0  |  4   | aguarda implementação |
+| AMB-04 | Quantidade mínima respeitada (precisa de 2 halteres; com 1, indisponível)                                   | Tabela                 | `fe/src/domain/environment/availability.test.ts`                                                                                       | P1  |  4   | aguarda implementação |
+| AMB-05 | Falta de colchonete não elimina exercício; reduz a prioridade                                               | Unitário               | `fe/src/domain/generator/scoring.test.ts`                                                                                              | P1  |  4   | aguarda implementação |
+| AMB-06 | Objeto improvisado só conta marcado **e** confirmado como seguro                                            | Tabela, Banco          | `fe/src/domain/environment/availability.test.ts`, `be/supabase/tests/030_environments.test.sql`                                        | P0  | 2, 4 | aguarda implementação |
+| AMB-07 | Espaço e impacto filtram (`allows_impact = false`: nenhum alto impacto)                                     | Propriedade            | `fe/src/domain/environment/availability.test.ts`                                                                                       | P0  |  4   | aguarda implementação |
+| AMB-08 | Apenas um ambiente padrão; definir B desmarca A na mesma transação (aparelho e RPC)                         | Banco, Integração      | `be/supabase/tests/030_environments.test.sql`, `be/supabase/tests/040_sync_push.test.sql`, `fe/tests/integration/environments.test.ts` | P1  | 2, 3 | aguarda implementação |
+| AMB-09 | Excluir ambiente preserva treino e histórico; treino pede novo ambiente                                     | Banco, Integração      | `be/supabase/tests/030_environments.test.sql`, `fe/tests/integration/environments.test.ts`                                             | P0  | 2, 6 | aguarda implementação |
+| AMB-10 | Mudar equipamentos marca exercícios indisponíveis e pede confirmação; nada muda sozinho                     | Integração, Componente | `fe/tests/integration/environment-impact.test.ts`                                                                                      | P0  |  6   | aguarda implementação |
 
 ### 1.4 Gerador (`GER`)
 
@@ -151,36 +173,36 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 
 ### 1.8 Offline e sincronização (`SIN`)
 
-| Código | Regra                                                                   | Tipo                       | Arquivo                                                                       |  P  | Fase | Situação              |
-| ------ | ----------------------------------------------------------------------- | -------------------------- | ----------------------------------------------------------------------------- | :-: | :--: | --------------------- |
-| SIN-01 | Dado e item da fila gravados juntos ou nenhum                           | Integração                 | `fe/tests/integration/outbox.test.ts`                                         | P0  |  3   | aguarda implementação |
-| SIN-02 | Reenviar a mesma alteração não duplica                                  | Banco, Sincronização       | `be/supabase/tests/040_sync_push.test.sql`, `fe/tests/sync/push.test.ts`      | P0  | 2, 3 | aguarda implementação |
-| SIN-03 | Resposta perdida após gravação no servidor: sem perda nem duplicação    | Sincronização              | `fe/tests/sync/push.test.ts`                                                  | P0  |  3   | aguarda implementação |
-| SIN-04 | Item inválido fica `blocked`; independentes seguem; dependentes esperam | Sincronização              | `fe/tests/sync/push.test.ts`                                                  | P0  |  3   | aguarda implementação |
-| SIN-05 | Interrupção entre páginas retoma sem perder linhas                      | Sincronização              | `fe/tests/sync/pull.test.ts`                                                  | P0  |  3   | aguarda implementação |
-| SIN-06 | Linhas com o mesmo `updated_at` não são puladas                         | Banco, Sincronização       | `be/supabase/tests/041_sync_pull.test.sql`, `fe/tests/sync/pull.test.ts`      | P1  | 2, 3 | aguarda implementação |
-| SIN-07 | Recebimento não sobrescreve alteração local pendente                    | Sincronização              | `fe/tests/sync/pull.test.ts`                                                  | P0  |  3   | aguarda implementação |
-| SIN-08 | Exclusão vence edição em outro aparelho                                 | Banco, Sincronização       | `be/supabase/tests/040_sync_push.test.sql`, `fe/tests/sync/conflicts.test.ts` | P0  | 2, 3 | aguarda implementação |
-| SIN-09 | Sessão finalizada não volta para em andamento                           | Banco, Sincronização       | `be/supabase/tests/040_sync_push.test.sql`, `fe/tests/sync/conflicts.test.ts` | P0  | 2, 3 | aguarda implementação |
-| SIN-10 | Séries de dois aparelhos são mantidas                                   | Sincronização              | `fe/tests/sync/conflicts.test.ts`                                             | P0  |  3   | aguarda implementação |
-| SIN-11 | Dois planos ativos: o último recebido fica ativo, o outro é arquivado   | Banco, Sincronização       | `be/supabase/tests/040_sync_push.test.sql`, `fe/tests/sync/conflicts.test.ts` | P0  | 2, 3 | aguarda implementação |
-| SIN-12 | Token vencido offline mantém acesso e pendências                        | Integração                 | `fe/tests/integration/auth-session.test.ts`                                   | P0  |  3   | aguarda implementação |
-| SIN-13 | Trocar de conta não mistura dados (um SQLite por usuário)               | Integração                 | `fe/tests/integration/account-switch.test.ts`                                 | P0  |  3   | aguarda implementação |
-| SIN-14 | Dois aparelhos convergem para o mesmo estado                            | Sincronização, Propriedade | `fe/tests/sync/convergence.test.ts`                                           | P0  |  3   | aguarda implementação |
+| Código | Regra                                                                   | Tipo                       | Arquivo                                                                                                                   |  P  | Fase | Situação              |
+| ------ | ----------------------------------------------------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------- | :-: | :--: | --------------------- |
+| SIN-01 | Dado e item da fila gravados juntos ou nenhum                           | Integração                 | `fe/tests/integration/outbox.test.ts`                                                                                     | P0  |  3   | aguarda implementação |
+| SIN-02 | Reenviar a mesma alteração não duplica                                  | Banco, Sincronização       | `be/supabase/tests/040_sync_push.test.sql`, `fe/tests/sync/push.test.ts`                                                  | P0  | 2, 3 | aguarda implementação |
+| SIN-03 | Resposta perdida após gravação no servidor: sem perda nem duplicação    | Sincronização              | `fe/tests/sync/push.test.ts`                                                                                              | P0  |  3   | aguarda implementação |
+| SIN-04 | Item inválido fica `blocked`; independentes seguem; dependentes esperam | Sincronização              | `fe/tests/sync/push.test.ts`                                                                                              | P0  |  3   | aguarda implementação |
+| SIN-05 | Interrupção entre páginas retoma sem perder linhas                      | Sincronização              | `fe/tests/sync/pull.test.ts`                                                                                              | P0  |  3   | aguarda implementação |
+| SIN-06 | Linhas com o mesmo `updated_at` não são puladas                         | Banco, Sincronização       | `be/supabase/tests/041_sync_pull.test.sql`, `fe/tests/sync/pull.test.ts`                                                  | P1  | 2, 3 | aguarda implementação |
+| SIN-07 | Recebimento não sobrescreve alteração local pendente                    | Sincronização              | `fe/tests/sync/pull.test.ts`                                                                                              | P0  |  3   | aguarda implementação |
+| SIN-08 | Exclusão vence edição em outro aparelho                                 | Banco, Sincronização       | `be/supabase/tests/070_integrity.test.sql`, `be/supabase/tests/040_sync_push.test.sql`, `fe/tests/sync/conflicts.test.ts` | P0  | 2, 3 | aguarda implementação |
+| SIN-09 | Sessão finalizada não volta para em andamento                           | Banco, Sincronização       | `be/supabase/tests/070_integrity.test.sql`, `be/supabase/tests/040_sync_push.test.sql`, `fe/tests/sync/conflicts.test.ts` | P0  | 2, 3 | aguarda implementação |
+| SIN-10 | Séries de dois aparelhos são mantidas                                   | Sincronização              | `be/supabase/tests/070_integrity.test.sql`, `fe/tests/sync/conflicts.test.ts`                                             | P0  |  3   | aguarda implementação |
+| SIN-11 | Dois planos ativos: o último recebido fica ativo, o outro é arquivado   | Banco, Sincronização       | `be/supabase/tests/070_integrity.test.sql`, `be/supabase/tests/040_sync_push.test.sql`, `fe/tests/sync/conflicts.test.ts` | P0  | 2, 3 | aguarda implementação |
+| SIN-12 | Token vencido offline mantém acesso e pendências                        | Integração                 | `fe/tests/integration/auth-session.test.ts`                                                                               | P0  |  3   | aguarda implementação |
+| SIN-13 | Trocar de conta não mistura dados (um SQLite por usuário)               | Integração                 | `fe/tests/integration/account-switch.test.ts`                                                                             | P0  |  3   | aguarda implementação |
+| SIN-14 | Dois aparelhos convergem para o mesmo estado                            | Sincronização, Propriedade | `fe/tests/sync/convergence.test.ts`                                                                                       | P0  |  3   | aguarda implementação |
 
 ### 1.9 Banco e segurança (`SEG`)
 
-| Código | Regra                                                                            | Tipo      | Arquivo                                                          |  P  | Fase | Situação              |
-| ------ | -------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------- | :-: | :--: | --------------------- |
-| SEG-01 | B não lê, cria, altera nem exclui dados de A, em cada tabela                     | Segurança | `be/supabase/tests/100_rls_isolation.test.sql`                   | P0  |  2   | aguarda implementação |
-| SEG-02 | `sync_push` ignora `user_id` recebido e recusa tabela ou coluna fora da lista    | Segurança | `be/supabase/tests/040_sync_push.test.sql`                       | P0  |  2   | aguarda implementação |
-| SEG-03 | Filho não aponta para dado de outro usuário (FK composta e gatilho de exercício) | Banco     | `be/supabase/tests/101_ownership.test.sql`                       | P0  |  2   | aguarda implementação |
-| SEG-04 | Anônimo não acessa dados pessoais                                                | Segurança | `be/supabase/tests/100_rls_isolation.test.sql`                   | P0  |  2   | aguarda implementação |
-| SEG-05 | Catálogo global só leitura; exercício próprio só do dono                         | Segurança | `be/supabase/tests/102_catalog_access.test.sql`                  | P0  |  2   | aguarda implementação |
-| SEG-06 | Toda tabela exposta tem RLS, inclusive as futuras                                | Segurança | `be/supabase/tests/103_rls_enabled.test.sql`                     | P0  |  2   | aguarda implementação |
-| SEG-07 | Chave de serviço não aparece no app nem no repositório                           | Segurança | `fe/tests/contract/secrets.test.ts`, `be/tests/secrets.test.mjs` | P0  |  1   | coberto               |
-| SEG-08 | Logs não contêm dados pessoais, de saúde ou tokens                               | Unitário  | `fe/src/data/logger.test.ts`                                     | P1  |  9   | aguarda implementação |
-| SEG-09 | Migrações funcionam do zero e a partir da versão anterior com dados              | Banco     | `be/supabase/tests/000_migrations.test.sql` + CI `db reset`      | P0  |  2   | aguarda implementação |
+| Código | Regra                                                                            | Tipo      | Arquivo                                                                                                    |  P  | Fase | Situação              |
+| ------ | -------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------------------------------------------------- | :-: | :--: | --------------------- |
+| SEG-01 | B não lê, cria, altera nem exclui dados de A, em cada tabela                     | Segurança | `be/supabase/tests/100_rls_isolation.test.sql`                                                             | P0  |  2   | coberto               |
+| SEG-02 | `sync_push` ignora `user_id` recebido e recusa tabela ou coluna fora da lista    | Segurança | `be/supabase/tests/040_sync_push.test.sql`                                                                 | P0  |  2   | aguarda implementação |
+| SEG-03 | Filho não aponta para dado de outro usuário (FK composta e gatilho de exercício) | Banco     | `be/supabase/tests/101_ownership.test.sql`                                                                 | P0  |  2   | coberto               |
+| SEG-04 | Anônimo não acessa dados pessoais                                                | Segurança | `be/supabase/tests/100_rls_isolation.test.sql`                                                             | P0  |  2   | coberto               |
+| SEG-05 | Catálogo global só leitura; exercício próprio só do dono                         | Segurança | `be/supabase/tests/102_catalog_access.test.sql`                                                            | P0  |  2   | coberto               |
+| SEG-06 | Toda tabela exposta tem RLS, inclusive as futuras                                | Segurança | `be/supabase/tests/103_rls_enabled.test.sql`                                                               | P0  |  2   | coberto               |
+| SEG-07 | Chave de serviço não aparece no app nem no repositório                           | Segurança | `fe/tests/contract/secrets.test.ts`, `be/tests/secrets.test.mjs`                                           | P0  |  1   | coberto               |
+| SEG-08 | Logs não contêm dados pessoais, de saúde ou tokens                               | Unitário  | `fe/src/data/logger.test.ts`                                                                               | P1  |  9   | aguarda implementação |
+| SEG-09 | Migrações funcionam do zero e a partir da versão anterior com dados              | Banco     | CI `supabase db start` (do zero); teste com dados da versão anterior a partir da primeira versão publicada | P0  |  2   | aguarda implementação |
 
 ---
 
@@ -230,16 +252,16 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | AMB-14 | Em tempo real: exercícios disponíveis, músculos atendidos/limitados/sem opção e até 3 itens que mais ampliariam as opções | Unitário             | `fe/src/domain/environment/suggest-equipment.test.ts`                             | P1  |  4   | aguarda implementação |
 | AMB-15 | Acrescentar equipamento nunca reduz os exercícios disponíveis                                                             | Propriedade          | `fe/src/domain/environment/availability.test.ts`                                  | P0  |  4   | aguarda implementação |
 | AMB-16 | Alerta de segurança aparece no exercício que usa objeto improvisado                                                       | Componente           | `fe/src/features/workouts/ExerciseCard.test.tsx`                                  | P1  |  6   | aguarda implementação |
-| AMB-17 | Reativar um equipamento desmarcado (linha de ligação excluída)                                                            | Sincronização        | `fe/tests/sync/conflicts.test.ts`                                                 | P1  |  3   | aguarda implementação |
+| AMB-17 | Reativar um equipamento desmarcado (linha de ligação excluída)                                                            | Sincronização        | `be/supabase/tests/070_integrity.test.sql`, `fe/tests/sync/conflicts.test.ts`     | P1  |  3   | aguarda implementação |
 | CAT-01 | Catálogo com ≥ 120 exercícios, ≥ 40 só com corpo e chão                                                                   | Unitário             | `be/catalog/catalog.test.ts`                                                      | P0  |  2   | coberto               |
 | CAT-02 | Puxar com barra fixa, elástico e fita; máquinas, polias, barra, halteres e kettlebell presentes                           | Unitário             | `be/catalog/catalog.test.ts`                                                      | P1  |  2   | coberto               |
 | CAT-03 | ≥ 8 famílias com 3+ níveis (flexão, agachamento, afundo, ponte, prancha, remada, barra fixa, tríceps)                     | Unitário             | `be/catalog/catalog.test.ts`                                                      | P0  |  2   | coberto               |
 | CAT-04 | Opções de chão para costas e lombar sem objeto improvisado                                                                | Unitário             | `be/catalog/catalog.test.ts`                                                      | P1  |  2   | coberto               |
 | CAT-05 | Todo exercício tem músculos, dificuldade, impacto, contraindicações e controles padrão válidos                            | Unitário             | `be/catalog/catalog.test.ts`                                                      | P0  |  2   | coberto               |
 | CAT-06 | App e servidor usam os mesmos IDs, gerados da mesma fonte                                                                 | Contrato             | `fe/tests/contract/catalog.contract.test.ts`                                      | P0  |  2   | aguarda implementação |
-| CAT-07 | Seed idempotente: rodar duas vezes não muda nada                                                                          | Banco                | `be/supabase/tests/005_seed.test.sql`                                             | P1  |  2   | aguarda implementação |
+| CAT-07 | Seed idempotente: rodar duas vezes não muda nada                                                                          | Banco                | `be/supabase/tests/005_seed.test.sql`                                             | P1  |  2   | coberto               |
 | CAT-08 | Relatório de cobertura por modelo, músculo e dificuldade é gerado e confere com o domínio                                 | Contrato             | `be/catalog/coverage-report.test.ts`, `fe/tests/contract/coverage-report.test.ts` | P1  | 2, 4 | aguarda implementação |
-| CAT-09 | Exercício com histórico é desativado, não apagado                                                                         | Banco                | `be/supabase/tests/050_history.test.sql`                                          | P1  |  2   | aguarda implementação |
+| CAT-09 | Exercício com histórico é desativado, não apagado                                                                         | Banco                | `be/supabase/tests/050_history.test.sql`                                          | P1  |  2   | coberto               |
 | CAT-10 | Famílias têm níveis em ordem, sem lacunas nem repetição                                                                   | Unitário             | `be/catalog/catalog.test.ts`                                                      | P1  |  2   | coberto               |
 
 ### 2.4 Gerador e cobertura
@@ -285,22 +307,22 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | PRO-43 | Exercício avulso da sessão não recebe sugestão (decisão 11)                           | Unitário    | `fe/src/domain/progression/progression.test.ts`          | P2  |  4   | aguarda implementação |
 | PRO-44 | Aceitar variação troca o exercício pela faixa inicial da nova e mantém o histórico    | Integração  | `fe/tests/integration/suggestions.test.ts`               | P0  |  8   | aguarda implementação |
 | PRO-45 | "Ajustar valor" aplica o valor escolhido pelo usuário                                 | Componente  | `fe/src/features/history/SuggestionCard.test.tsx`        | P1  |  8   | aguarda implementação |
-| PRO-46 | Uma sugestão por exercício da sessão (`session_exercise_id` único)                    | Banco       | `be/supabase/tests/050_history.test.sql`                 | P1  |  2   | aguarda implementação |
+| PRO-46 | Uma sugestão por exercício da sessão (`session_exercise_id` único)                    | Banco       | `be/supabase/tests/050_history.test.sql`                 | P1  |  2   | coberto               |
 
 ### 2.6 Execução
 
-| Código | Regra                                                                              | Tipo                 | Arquivo                                      |  P  | Fase | Situação              |
-| ------ | ---------------------------------------------------------------------------------- | -------------------- | -------------------------------------------- | :-: | :--: | --------------------- |
-| EXE-10 | A sessão copia nome, controles e metas ao iniciar (snapshot), inclusive o ambiente | Integração           | `fe/tests/integration/session.test.ts`       | P0  |  7   | aguarda implementação |
-| EXE-11 | Campos já vêm preenchidos com a última série ou a meta                             | Componente           | `fe/src/features/session/SetEditor.test.tsx` | P1  |  7   | aguarda implementação |
-| EXE-12 | Concluir série inicia o descanso; pular e +15 s funcionam                          | Unitário, Componente | `fe/src/domain/tracking/timer.test.ts`       | P1  |  7   | aguarda implementação |
-| EXE-13 | Toque duplo em "Concluir" grava uma única série                                    | Componente           | `fe/src/features/session/SetEditor.test.tsx` | P0  |  7   | aguarda implementação |
-| EXE-14 | Pular, trocar, adicionar exercício e editar séries já feitas                       | Integração           | `fe/tests/integration/session.test.ts`       | P1  |  7   | aguarda implementação |
-| EXE-15 | Ao reabrir com sessão em andamento, oferece continuar                              | Componente           | `fe/src/features/today/TodayScreen.test.tsx` | P0  |  7   | aguarda implementação |
-| EXE-16 | Duas sessões em andamento após sincronizar: app pede concluir ou descartar uma     | Componente           | `fe/src/features/today/TodayScreen.test.tsx` | P1  |  7   | aguarda implementação |
-| EXE-17 | Exercício sem substituto no outro ambiente é informado e omitido                   | Unitário             | `fe/src/domain/generator/adapt.test.ts`      | P1  |  4   | aguarda implementação |
-| EXE-18 | Histórico mostra a métrica adequada (carga, repetições ou tempo)                   | Unitário             | `fe/src/domain/tracking/metrics.test.ts`     | P2  |  8   | aguarda implementação |
-| EXE-19 | Resumo mostra duração, séries concluídas e recordes                                | Unitário             | `fe/src/domain/tracking/summary.test.ts`     | P2  |  8   | aguarda implementação |
+| Código | Regra                                                                              | Tipo                 | Arquivo                                                                                  |  P  | Fase | Situação              |
+| ------ | ---------------------------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------- | :-: | :--: | --------------------- |
+| EXE-10 | A sessão copia nome, controles e metas ao iniciar (snapshot), inclusive o ambiente | Integração           | `fe/tests/integration/session.test.ts`                                                   | P0  |  7   | aguarda implementação |
+| EXE-11 | Campos já vêm preenchidos com a última série ou a meta                             | Componente           | `fe/src/features/session/SetEditor.test.tsx`                                             | P1  |  7   | aguarda implementação |
+| EXE-12 | Concluir série inicia o descanso; pular e +15 s funcionam                          | Unitário, Componente | `fe/src/domain/tracking/timer.test.ts`                                                   | P1  |  7   | aguarda implementação |
+| EXE-13 | Toque duplo em "Concluir" grava uma única série                                    | Componente           | `fe/src/features/session/SetEditor.test.tsx`                                             | P0  |  7   | aguarda implementação |
+| EXE-14 | Pular, trocar, adicionar exercício e editar séries já feitas                       | Integração           | `fe/tests/integration/session.test.ts`                                                   | P1  |  7   | aguarda implementação |
+| EXE-15 | Ao reabrir com sessão em andamento, oferece continuar                              | Componente           | `fe/src/features/today/TodayScreen.test.tsx`                                             | P0  |  7   | aguarda implementação |
+| EXE-16 | Duas sessões em andamento após sincronizar: app pede concluir ou descartar uma     | Componente           | `be/supabase/tests/070_integrity.test.sql`, `fe/src/features/today/TodayScreen.test.tsx` | P1  |  7   | aguarda implementação |
+| EXE-17 | Exercício sem substituto no outro ambiente é informado e omitido                   | Unitário             | `fe/src/domain/generator/adapt.test.ts`                                                  | P1  |  4   | aguarda implementação |
+| EXE-18 | Histórico mostra a métrica adequada (carga, repetições ou tempo)                   | Unitário             | `fe/src/domain/tracking/metrics.test.ts`                                                 | P2  |  8   | aguarda implementação |
+| EXE-19 | Resumo mostra duração, séries concluídas e recordes                                | Unitário             | `fe/src/domain/tracking/summary.test.ts`                                                 | P2  |  8   | aguarda implementação |
 
 ### 2.7 Sincronização
 
@@ -310,7 +332,7 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | SIN-16 | Falha de rede: nova tentativa com espera crescente (relógio injetado)              | Unitário      | `fe/src/data/sync/backoff.test.ts`               | P1  |  3   | aguarda implementação |
 | SIN-17 | Cursor volta 5 min a cada ciclo; reaplicar a mesma linha é inofensivo              | Sincronização | `fe/tests/sync/pull.test.ts`                     | P0  |  3   | aguarda implementação |
 | SIN-18 | Página e cursor aplicados na mesma transação local                                 | Integração    | `fe/tests/integration/pull-apply.test.ts`        | P0  |  3   | aguarda implementação |
-| SIN-19 | `updated_at` é definido pelo servidor, ignorando o valor enviado                   | Banco         | `be/supabase/tests/040_sync_push.test.sql`       | P0  |  2   | aguarda implementação |
+| SIN-19 | `updated_at` é definido pelo servidor, ignorando o valor enviado                   | Banco         | `be/supabase/tests/070_integrity.test.sql`       | P0  |  2   | coberto               |
 | SIN-20 | Gatilhos: abrir, voltar ao primeiro plano, reconectar, após alteração e manual     | Unitário      | `fe/src/data/sync/scheduler.test.ts`             | P1  |  3   | aguarda implementação |
 | SIN-21 | Indicador: Sincronizado, Salvo neste aparelho, Sincronizando, Precisa de atenção   | Componente    | `fe/src/features/profile/SyncStatus.test.tsx`    | P1  |  3   | aguarda implementação |
 | SIN-22 | Perfil mostra última sincronização, pendências e "Sincronizar agora"               | Componente    | `fe/src/features/profile/ProfileScreen.test.tsx` | P1  |  3   | aguarda implementação |
@@ -326,7 +348,7 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | Código  | Regra                                                                                              | Tipo                   | Arquivo                                                                                |  P  | Fase | Situação              |
 | ------- | -------------------------------------------------------------------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------- | :-: | :--: | --------------------- |
 | SEG-10  | Tokens de sessão em armazenamento seguro                                                           | Integração             | `fe/tests/integration/auth-session.test.ts`                                            | P0  |  3   | aguarda implementação |
-| SEG-11  | `delete_my_account()` só apaga a conta de quem chama                                               | Segurança              | `be/supabase/tests/060_delete_account.test.sql`                                        | P0  |  2   | aguarda implementação |
+| SEG-11  | `delete_my_account()` só apaga a conta de quem chama                                               | Segurança              | `be/supabase/tests/060_delete_account.test.sql`                                        | P0  |  2   | coberto               |
 | SEG-12  | Usuário não lê nem altera dados de outro pela RPC (`sync_push` e `sync_pull`)                      | Segurança              | `be/supabase/tests/040_sync_push.test.sql`, `be/supabase/tests/041_sync_pull.test.sql` | P0  |  2   | aguarda implementação |
 | DAT-01  | Datas gravadas em UTC; "hoje" e calendário no fuso do usuário (testes em São Paulo, virada do dia) | Tabela                 | `fe/src/domain/time/dates.test.ts`                                                     | P1  |  4   | aguarda implementação |
 | DAT-02  | Aniversário em 29/02 conta como 1º/03 em ano comum; anos bissextos                                 | Tabela                 | `fe/src/domain/profile/age.test.ts`                                                    | P1  |  4   | aguarda implementação |
