@@ -63,6 +63,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run lint && npm run typecheck && npm run format:check && npm test",
+    "db:generate": "drizzle-kit generate",
+    "db:check": "drizzle-kit generate && git diff --exit-code -- src/data/local/migrations && test -z \"$(git status --porcelain -- src/data/local/migrations)\"",
     "contracts:copy": "node scripts/copy-contracts.mjs",
     "contracts:check": "node scripts/copy-contracts.mjs --check"
   },
