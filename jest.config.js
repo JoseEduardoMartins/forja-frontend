@@ -9,5 +9,10 @@ module.exports = {
   moduleNameMapper: {
     '\\.css$': '<rootDir>/jest/style-mock.js',
   },
-  collectCoverageFrom: ['src/**/*.{ts,tsx}', '!src/**/index.ts', '!**/*.d.ts'],
+  collectCoverageFrom: [
+    'src/**/*.{ts,tsx}',
+    '!src/**/*.test.{ts,tsx}',
+    '!src/**/index.ts',
+    '!**/*.d.ts',
+  ],
 };

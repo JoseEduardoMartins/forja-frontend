@@ -92,7 +92,7 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['**/*.test.{ts,tsx}', '__tests__/**/*', 'jest/**'],
+    files: ['**/*.test.{ts,tsx}', 'tests/**/*', 'jest/**', 'scripts/**'],
     languageOptions: {
       globals: {
         jest: 'readonly',
@@ -101,7 +101,14 @@ module.exports = defineConfig([
         expect: 'readonly',
         beforeEach: 'readonly',
         afterEach: 'readonly',
+        beforeAll: 'readonly',
+        afterAll: 'readonly',
       },
     },
+  },
+  {
+    // Scripts de linha de comando escrevem no terminal.
+    files: ['scripts/**'],
+    rules: { 'no-console': 'off' },
   },
 ]);
