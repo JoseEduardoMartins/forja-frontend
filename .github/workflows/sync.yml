@@ -1,0 +1,63 @@
+name: Acesso e sincronização
+
+# Roda contra o Supabase local (decisão 33), só quando mudam dados, acesso ou sincronização.
+on:
+  pull_request:
+    paths:
+      - 'src/data/**'
+      - 'src/features/auth/**'
+      - 'tests/sync/**'
+      - 'tests/support/**'
+      - 'jest.sync.config.js'
+      - 'package-lock.json'
+      - '.github/workflows/sync.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: sync-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    name: Testes com o Supabase local
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      # Usa o branch de mesmo nome no forja-backend quando existir (mudanças casadas); senão, main.
+      - name: Escolhe o branch do forja-backend
+        id: backend
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          if git ls-remote --exit-code --heads https://github.com/JoseEduardoMartins/forja-backend.git "$BRANCH" > /dev/null; then
+            echo "ref=$BRANCH" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        with:
+          repository: JoseEduardoMartins/forja-backend
+          ref: ${{ steps.backend.outputs.ref }}
+          path: forja-backend
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            forja-backend/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: forja-backend
+
+      - name: Sobe o Supabase local (banco, autenticação, API e caixa de e-mail)
+        working-directory: forja-backend
+        run: npx supabase start -x storage-api,realtime,studio,edge-runtime,logflare,vector,postgres-meta,imgproxy
+
+      - name: Testes de acesso e sincronização
+        env:
+          FORJA_BACKEND_DIR: forja-backend
+        run: npm run test:sync
