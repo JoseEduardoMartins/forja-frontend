@@ -7,7 +7,8 @@ aumentar, manter ou reduzir a carga.
 Este repositório tem o app (React Native + Expo). O banco, as migrações, a RLS e o seed ficam em
 [`forja-backend`](https://github.com/JoseEduardoMartins/forja-backend).
 
-> **Estado:** Fase 1 (base) — projeto, tema, navegação, qualidade e CI. As telas ainda são esqueletos.
+> **Estado:** Fase 1 (base) concluída — projeto, tema, navegação, qualidade e CI. As telas ainda são
+> esqueletos. Fases seguintes conforme `docs/02-prompt-continuacao.md`.
 
 ## Stack
 
@@ -16,9 +17,9 @@ Este repositório tem o app (React Native + Expo). O banco, as migrações, a RL
 | App            | Expo SDK 58, React Native 0.88, TypeScript 6 (`strict`)    |
 | Navegação      | Expo Router (rotas por arquivos em `app/`)                 |
 | Dados remotos  | Supabase (Postgres, Auth, RLS) + TanStack Query            |
-| Banco local    | `expo-sqlite` + Drizzle ORM (a partir da Fase 4)           |
-| Estado de tela | Zustand (a partir da Fase 6)                               |
-| Formulários    | React Hook Form + Zod (a partir da Fase 4)                 |
+| Banco local    | `expo-sqlite` + Drizzle ORM (a partir da Fase 3)           |
+| Estado de tela | Zustand (a partir da Fase 7)                               |
+| Formulários    | React Hook Form + Zod (a partir da Fase 3)                 |
 | Estilo         | NativeWind 4 (Tailwind 3) com tokens de tema claro/escuro  |
 | Testes         | Jest (`jest-expo`) + React Native Testing Library; Maestro |
 | Qualidade      | ESLint, Prettier, GitHub Actions                           |
@@ -61,12 +62,36 @@ pode lê-las.
 | `npm start`             | Servidor de desenvolvimento (Metro)              |
 | `npm run lint`          | ESLint, sem tolerar avisos                       |
 | `npm run typecheck`     | `tsc --noEmit`                                   |
-| `npm test`              | Testes (Jest)                                    |
+| `npm test`              | Todos os testes do Jest                          |
 | `npm run test:coverage` | Testes com cobertura                             |
 | `npm run format`        | Formata com Prettier                             |
 | `npm run check`         | Lint + tipos + formatação + testes (igual ao CI) |
 
 O CI (`.github/workflows/ci.yml`) roda lint, tipos, formatação e testes a cada PR.
+
+## Testes
+
+Cada regra de negócio tem um código (`CTL-01`, `PRO-12`...) e está na matriz
+[`docs/test-matrix.md`](docs/test-matrix.md), com o tipo de teste, o arquivo e a situação. Todo teste
+traz o código da regra no nome, então `npx jest -t PRO-12` roda só os testes daquela regra.
+
+| Comando                    | O que roda                                                                                   |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| `npm run test:unit`        | Unitários e de componente, junto do código em `src/`                                         |
+| `npm run test:integration` | Integração em `tests/integration/` (rotas; depois, SQLite real)                              |
+| `npm run test:contract`    | Contratos em `tests/contract/`: camadas, chave de serviço e, depois, Zod × banco             |
+| `npm run test:sync`        | Sincronização em `tests/sync/` (a partir da Fase 3)                                          |
+| `npm run test:e2e`         | Jornadas do Maestro em `.maestro/` (a partir da Fase 9; precisa do Maestro e de um emulador) |
+| `npm run test:all`         | Todo o Jest e as jornadas                                                                    |
+
+Os testes de banco (pgTAP) ficam no `forja-backend` (`npm run test:db`).
+
+Regras para escrever testes:
+
+- O valor esperado vem dos documentos em `docs/`, nunca do resultado atual do código.
+- Relógio, UUID e semente entram como parâmetro; nada de data real, espera fixa ou rede externa.
+- Simule só fronteiras (rede, notificações, relógio). Sem snapshots de tela.
+- Proibido `skip`, `todo` ou enfraquecer um teste para ele passar.
 
 ## Arquitetura
 
@@ -77,7 +102,7 @@ src/
   features/             # telas, componentes e hooks por funcionalidade
   data/                 # local (SQLite/Drizzle), remote (Supabase), sync
   ui/                   # componentes base e tokens do tema
-__tests__/              # testes de telas, rotas e UI
+tests/                  # integração, contrato, sincronização e desempenho (unitários ficam junto do código)
 ```
 
 Dependências permitidas: `app → features → domain / data / ui`. O ESLint impõe as fronteiras
