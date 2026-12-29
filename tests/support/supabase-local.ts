@@ -41,21 +41,57 @@ export function fakeEmail(prefix: string) {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}@exemplo.test`;
 }
 
-/** Código de 6 números do último e-mail recebido pelo endereço, na caixa de teste (Mailpit). */
+const wait = (ms: number) => new Promise((resolveWait) => setTimeout(resolveWait, ms));
+
+/** Texto do último e-mail recebido pelo endereço na caixa de teste (Mailpit), ou null. */
+async function lastEmailText(mailpitUrl: string, to: string): Promise<string | null> {
+  const search = (await (
+    await fetch(`${mailpitUrl}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`)
+  ).json()) as { messages?: { ID: string }[] };
+  const id = search.messages?.[0]?.ID;
+  if (!id) return null;
+  const message = (await (await fetch(`${mailpitUrl}/api/v1/message/${id}`)).json()) as {
+    Text: string;
+  };
+  return message.Text;
+}
+
+const codeIn = (text: string | null) => (text ? (/\b(\d{6})\b/.exec(text)?.[1] ?? null) : null);
+
+/** Código de 6 números do último e-mail recebido pelo endereço. */
 export async function lastEmailCode(mailpitUrl: string, to: string): Promise<string> {
+  let text: string | null = null;
   for (let attempt = 0; attempt < 50; attempt += 1) {
-    const search = (await (
-      await fetch(`${mailpitUrl}/api/v1/search?query=${encodeURIComponent(`to:"${to}"`)}`)
-    ).json()) as { messages?: { ID: string }[] };
-    const id = search.messages?.[0]?.ID;
-    if (id) {
-      const message = (await (await fetch(`${mailpitUrl}/api/v1/message/${id}`)).json()) as {
-        Text: string;
-      };
-      const code = /\b(\d{6})\b/.exec(message.Text)?.[1];
-      if (code) return code;
-    }
-    await new Promise((resolveWait) => setTimeout(resolveWait, 100));
+    text = await lastEmailText(mailpitUrl, to);
+    const code = codeIn(text);
+    if (code) return code;
+    await wait(100);
   }
-  throw new Error(`nenhum e-mail com código para ${to}`);
+  throw new Error(
+    text === null
+      ? `nenhum e-mail para ${to}`
+      : `o e-mail para ${to} veio sem código (modelo padrão do Supabase?): ${text.slice(0, 120)}`,
+  );
+}
+
+/**
+ * Espera o Auth local usar o modelo de recuperação com código. O Auth busca o modelo por HTTP no
+ * Kong; logo depois do `supabase start` essa conexão é recusada e sai o modelo padrão, com link e sem
+ * código. Pede recuperações para um usuário fictício até o e-mail trazer o código (até 30 s).
+ */
+export async function waitForRecoveryTemplate(
+  supabase: LocalSupabase,
+  requestReset: (email: string) => Promise<unknown>,
+  signUp: (email: string) => Promise<unknown>,
+): Promise<void> {
+  const email = fakeEmail('aquecimento');
+  await signUp(email);
+  for (let attempt = 0; attempt < 30; attempt += 1) {
+    await requestReset(email);
+    for (let poll = 0; poll < 10; poll += 1) {
+      if (codeIn(await lastEmailText(supabase.mailpitUrl, email))) return;
+      await wait(100);
+    }
+  }
+  throw new Error('o Auth local não passou a usar o modelo de recuperação com código');
 }
