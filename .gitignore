@@ -45,3 +45,7 @@ coverage/
 
 # env (use .env.example como modelo)
 .env
+# @generated expo skills start
+.agents/skills/expo-sqlite
+.claude/skills/expo-sqlite
+# @generated expo skills end

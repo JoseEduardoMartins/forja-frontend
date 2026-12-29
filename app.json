@@ -7,7 +7,7 @@
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
-    "plugins": ["expo-router", "expo-font", "expo-asset"],
+    "plugins": ["expo-router", "expo-font", "expo-asset", "expo-sqlite"],
     "experiments": {
       "typedRoutes": true
     },
