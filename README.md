@@ -84,11 +84,22 @@ traz o código da regra no nome, então `npx jest -t PRO-12` roda só os testes 
 | `npm run test:unit`        | Unitários e de componente, junto do código em `src/`                                         |
 | `npm run test:integration` | Integração em `tests/integration/`: rotas e SQLite real (better-sqlite3, mesmas migrações)   |
 | `npm run test:contract`    | Contratos em `tests/contract/`: camadas, chave de serviço, catálogo, controles e sync        |
-| `npm run test:sync`        | Sincronização em `tests/sync/` (a partir da Fase 3)                                          |
+| `npm run test:sync`        | Acesso e sincronização em `tests/sync/`, contra o Supabase local (veja abaixo)               |
 | `npm run test:e2e`         | Jornadas do Maestro em `.maestro/` (a partir da Fase 9; precisa do Maestro e de um emulador) |
 | `npm run test:all`         | Todo o Jest e as jornadas                                                                    |
 
 Os testes de banco (pgTAP) ficam no `forja-backend` (`npm run test:db`).
+
+`npm test` não usa rede. Os testes de `tests/sync/` falam com o Supabase **local** e recusam qualquer
+outro endereço. Para rodá-los, suba o Supabase no `forja-backend` ao lado:
+
+```bash
+npx supabase start -x storage-api,realtime,studio,edge-runtime,logflare,vector,postgres-meta,imgproxy
+```
+
+O endereço e a chave pública vêm de `npx supabase status` (ou de `SUPABASE_URL`,
+`SUPABASE_PUBLISHABLE_KEY` e `MAILPIT_URL`); os usuários são fictícios, criados pelo cadastro normal.
+No CI, o workflow `sync.yml` faz o mesmo em PRs que mexem em dados, acesso ou sincronização.
 
 Regras para escrever testes:
 
@@ -121,6 +132,17 @@ Dependências permitidas: `app → features → domain / data / ui`. O ESLint im
 
 Além das pastas previstas no documento do produto, há `features/auth` (acesso) e `features/today`
 (tela Hoje).
+
+### Acesso e sessão
+
+- E-mail e senha pelo Supabase Auth, com a chave pública. Criar conta, entrar e recuperar a senha
+  precisam de internet; a recuperação manda um código de 6 números por e-mail, digitado no app.
+- A sessão fica inteira no armazenamento seguro (`expo-secure-store`), em pedaços de até 1.800 bytes
+  (`src/data/auth/chunked-storage.ts`), porque o sistema pode recusar valores maiores.
+- A **conta local** (só o id do último usuário, também no armazenamento seguro) é o que abre o app:
+  com token vencido e sem internet, os dados do aparelho continuam acessíveis. Ao voltar a
+  internet, a sessão é renovada; se o servidor recusar, o app pede login e não apaga nada.
+- Rotas: sem conta, só as telas de acesso; com conta, o app (`Stack.Protected` em `app/_layout.tsx`).
 
 ### Banco local
 
