@@ -96,7 +96,7 @@ export function outboxCount(db: LocalDb, status?: OutboxItem['status']): number 
 }
 
 /** A linha tem envio na fila (pendente ou bloqueado)? O recebimento não a sobrescreve (SIN-07). */
-export function hasQueued(db: LocalDb, name: string, id: string): boolean {
+export function hasQueued(db: Pick<LocalDb, 'select'>, name: string, id: string): boolean {
   return (
     (db
       .select({ n: count() })

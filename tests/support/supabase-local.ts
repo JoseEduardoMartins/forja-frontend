@@ -95,3 +95,29 @@ export async function waitForRecoveryTemplate(
   }
   throw new Error('o Auth local não passou a usar o modelo de recuperação com código');
 }
+
+/**
+ * Comando SQL como administrador do banco LOCAL (psql em `DB_URL`), só para simular o que o app
+ * não pode fazer, como publicar uma versão nova do catálogo global. Recusa banco fora desta máquina.
+ */
+export function localAdminSql(query: string): string {
+  const backend = resolve(
+    process.env.FORJA_BACKEND_DIR ?? join(__dirname, '..', '..', '..', 'forja-backend'),
+  );
+  const dbUrl =
+    process.env.SUPABASE_DB_URL ??
+    (
+      JSON.parse(
+        execFileSync('npx', ['supabase', 'status', '-o', 'json'], {
+          cwd: backend,
+          encoding: 'utf8',
+        }),
+      ) as Record<string, string>
+    ).DB_URL;
+  if (!dbUrl || !LOCAL_HOSTS.has(new URL(dbUrl).hostname)) {
+    throw new Error(`Recusado: ${dbUrl} não é o banco local.`);
+  }
+  return execFileSync('psql', [dbUrl, '-v', 'ON_ERROR_STOP=1', '-tAc', query], {
+    encoding: 'utf8',
+  }).trim();
+}
