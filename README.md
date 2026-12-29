@@ -175,6 +175,26 @@ Além das pastas previstas no documento do produto, há `features/auth` (acesso)
 - Relógio e gerador de ids entram pelo contexto (`LocalContext`), para os testes serem
   determinísticos (`tests/builders/local-context.ts`).
 
+### Sincronizador
+
+`src/data/sync/engine.ts` é o único módulo que troca dados de treino com o Supabase, só pelas RPCs
+`sync_push` e `sync_pull` (`transport.ts`). Cada `sync()` envia a fila e depois recebe as tabelas;
+chamadas durante uma sincronização em andamento recebem o mesmo resultado.
+
+- **Envio** (`push.ts`): lotes de 100, na ordem de gravação. `applied`, `duplicate` e `superseded`
+  tiram o item da fila; `superseded` (exclusão venceu) marca a linha como excluída e recebe a
+  tabela do início, para trazer a versão do servidor. `rejected` bloqueia o item; os itens da mesma
+  linha e os que apontam para ela (chaves estrangeiras do schema) esperam, o resto segue.
+- **Recebimento** (`pull.ts`): páginas de 200, pais antes dos filhos, um cursor por tabela. A cada
+  ciclo o cursor volta 5 min. Página e cursor entram na mesma transação; linha com envio na fila
+  não é sobrescrita.
+- **Falhas**: sem rede, espera 2 s, 4 s, 8 s… até 5 min (`backoff.ts`), e "Sincronizar agora"
+  passa na frente. Sessão recusada para a sincronização sem contar falha nem mexer na fila.
+- Os testes de `tests/sync/` usam dois aparelhos (dois SQLite e duas sessões da mesma conta) contra
+  o Supabase local. O de convergência roda 25 casos (`SYNC_CONVERGENCE_RUNS` muda o número). Um teste
+  publica uma versão nova do catálogo direto no banco **local** (`psql` em `DB_URL`), o que o app
+  não consegue fazer.
+
 ### Tema e acessibilidade
 
 - Cores em `src/ui/theme/tokens.ts`, aplicadas como variáveis CSS (`vars()` do NativeWind) e
