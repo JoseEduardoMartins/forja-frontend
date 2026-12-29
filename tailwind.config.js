@@ -25,6 +25,9 @@ const colors = Object.fromEntries(
 module.exports = {
   content: ['./app/**/*.{js,jsx,ts,tsx}', './src/**/*.{js,jsx,ts,tsx}'],
   presets: [require('nativewind/preset')],
+  // Por classe, e não por `media`: o Perfil permite fixar claro ou escuro, e o NativeWind só aceita a
+  // troca manual nesse modo. As cores vêm das variáveis do tema, então não usamos classes `dark:`.
+  darkMode: 'class',
   theme: {
     extend: {
       colors,

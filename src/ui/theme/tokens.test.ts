@@ -1,8 +1,8 @@
-import { colorTokenNames, colorTokens, cssVariables, toRgbString } from '@/ui/theme/tokens';
-import type { ColorScheme, ColorTokenName, Rgb } from '@/ui/theme/tokens';
+import { colorTokenNames, colorTokens, cssVariables, toRgbString } from './tokens';
+import type { ColorScheme, ColorTokenName, Rgb } from './tokens';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const tailwindConfig = require('../../tailwind.config.js');
+const tailwindConfig = require('../../../tailwind.config.js');
 
 function luminance(rgb: Rgb): number {
   const [r, g, b] = rgb.split(' ').map((channel) => {
@@ -31,11 +31,11 @@ const textPairs: [ColorTokenName, ColorTokenName][] = [
 ];
 
 describe('tokens de cor', () => {
-  it.each<ColorScheme>(['light', 'dark'])('define todos os tokens no tema %s', (scheme) => {
+  it.each<ColorScheme>(['light', 'dark'])('UI-02: define todos os tokens no tema %s', (scheme) => {
     expect(Object.keys(colorTokens[scheme]).sort()).toEqual([...colorTokenNames].sort());
   });
 
-  it('mantém o tailwind.config.js em sincronia com os tokens', () => {
+  it('UI-02: mantém o tailwind.config.js em sincronia com os tokens', () => {
     expect(Object.keys(tailwindConfig.theme.extend.colors).sort()).toEqual(
       [...colorTokenNames].sort(),
     );
@@ -44,7 +44,7 @@ describe('tokens de cor', () => {
   describe.each<ColorScheme>(['light', 'dark'])(
     'contraste no tema %s (WCAG AA, 4,5:1)',
     (scheme) => {
-      it.each(textPairs)('%s sobre %s', (text, background) => {
+      it.each(textPairs)('UI-01: %s sobre %s', (text, background) => {
         expect(
           contrast(colorTokens[scheme][text], colorTokens[scheme][background]),
         ).toBeGreaterThanOrEqual(4.5);
@@ -52,7 +52,7 @@ describe('tokens de cor', () => {
     },
   );
 
-  it('gera variáveis CSS e cores rgb()', () => {
+  it('UI-02: gera variáveis CSS e cores rgb() a partir dos tokens', () => {
     expect(cssVariables('light')['--color-primary']).toBe('194 65 12');
     expect(toRgbString('1 2 3')).toBe('rgb(1, 2, 3)');
   });
