@@ -1,10 +1,14 @@
-/** @type {import('jest').Config} */
+/**
+ * Testes do dia a dia: sem rede e sem Supabase. Os de `tests/sync/` falam com o Supabase local e têm
+ * configuração própria (`jest.sync.config.js`, `npm run test:sync`).
+ * @type {import('jest').Config}
+ */
 module.exports = {
   preset: 'jest-expo',
   setupFilesAfterEnv: ['<rootDir>/jest/setup.ts'],
-  testPathIgnorePatterns: ['/node_modules/', '/.expo/'],
+  testPathIgnorePatterns: ['/node_modules/', '/.expo/', '<rootDir>/tests/sync/'],
   transformIgnorePatterns: [
-    'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|standard-navigation|nativewind|react-native-css-interop)',
+    'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|standard-navigation|nativewind|react-native-css-interop|fast-check|pure-rand)',
   ],
   moduleNameMapper: {
     '\\.css$': '<rootDir>/jest/style-mock.js',

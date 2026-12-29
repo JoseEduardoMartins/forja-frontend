@@ -3,6 +3,7 @@ import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
 
+import { NeedsLoginPrompt } from '@/features/auth/NeedsLogin';
 import { colorTokens, toRgbString, useTheme } from '@/ui';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -20,30 +21,36 @@ export default function TabsLayout() {
   const { colorScheme } = useTheme();
   const tokens = colorTokens[colorScheme];
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: toRgbString(tokens.primary),
-        tabBarInactiveTintColor: toRgbString(tokens['muted-foreground']),
-        tabBarStyle: {
-          backgroundColor: toRgbString(tokens.surface),
-          borderTopColor: toRgbString(tokens.border),
-        },
-      }}
-    >
-      <Tabs.Screen name="index" options={{ title: 'Hoje', tabBarIcon: tabIcon('today-outline') }} />
-      <Tabs.Screen
-        name="workout"
-        options={{ title: 'Meu treino', tabBarIcon: tabIcon('barbell-outline') }}
-      />
-      <Tabs.Screen
-        name="history"
-        options={{ title: 'Histórico', tabBarIcon: tabIcon('calendar-outline') }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{ title: 'Perfil', tabBarIcon: tabIcon('person-circle-outline') }}
-      />
-    </Tabs>
+    <>
+      <NeedsLoginPrompt />
+      <Tabs
+        screenOptions={{
+          headerShown: false,
+          tabBarActiveTintColor: toRgbString(tokens.primary),
+          tabBarInactiveTintColor: toRgbString(tokens['muted-foreground']),
+          tabBarStyle: {
+            backgroundColor: toRgbString(tokens.surface),
+            borderTopColor: toRgbString(tokens.border),
+          },
+        }}
+      >
+        <Tabs.Screen
+          name="index"
+          options={{ title: 'Hoje', tabBarIcon: tabIcon('today-outline') }}
+        />
+        <Tabs.Screen
+          name="workout"
+          options={{ title: 'Meu treino', tabBarIcon: tabIcon('barbell-outline') }}
+        />
+        <Tabs.Screen
+          name="history"
+          options={{ title: 'Histórico', tabBarIcon: tabIcon('calendar-outline') }}
+        />
+        <Tabs.Screen
+          name="profile"
+          options={{ title: 'Perfil', tabBarIcon: tabIcon('person-circle-outline') }}
+        />
+      </Tabs>
+    </>
   );
 }
