@@ -7,7 +7,7 @@ import {
 
 import { AUTH_STORAGE_KEY, type SessionStorage } from '../remote/supabase';
 import type { KeyValueStore } from './key-value-store';
-import { readLocalAccount, writeLocalAccount } from './local-account';
+import { clearLocalAccount, readLocalAccount, writeLocalAccount } from './local-account';
 
 /**
  * Estado de acesso do aparelho.
@@ -83,6 +83,7 @@ function sessionUserId(raw: string | null): string | null {
 
 export function createAuthService({ client, store, sessionStorage }: Deps) {
   let state: AccountState = { status: 'signed_out' };
+  let signingOut = false;
   const listeners = new Set<(state: AccountState) => void>();
 
   const setState = (next: AccountState) => {
@@ -103,7 +104,7 @@ export function createAuthService({ client, store, sessionStorage }: Deps) {
   };
 
   client.auth.onAuthStateChange((event, session) => {
-    if (event === 'SIGNED_OUT' && state.status === 'active') {
+    if (event === 'SIGNED_OUT' && state.status === 'active' && !signingOut) {
       // A biblioteca só remove a sessão quando o servidor recusa a renovação de um token vencido;
       // a falta de rede mantém a sessão. Os dados locais ficam como estão.
       setState({ status: 'needs_login', userId: state.userId });
@@ -190,6 +191,24 @@ export function createAuthService({ client, store, sessionStorage }: Deps) {
         return { ok: false, failure: toAuthFailure(updated.error) };
       }
       return { ok: true, state: await activate(verified.data.session) };
+    },
+
+    /**
+     * Sai da conta neste aparelho: encerra a sessão local (também sem internet) e apaga a conta
+     * local. Quem chama apaga antes o banco do usuário (decisão 21). Outros aparelhos continuam
+     * conectados.
+     */
+    async signOut(): Promise<void> {
+      signingOut = true;
+      try {
+        // Sem internet a biblioteca devolve erro e mantém a sessão: por isso ela é apagada abaixo.
+        await client.auth.signOut({ scope: 'local' }).catch(() => undefined);
+        await sessionStorage.removeItem(AUTH_STORAGE_KEY);
+        await clearLocalAccount(store);
+        setState({ status: 'signed_out' });
+      } finally {
+        signingOut = false;
+      }
     },
 
     /** Liga a renovação automática só com o app em primeiro plano. */

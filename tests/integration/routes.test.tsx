@@ -1,13 +1,18 @@
 import { renderRouter, screen } from 'expo-router/testing-library';
 
 import type { AuthRuntime } from '../../src/features/auth/runtime';
+import type { DataRuntime } from '../../src/features/sync/runtime';
+import { fakeDataRuntime } from '../support/fake-data-runtime';
 import { fakeAuthRuntime } from '../support/fake-auth-runtime';
 
 let mockRuntime: AuthRuntime;
 jest.mock('@/features/auth/runtime', () => ({ getAuthRuntime: () => mockRuntime }));
+let mockData: DataRuntime;
+jest.mock('@/features/sync/runtime', () => ({ getDataRuntime: () => mockData }));
 
 async function openApp(url: string, signedIn: boolean) {
   mockRuntime = (await fakeAuthRuntime({ signedIn })).runtime;
+  mockData = fakeDataRuntime().runtime;
   await renderRouter('./app', { initialUrl: url });
   await screen.findAllByRole('header');
 }
