@@ -5,3 +5,9 @@ dist
 package-lock.json
 AGENTS.md
 docs/0*-prompt-*.md
+
+# gerados pelo drizzle-kit e copiados do forja-backend (conferidos por hash)
+src/data/local/migrations
+src/data/local/catalog.json
+src/data/sync/sync-tables.json
+tests/contract/fixtures/controls-cases.json
