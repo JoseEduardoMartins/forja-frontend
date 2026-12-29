@@ -92,7 +92,7 @@ module.exports = defineConfig([
     },
   },
   {
-    files: ['**/*.test.{ts,tsx}', '__tests__/**/*', 'jest/**'],
+    files: ['**/*.test.{ts,tsx}', 'tests/**/*', 'jest/**', 'scripts/**'],
     languageOptions: {
       globals: {
         jest: 'readonly',
