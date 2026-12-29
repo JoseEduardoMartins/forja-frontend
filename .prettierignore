@@ -4,3 +4,4 @@ dist
 .expo
 package-lock.json
 AGENTS.md
+docs/0*-prompt-*.md
