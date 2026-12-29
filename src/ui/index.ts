@@ -4,6 +4,8 @@ export { Screen } from './components/Screen';
 export type { ScreenProps } from './components/Screen';
 export { EmptyState, ErrorState, LoadingState } from './components/StateViews';
 export { Text } from './components/Text';
+export { TextField } from './components/TextField';
+export type { TextFieldProps } from './components/TextField';
 export type { TextProps, TextVariant } from './components/Text';
 export { cn } from './cn';
 export { ThemeProvider, useTheme } from './theme/ThemeProvider';
