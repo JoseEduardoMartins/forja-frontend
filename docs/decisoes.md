@@ -49,3 +49,13 @@ Documentos de produto, em ordem de precedência (o mais novo vence):
 | 19  | PRO-34 | Se o arredondamento para o passo reduzir mais de 10%, mantém a carga e reduz a meta de repetições ou tempo.                                                                                                                              |
 | 20  | AMB-17 | "Exclusão vence" vale para linhas com UUID; linhas de ligação com chave composta seguem a última alteração recebida, inclusive para reativar.                                                                                            |
 | 21  | SIN-24 | Sair sempre apaga o banco local do usuário, depois de avisar das pendências, oferecer sincronizar e pedir confirmação; cancelar mantém a sessão.                                                                                         |
+
+## Fase 2 (aprovadas em 2026-12-28)
+
+| #   | Assunto                  | Decisão                                                                                                                                                                                                                   |
+| --- | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 22  | Catálogo de uma fonte só | A fonte fica no `forja-backend/catalog/` (TypeScript + Zod), com IDs UUID v5 gerados do slug. Um script gera o seed SQL, o `catalog.json` e o relatório de cobertura; o app guarda uma cópia conferida por versão e hash. |
+| 23  | Relatório de cobertura   | O script do catálogo aplica a regra simples dos grupos de opção. Na Fase 4, um teste confere que o domínio dá o mesmo resultado.                                                                                          |
+| 24  | Índices únicos           | No Postgres: um plano ativo e um ambiente padrão por usuário, mantidos pela RPC. No SQLite, sem índice: o repositório faz a regra valer. Sessão em andamento sem índice em lugar nenhum.                                  |
+| 25  | Detalhes menores         | Gerador recebe um ambiente por dia. Tabelas do catálogo ganham `updated_at` e `deleted_at`. "Execução mais lenta" é `maintain` com código de motivo próprio. Cobertura usa os 11 grupos do documento.                     |
+| 26  | CTL-08 em duas etapas    | Na Fase 2, uma tabela única de casos de controles roda contra o Postgres (backend) e o SQLite (app, cópia conferida por hash). Na Fase 4, o schema Zod do domínio entra no mesmo teste.                                   |

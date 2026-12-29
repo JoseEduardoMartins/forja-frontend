@@ -19,9 +19,9 @@ do teste).
 
 | Situação              |  Regras |
 | --------------------- | ------: |
-| coberto               |      14 |
+| coberto               |      20 |
 | falta teste           |       0 |
-| aguarda implementação |     210 |
+| aguarda implementação |     204 |
 | regra ambígua         |       0 |
 | **total**             | **224** |
 
@@ -231,16 +231,16 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | AMB-15 | Acrescentar equipamento nunca reduz os exercícios disponíveis                                                             | Propriedade          | `fe/src/domain/environment/availability.test.ts`                                  | P0  |  4   | aguarda implementação |
 | AMB-16 | Alerta de segurança aparece no exercício que usa objeto improvisado                                                       | Componente           | `fe/src/features/workouts/ExerciseCard.test.tsx`                                  | P1  |  6   | aguarda implementação |
 | AMB-17 | Reativar um equipamento desmarcado (linha de ligação excluída)                                                            | Sincronização        | `fe/tests/sync/conflicts.test.ts`                                                 | P1  |  3   | aguarda implementação |
-| CAT-01 | Catálogo com ≥ 120 exercícios, ≥ 40 só com corpo e chão                                                                   | Unitário             | `be/catalog/catalog.test.ts`                                                      | P0  |  2   | aguarda implementação |
-| CAT-02 | Puxar com barra fixa, elástico e fita; máquinas, polias, barra, halteres e kettlebell presentes                           | Unitário             | `be/catalog/catalog.test.ts`                                                      | P1  |  2   | aguarda implementação |
-| CAT-03 | ≥ 8 famílias com 3+ níveis (flexão, agachamento, afundo, ponte, prancha, remada, barra fixa, tríceps)                     | Unitário             | `be/catalog/catalog.test.ts`                                                      | P0  |  2   | aguarda implementação |
-| CAT-04 | Opções de chão para costas e lombar sem objeto improvisado                                                                | Unitário             | `be/catalog/catalog.test.ts`                                                      | P1  |  2   | aguarda implementação |
-| CAT-05 | Todo exercício tem músculos, dificuldade, impacto, contraindicações e controles padrão válidos                            | Unitário             | `be/catalog/catalog.test.ts`                                                      | P0  |  2   | aguarda implementação |
+| CAT-01 | Catálogo com ≥ 120 exercícios, ≥ 40 só com corpo e chão                                                                   | Unitário             | `be/catalog/catalog.test.ts`                                                      | P0  |  2   | coberto               |
+| CAT-02 | Puxar com barra fixa, elástico e fita; máquinas, polias, barra, halteres e kettlebell presentes                           | Unitário             | `be/catalog/catalog.test.ts`                                                      | P1  |  2   | coberto               |
+| CAT-03 | ≥ 8 famílias com 3+ níveis (flexão, agachamento, afundo, ponte, prancha, remada, barra fixa, tríceps)                     | Unitário             | `be/catalog/catalog.test.ts`                                                      | P0  |  2   | coberto               |
+| CAT-04 | Opções de chão para costas e lombar sem objeto improvisado                                                                | Unitário             | `be/catalog/catalog.test.ts`                                                      | P1  |  2   | coberto               |
+| CAT-05 | Todo exercício tem músculos, dificuldade, impacto, contraindicações e controles padrão válidos                            | Unitário             | `be/catalog/catalog.test.ts`                                                      | P0  |  2   | coberto               |
 | CAT-06 | App e servidor usam os mesmos IDs, gerados da mesma fonte                                                                 | Contrato             | `fe/tests/contract/catalog.contract.test.ts`                                      | P0  |  2   | aguarda implementação |
 | CAT-07 | Seed idempotente: rodar duas vezes não muda nada                                                                          | Banco                | `be/supabase/tests/005_seed.test.sql`                                             | P1  |  2   | aguarda implementação |
 | CAT-08 | Relatório de cobertura por modelo, músculo e dificuldade é gerado e confere com o domínio                                 | Contrato             | `be/catalog/coverage-report.test.ts`, `fe/tests/contract/coverage-report.test.ts` | P1  | 2, 4 | aguarda implementação |
 | CAT-09 | Exercício com histórico é desativado, não apagado                                                                         | Banco                | `be/supabase/tests/050_history.test.sql`                                          | P1  |  2   | aguarda implementação |
-| CAT-10 | Famílias têm níveis em ordem, sem lacunas nem repetição                                                                   | Unitário             | `be/catalog/catalog.test.ts`                                                      | P1  |  2   | aguarda implementação |
+| CAT-10 | Famílias têm níveis em ordem, sem lacunas nem repetição                                                                   | Unitário             | `be/catalog/catalog.test.ts`                                                      | P1  |  2   | coberto               |
 
 ### 2.4 Gerador e cobertura
 
