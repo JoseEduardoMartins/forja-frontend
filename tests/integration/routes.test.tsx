@@ -1,8 +1,20 @@
 import { renderRouter, screen } from 'expo-router/testing-library';
 
+import type { AuthRuntime } from '../../src/features/auth/runtime';
+import { fakeAuthRuntime } from '../support/fake-auth-runtime';
+
+let mockRuntime: AuthRuntime;
+jest.mock('@/features/auth/runtime', () => ({ getAuthRuntime: () => mockRuntime }));
+
+async function openApp(url: string, signedIn: boolean) {
+  mockRuntime = (await fakeAuthRuntime({ signedIn })).runtime;
+  await renderRouter('./app', { initialUrl: url });
+  await screen.findAllByRole('header');
+}
+
 describe('rotas', () => {
-  it('NAV-01, UI-07: abre na aba Hoje com o título como cabeçalho', async () => {
-    await renderRouter('./app', { initialUrl: '/' });
+  it('NAV-01, UI-07: com conta, abre na aba Hoje com o título como cabeçalho', async () => {
+    await openApp('/', true);
     expect(screen).toHavePathname('/');
     expect(screen.getByRole('header', { name: 'Hoje' })).toBeOnTheScreen();
   });
@@ -11,18 +23,44 @@ describe('rotas', () => {
     ['/workout', 'Meu treino'],
     ['/history', 'Histórico'],
     ['/profile', 'Perfil'],
-    ['/sign-in', 'Entrar'],
-    ['/sign-up', 'Criar conta'],
-    ['/forgot-password', 'Recuperar senha'],
     ['/onboarding', 'Vamos começar'],
-  ])('NAV-01, UI-07: abre %s com o título como cabeçalho', async (url, title) => {
-    await renderRouter('./app', { initialUrl: url });
+  ])('NAV-01, UI-07: com conta, abre %s com o título como cabeçalho', async (url, title) => {
+    await openApp(url, true);
     expect(screen).toHavePathname(url);
     expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
   });
 
+  it.each([
+    ['/sign-in', 'Entrar'],
+    ['/sign-up', 'Criar conta'],
+    ['/forgot-password', 'Recuperar senha'],
+  ])('NAV-01, UI-07: sem conta, abre %s com o título como cabeçalho', async (url, title) => {
+    await openApp(url, false);
+    expect(screen).toHavePathname(url);
+    expect(screen.getByRole('header', { name: title })).toBeOnTheScreen();
+  });
+
+  it.each(['/', '/workout', '/profile', '/onboarding'])(
+    'NAV-03: sem conta, %s leva para Entrar',
+    async (url) => {
+      await openApp(url, false);
+      expect(screen).toHavePathname('/sign-in');
+      expect(screen.getByRole('header', { name: 'Entrar' })).toBeOnTheScreen();
+    },
+  );
+
+  it.each(['/sign-in', '/sign-up', '/forgot-password'])(
+    'NAV-03: com conta, %s leva para Hoje',
+    async (url) => {
+      await openApp(url, true);
+      expect(screen).toHavePathname('/');
+      expect(screen.getByRole('header', { name: 'Hoje' })).toBeOnTheScreen();
+    },
+  );
+
   it('NAV-02: mostra a tela de página não encontrada', async () => {
+    mockRuntime = (await fakeAuthRuntime({ signedIn: true })).runtime;
     await renderRouter('./app', { initialUrl: '/nao-existe' });
-    expect(screen.getByText('Página não encontrada')).toBeOnTheScreen();
+    expect(await screen.findByText('Página não encontrada')).toBeOnTheScreen();
   });
 });
