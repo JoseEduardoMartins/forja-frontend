@@ -9,11 +9,8 @@ import { ProfileScreen } from './ProfileScreen';
 // O tema depende da configuração real do Tailwind (por exemplo, `darkMode`): o NativeWind só
 // permite fixar claro ou escuro quando o CSS do projeto foi compilado com ela.
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const {
-  content: _content,
-  presets: _presets,
-  ...tailwindConfig
-} = require('../../../tailwind.config.js');
+const fullTailwindConfig = require('../../../tailwind.config.js');
+const { content: _content, presets: _presets, ...tailwindConfig } = fullTailwindConfig;
 
 function CurrentScheme() {
   const { colorScheme } = useTheme();

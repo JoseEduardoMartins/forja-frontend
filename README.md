@@ -61,7 +61,7 @@ pode lê-las.
 | ----------------------- | ------------------------------------------------ |
 | `npm start`             | Servidor de desenvolvimento (Metro)              |
 | `npm run lint`          | ESLint, sem tolerar avisos                       |
-| `npm run typecheck`     | `tsc --noEmit`                                   |
+| `npm run typecheck`     | Tipos do app e, à parte, dos testes em `tests/`  |
 | `npm test`              | Todos os testes do Jest                          |
 | `npm run test:coverage` | Testes com cobertura                             |
 | `npm run format`        | Formata com Prettier                             |

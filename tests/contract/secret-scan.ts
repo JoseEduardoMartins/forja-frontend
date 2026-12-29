@@ -57,7 +57,7 @@ export function repositoryFiles(root: string): string[] {
   })
     .split('\n')
     .filter(Boolean);
-  const envFiles = readdirSync(root).filter((name) => name.startsWith('.env'));
+  const envFiles = readdirSync(root).filter((name: string) => name.startsWith('.env'));
   return [...new Set([...listed, ...envFiles])].filter((file) => existsSync(join(root, file)));
 }
 

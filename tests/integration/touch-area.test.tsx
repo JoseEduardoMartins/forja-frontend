@@ -3,17 +3,17 @@ import { join } from 'node:path';
 
 import { render, screen } from 'nativewind/test';
 
-import { Button } from './Button';
-import type { ButtonVariant } from './Button';
+import { Button } from '@/ui/components/Button';
+import type { ButtonVariant } from '@/ui/components/Button';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports
-const tailwindConfig = require('../../../tailwind.config.js');
+const tailwindConfig = require('../../tailwind.config.js');
 
 /**
  * O NativeWind só gera estilos para as classes que encontra. Para medir o botão real, liberamos
  * todas as classes escritas no código do componente: se ele deixar de usar a área mínima, o teste falha.
  */
-const buttonSource = readFileSync(join(__dirname, 'Button.tsx'), 'utf8');
+const buttonSource = readFileSync(join(__dirname, '../../src/ui/components/Button.tsx'), 'utf8');
 const classesInSource = [...buttonSource.matchAll(/'([^']*)'/g)].flatMap((match) =>
   (match[1] ?? '').split(/\s+/).filter(Boolean),
 );

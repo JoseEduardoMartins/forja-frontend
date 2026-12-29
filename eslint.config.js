@@ -101,7 +101,14 @@ module.exports = defineConfig([
         expect: 'readonly',
         beforeEach: 'readonly',
         afterEach: 'readonly',
+        beforeAll: 'readonly',
+        afterAll: 'readonly',
       },
     },
+  },
+  {
+    // Scripts de linha de comando escrevem no terminal.
+    files: ['scripts/**'],
+    rules: { 'no-console': 'off' },
   },
 ]);
