@@ -17,7 +17,7 @@ Este repositório tem o app (React Native + Expo). O banco, as migrações, a RL
 | App            | Expo SDK 58, React Native 0.88, TypeScript 6 (`strict`)    |
 | Navegação      | Expo Router (rotas por arquivos em `app/`)                 |
 | Dados remotos  | Supabase (Postgres, Auth, RLS) + TanStack Query            |
-| Banco local    | `expo-sqlite` + Drizzle ORM (a partir da Fase 3)           |
+| Banco local    | `expo-sqlite` + Drizzle ORM (schema e migrações na Fase 2) |
 | Estado de tela | Zustand (a partir da Fase 7)                               |
 | Formulários    | React Hook Form + Zod (a partir da Fase 3)                 |
 | Estilo         | NativeWind 4 (Tailwind 3) com tokens de tema claro/escuro  |
@@ -57,15 +57,19 @@ pode lê-las.
 
 ## Scripts
 
-| Comando                 | O que faz                                        |
-| ----------------------- | ------------------------------------------------ |
-| `npm start`             | Servidor de desenvolvimento (Metro)              |
-| `npm run lint`          | ESLint, sem tolerar avisos                       |
-| `npm run typecheck`     | Tipos do app e, à parte, dos testes em `tests/`  |
-| `npm test`              | Todos os testes do Jest                          |
-| `npm run test:coverage` | Testes com cobertura                             |
-| `npm run format`        | Formata com Prettier                             |
-| `npm run check`         | Lint + tipos + formatação + testes (igual ao CI) |
+| Comando                   | O que faz                                        |
+| ------------------------- | ------------------------------------------------ |
+| `npm start`               | Servidor de desenvolvimento (Metro)              |
+| `npm run lint`            | ESLint, sem tolerar avisos                       |
+| `npm run typecheck`       | Tipos do app e, à parte, dos testes em `tests/`  |
+| `npm test`                | Todos os testes do Jest                          |
+| `npm run test:coverage`   | Testes com cobertura                             |
+| `npm run format`          | Formata com Prettier                             |
+| `npm run check`           | Lint + tipos + formatação + testes (igual ao CI) |
+| `npm run db:generate`     | Gera a migração do SQLite após mudar o schema    |
+| `npm run db:check`        | Falha se o schema mudou sem migração gerada      |
+| `npm run contracts:copy`  | Copia os contratos do `forja-backend`            |
+| `npm run contracts:check` | Confere se a cópia está igual à do backend       |
 
 O CI (`.github/workflows/ci.yml`) roda lint, tipos, formatação e testes a cada PR.
 
@@ -78,8 +82,8 @@ traz o código da regra no nome, então `npx jest -t PRO-12` roda só os testes 
 | Comando                    | O que roda                                                                                   |
 | -------------------------- | -------------------------------------------------------------------------------------------- |
 | `npm run test:unit`        | Unitários e de componente, junto do código em `src/`                                         |
-| `npm run test:integration` | Integração em `tests/integration/` (rotas; depois, SQLite real)                              |
-| `npm run test:contract`    | Contratos em `tests/contract/`: camadas, chave de serviço e, depois, Zod × banco             |
+| `npm run test:integration` | Integração em `tests/integration/`: rotas e SQLite real (better-sqlite3, mesmas migrações)   |
+| `npm run test:contract`    | Contratos em `tests/contract/`: camadas, chave de serviço, catálogo, controles e sync        |
 | `npm run test:sync`        | Sincronização em `tests/sync/` (a partir da Fase 3)                                          |
 | `npm run test:e2e`         | Jornadas do Maestro em `.maestro/` (a partir da Fase 9; precisa do Maestro e de um emulador) |
 | `npm run test:all`         | Todo o Jest e as jornadas                                                                    |
@@ -117,6 +121,22 @@ Dependências permitidas: `app → features → domain / data / ui`. O ESLint im
 
 Além das pastas previstas no documento do produto, há `features/auth` (acesso) e `features/today`
 (tela Hoje).
+
+### Banco local
+
+- `src/data/local/schema.ts` é o schema Drizzle. As 22 tabelas sincronizadas têm exatamente as
+  colunas do Postgres; os CHECK dos controles são os mesmos. Datas e UUIDs ficam como texto,
+  booleanos como 0/1, `jsonb` e listas como JSON.
+- Também há `sync_outbox` (fila de envio), `sync_cursors` (um cursor por tabela) e `local_meta`.
+- As migrações saem do `drizzle-kit` em `src/data/local/migrations/`. O app aplica a versão
+  embutida (`migrations.js`); os testes aplicam os mesmos `.sql` num SQLite real em memória.
+  Depois de mudar o schema, rode `npm run db:generate`; o CI roda `db:check`.
+- Um banco por usuário (`forja-<id>.db`), para nunca misturar contas no mesmo aparelho.
+- Contratos copiados do `forja-backend`, cada um com hash conferido nos testes:
+  `src/data/local/catalog.json` (catálogo embutido, com os mesmos IDs do servidor),
+  `src/data/sync/sync-tables.json` (tabelas e colunas sincronizadas) e
+  `tests/contract/fixtures/controls-cases.json` (casos aceitos e recusados dos controles). Ao mudar o
+  backend, rode `npm run contracts:copy` com o `forja-backend` ao lado (ou em `FORJA_BACKEND_DIR`).
 
 ### Tema e acessibilidade
 
