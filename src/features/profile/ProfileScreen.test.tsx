@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from 'nativewind/test';
+import { fireEvent, render, screen, StyleSheet } from 'nativewind/test';
 import { Text } from 'react-native';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -39,6 +39,12 @@ function option(name: string) {
 }
 
 describe('ProfileScreen — tema', () => {
+  it('UI-06: o CSS do projeto permite fixar o tema manualmente (darkMode por classe)', async () => {
+    await renderProfile();
+    // O NativeWind só aceita `setColorScheme` com darkMode por classe; no modo `media` ele recusa.
+    expect(StyleSheet.getFlag('darkMode')).toBe('class dark');
+  });
+
   it('UI-06: começa seguindo o sistema', async () => {
     await renderProfile();
     expect(option('Sistema')).toBeSelected();
