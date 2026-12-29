@@ -19,10 +19,10 @@ do teste).
 
 | Situação              |  Regras |
 | --------------------- | ------: |
-| coberto               |       7 |
-| falta teste           |       7 |
-| aguarda implementação |     202 |
-| regra ambígua         |       8 |
+| coberto               |      14 |
+| falta teste           |       0 |
+| aguarda implementação |     210 |
+| regra ambígua         |       0 |
 | **total**             | **224** |
 
 ---
@@ -60,7 +60,7 @@ do teste).
 | AMB-02 | Grupos diferentes são alternativas (fita **ou** barra baixa libera a remada invertida)                      | Unitário               | `fe/src/domain/environment/availability.test.ts`                                                | P0  |  4   | aguarda implementação |
 | AMB-03 | Sem requisitos, só corpo e chão: disponível em ambiente vazio                                               | Unitário               | `fe/src/domain/environment/availability.test.ts`                                                | P0  |  4   | aguarda implementação |
 | AMB-04 | Quantidade mínima respeitada (precisa de 2 halteres; com 1, indisponível)                                   | Tabela                 | `fe/src/domain/environment/availability.test.ts`                                                | P1  |  4   | aguarda implementação |
-| AMB-05 | Falta de colchonete não elimina exercício; reduz a prioridade                                               | Unitário               | `fe/src/domain/generator/scoring.test.ts`                                                       | P1  |  4   | regra ambígua         |
+| AMB-05 | Falta de colchonete não elimina exercício; reduz a prioridade                                               | Unitário               | `fe/src/domain/generator/scoring.test.ts`                                                       | P1  |  4   | aguarda implementação |
 | AMB-06 | Objeto improvisado só conta marcado **e** confirmado como seguro                                            | Tabela, Banco          | `fe/src/domain/environment/availability.test.ts`, `be/supabase/tests/030_environments.test.sql` | P0  | 2, 4 | aguarda implementação |
 | AMB-07 | Espaço e impacto filtram (`allows_impact = false`: nenhum alto impacto)                                     | Propriedade            | `fe/src/domain/environment/availability.test.ts`                                                | P0  |  4   | aguarda implementação |
 | AMB-08 | Apenas um ambiente padrão; definir B desmarca A na mesma transação (aparelho e RPC)                         | Banco, Integração      | `be/supabase/tests/040_sync_push.test.sql`, `fe/tests/integration/environments.test.ts`         | P1  | 2, 3 | aguarda implementação |
@@ -94,7 +94,7 @@ do teste).
 | ------ | --------------------------------------------------------------------------------- | ----------- | ------------------------------------------ | :-: | :--: | --------------------- |
 | COB-01 | Principal vale 1 por série; secundário 0,5 (3 séries: peito 3, tríceps 1,5)       | Unitário    | `fe/src/domain/generator/coverage.test.ts` | P0  |  4   | aguarda implementação |
 | COB-02 | Busca ao menos 4 pontos semanais por grupo, se houver opção e tempo; senão, avisa | Propriedade | `fe/src/domain/generator/coverage.test.ts` | P1  |  4   | aguarda implementação |
-| COB-03 | Cobertura limitada é informada (só colchonete: costas e bíceps não são `good`)    | Unitário    | `fe/src/domain/generator/coverage.test.ts` | P0  |  4   | regra ambígua         |
+| COB-03 | Cobertura limitada é informada (só colchonete: costas e bíceps não são `good`)    | Unitário    | `fe/src/domain/generator/coverage.test.ts` | P0  |  4   | aguarda implementação |
 | COB-04 | Os 11 grupos sempre aparecem, mesmo com `none`                                    | Propriedade | `fe/src/domain/generator/coverage.test.ts` | P1  |  4   | aguarda implementação |
 
 ### 1.6 Progressão (`PRO`)
@@ -121,13 +121,13 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | PRO-15 | Só tempo, 30–45 s, todas em 45 s           | Nova faixa 35–50 s                                                  | Unitário              | P1  |  4   | aguarda implementação |
 | PRO-16 | Prancha 4 repetições × 20 s, tudo completo | 4 × 25 s                                                            | Unitário              | P0  |  4   | aguarda implementação |
 | PRO-17 | Prancha 4 repetições × 30 s, tudo completo | 5 × 30 s                                                            | Unitário              | P1  |  4   | aguarda implementação |
-| PRO-18 | Cardio de 15 min completo                  | 16 min 30 s, limitado à duração da sessão                           | Unitário              | P2  |  4   | regra ambígua         |
+| PRO-18 | Cardio de 15 min completo                  | 16 min 30 s, limitado à duração da sessão                           | Unitário              | P2  |  4   | aguarda implementação |
 | PRO-19 | 25 kg, passo 2,5, 12, 12, 12               | Aumentar (exatamente 10% é permitido)                               | Unitário              | P1  |  4   | aguarda implementação |
 | PRO-20 | 10 kg, passo 2,5, 12, 12, 12               | Manter (passo passa de 10%)                                         | Unitário              | P0  |  4   | aguarda implementação |
 | PRO-21 | 10 kg, passo 2,5, 14, 14, 14               | Aumentar para 12,5 kg                                               | Unitário              | P0  |  4   | aguarda implementação |
 | PRO-22 | Assistência 30 kg, passo 2,5, 12, 12, 12   | Reduzir assistência para 27,5 kg                                    | Unitário              | P0  |  4   | aguarda implementação |
 | PRO-23 | Pesos 10, 12, 16, 20; atual 12; 14, 14, 14 | Próximo: 16 kg                                                      | Unitário              | P1  |  4   | aguarda implementação |
-| PRO-24 | Na carga máxima; 12, 12, 12                | Aumentar repetições, sem passar do máximo                           | Unitário              | P0  |  4   | regra ambígua         |
+| PRO-24 | Na carga máxima; 12, 12, 12                | Aumentar repetições, sem passar do máximo                           | Unitário              | P0  |  4   | aguarda implementação |
 | PRO-25 | Séries de aquecimento                      | Não influenciam                                                     | Unitário              | P1  |  4   | aguarda implementação |
 | PRO-26 | Sessões com controles ou cargas diferentes | Não contam como seguidas                                            | Unitário              | P1  |  4   | aguarda implementação |
 | PRO-27 | Máquina usada em ambientes diferentes      | Cargas não são comparadas                                           | Unitário              | P1  |  4   | aguarda implementação |
@@ -170,17 +170,17 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 
 ### 1.9 Banco e segurança (`SEG`)
 
-| Código | Regra                                                                            | Tipo      | Arquivo                                                           |  P  | Fase | Situação              |
-| ------ | -------------------------------------------------------------------------------- | --------- | ----------------------------------------------------------------- | :-: | :--: | --------------------- |
-| SEG-01 | B não lê, cria, altera nem exclui dados de A, em cada tabela                     | Segurança | `be/supabase/tests/100_rls_isolation.test.sql`                    | P0  |  2   | aguarda implementação |
-| SEG-02 | `sync_push` ignora `user_id` recebido e recusa tabela ou coluna fora da lista    | Segurança | `be/supabase/tests/040_sync_push.test.sql`                        | P0  |  2   | aguarda implementação |
-| SEG-03 | Filho não aponta para dado de outro usuário (FK composta e gatilho de exercício) | Banco     | `be/supabase/tests/101_ownership.test.sql`                        | P0  |  2   | aguarda implementação |
-| SEG-04 | Anônimo não acessa dados pessoais                                                | Segurança | `be/supabase/tests/100_rls_isolation.test.sql`                    | P0  |  2   | aguarda implementação |
-| SEG-05 | Catálogo global só leitura; exercício próprio só do dono                         | Segurança | `be/supabase/tests/102_catalog_access.test.sql`                   | P0  |  2   | aguarda implementação |
-| SEG-06 | Toda tabela exposta tem RLS, inclusive as futuras                                | Segurança | `be/supabase/tests/103_rls_enabled.test.sql`                      | P0  |  2   | aguarda implementação |
-| SEG-07 | Chave de serviço não aparece no app nem no repositório                           | Segurança | `fe/tests/contract/secrets.test.ts`, `be/catalog/secrets.test.ts` | P0  |  1   | falta teste           |
-| SEG-08 | Logs não contêm dados pessoais, de saúde ou tokens                               | Unitário  | `fe/src/data/logger.test.ts`                                      | P1  |  9   | aguarda implementação |
-| SEG-09 | Migrações funcionam do zero e a partir da versão anterior com dados              | Banco     | `be/supabase/tests/000_migrations.test.sql` + CI `db reset`       | P0  |  2   | aguarda implementação |
+| Código | Regra                                                                            | Tipo      | Arquivo                                                          |  P  | Fase | Situação              |
+| ------ | -------------------------------------------------------------------------------- | --------- | ---------------------------------------------------------------- | :-: | :--: | --------------------- |
+| SEG-01 | B não lê, cria, altera nem exclui dados de A, em cada tabela                     | Segurança | `be/supabase/tests/100_rls_isolation.test.sql`                   | P0  |  2   | aguarda implementação |
+| SEG-02 | `sync_push` ignora `user_id` recebido e recusa tabela ou coluna fora da lista    | Segurança | `be/supabase/tests/040_sync_push.test.sql`                       | P0  |  2   | aguarda implementação |
+| SEG-03 | Filho não aponta para dado de outro usuário (FK composta e gatilho de exercício) | Banco     | `be/supabase/tests/101_ownership.test.sql`                       | P0  |  2   | aguarda implementação |
+| SEG-04 | Anônimo não acessa dados pessoais                                                | Segurança | `be/supabase/tests/100_rls_isolation.test.sql`                   | P0  |  2   | aguarda implementação |
+| SEG-05 | Catálogo global só leitura; exercício próprio só do dono                         | Segurança | `be/supabase/tests/102_catalog_access.test.sql`                  | P0  |  2   | aguarda implementação |
+| SEG-06 | Toda tabela exposta tem RLS, inclusive as futuras                                | Segurança | `be/supabase/tests/103_rls_enabled.test.sql`                     | P0  |  2   | aguarda implementação |
+| SEG-07 | Chave de serviço não aparece no app nem no repositório                           | Segurança | `fe/tests/contract/secrets.test.ts`, `be/tests/secrets.test.mjs` | P0  |  1   | coberto               |
+| SEG-08 | Logs não contêm dados pessoais, de saúde ou tokens                               | Unitário  | `fe/src/data/logger.test.ts`                                     | P1  |  9   | aguarda implementação |
+| SEG-09 | Migrações funcionam do zero e a partir da versão anterior com dados              | Banco     | `be/supabase/tests/000_migrations.test.sql` + CI `db reset`      | P0  |  2   | aguarda implementação |
 
 ---
 
@@ -188,21 +188,21 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 
 ### 2.1 Base já implementada (fase 1)
 
-| Código | Regra                                                                                        | Tipo       | Arquivo                                          |  P  | Fase | Situação    |
-| ------ | -------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------ | :-: | :--: | ----------- |
-| UI-01  | Pares de texto e fundo com contraste ≥ 4,5:1 nos dois temas                                  | Unitário   | `fe/__tests__/ui/tokens.test.ts`                 | P1  |  1   | coberto     |
-| UI-02  | Tokens de cor e `tailwind.config.js` em sincronia                                            | Unitário   | `fe/__tests__/ui/tokens.test.ts`                 | P2  |  1   | coberto     |
-| UI-03  | Botão com papel, rótulo e estados desabilitado e ocupado para leitor de tela                 | Componente | `fe/__tests__/ui/Button.test.tsx`                | P1  |  1   | coberto     |
-| UI-04  | Área de toque de pelo menos 48 dp nos botões                                                 | Componente | `fe/src/ui/components/Button.test.tsx`           | P1  |  1   | falta teste |
-| UI-05  | Estados de carregamento, vazio e erro com papel acessível e "Tentar de novo"                 | Componente | `fe/src/ui/components/StateViews.test.tsx`       | P1  |  1   | falta teste |
-| UI-06  | Tema segue o sistema; Perfil fixa claro ou escuro e mostra a escolha sem depender só de cor  | Componente | `fe/src/features/profile/ProfileScreen.test.tsx` | P2  |  1   | falta teste |
-| NAV-01 | Rotas abrem as telas certas (abas, acesso, questionário)                                     | Componente | `fe/__tests__/app/routes.test.tsx`               | P2  |  1   | coberto     |
-| NAV-02 | Rota inexistente mostra "Página não encontrada"                                              | Componente | `fe/__tests__/app/routes.test.tsx`               | P2  |  1   | coberto     |
-| ENV-01 | Variáveis públicas validadas, com mensagem em português                                      | Unitário   | `fe/__tests__/data/env.test.ts`                  | P1  |  1   | coberto     |
-| ARQ-01 | `src/domain` não importa outras camadas, React, Expo, Supabase nem Drizzle                   | Contrato   | `fe/tests/contract/layers.test.ts`               | P1  |  1   | falta teste |
-| ARQ-02 | `src/domain` não usa `Math.random`, `Date.now` nem `new Date()` sem argumento                | Contrato   | `fe/tests/contract/layers.test.ts`               | P1  |  1   | falta teste |
-| ARQ-03 | `data` só usa `domain`; `ui` não usa `features`, `data` nem rotas; `features` não usam rotas | Contrato   | `fe/tests/contract/layers.test.ts`               | P2  |  1   | falta teste |
-| UI-07  | Títulos têm papel de cabeçalho                                                               | Componente | `fe/__tests__/app/routes.test.tsx`               | P2  |  1   | coberto     |
+| Código | Regra                                                                                        | Tipo       | Arquivo                                          |  P  | Fase | Situação |
+| ------ | -------------------------------------------------------------------------------------------- | ---------- | ------------------------------------------------ | :-: | :--: | -------- |
+| UI-01  | Pares de texto e fundo com contraste ≥ 4,5:1 nos dois temas                                  | Unitário   | `fe/src/ui/theme/tokens.test.ts`                 | P1  |  1   | coberto  |
+| UI-02  | Tokens de cor e `tailwind.config.js` em sincronia                                            | Unitário   | `fe/src/ui/theme/tokens.test.ts`                 | P2  |  1   | coberto  |
+| UI-03  | Botão com papel, rótulo e estados desabilitado e ocupado para leitor de tela                 | Componente | `fe/src/ui/components/Button.test.tsx`           | P1  |  1   | coberto  |
+| UI-04  | Área de toque de pelo menos 48 dp nos botões                                                 | Componente | `fe/tests/integration/touch-area.test.tsx`       | P1  |  1   | coberto  |
+| UI-05  | Estados de carregamento, vazio e erro com papel acessível e "Tentar de novo"                 | Componente | `fe/src/ui/components/StateViews.test.tsx`       | P1  |  1   | coberto  |
+| UI-06  | Tema segue o sistema; Perfil fixa claro ou escuro e mostra a escolha sem depender só de cor  | Componente | `fe/src/features/profile/ProfileScreen.test.tsx` | P2  |  1   | coberto  |
+| NAV-01 | Rotas abrem as telas certas (abas, acesso, questionário)                                     | Integração | `fe/tests/integration/routes.test.tsx`           | P2  |  1   | coberto  |
+| NAV-02 | Rota inexistente mostra "Página não encontrada"                                              | Integração | `fe/tests/integration/routes.test.tsx`           | P2  |  1   | coberto  |
+| ENV-01 | Variáveis públicas validadas, com mensagem em português                                      | Unitário   | `fe/src/data/remote/env.test.ts`                 | P1  |  1   | coberto  |
+| ARQ-01 | `src/domain` não importa outras camadas, React, Expo, Supabase nem Drizzle                   | Contrato   | `fe/tests/contract/layers.test.ts`               | P1  |  1   | coberto  |
+| ARQ-02 | `src/domain` não usa `Math.random`, `Date.now` nem `new Date()` sem argumento                | Contrato   | `fe/tests/contract/layers.test.ts`               | P1  |  1   | coberto  |
+| ARQ-03 | `data` só usa `domain`; `ui` não usa `features`, `data` nem rotas; `features` não usam rotas | Contrato   | `fe/tests/contract/layers.test.ts`               | P2  |  1   | coberto  |
+| UI-07  | Títulos têm papel de cabeçalho                                                               | Integração | `fe/tests/integration/routes.test.tsx`           | P2  |  1   | coberto  |
 
 ### 2.2 Controles, usuário e saúde
 
@@ -230,7 +230,7 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | AMB-14 | Em tempo real: exercícios disponíveis, músculos atendidos/limitados/sem opção e até 3 itens que mais ampliariam as opções | Unitário             | `fe/src/domain/environment/suggest-equipment.test.ts`                             | P1  |  4   | aguarda implementação |
 | AMB-15 | Acrescentar equipamento nunca reduz os exercícios disponíveis                                                             | Propriedade          | `fe/src/domain/environment/availability.test.ts`                                  | P0  |  4   | aguarda implementação |
 | AMB-16 | Alerta de segurança aparece no exercício que usa objeto improvisado                                                       | Componente           | `fe/src/features/workouts/ExerciseCard.test.tsx`                                  | P1  |  6   | aguarda implementação |
-| AMB-17 | Reativar um equipamento desmarcado (linha de ligação excluída)                                                            | Sincronização        | `fe/tests/sync/conflicts.test.ts`                                                 | P1  |  3   | regra ambígua         |
+| AMB-17 | Reativar um equipamento desmarcado (linha de ligação excluída)                                                            | Sincronização        | `fe/tests/sync/conflicts.test.ts`                                                 | P1  |  3   | aguarda implementação |
 | CAT-01 | Catálogo com ≥ 120 exercícios, ≥ 40 só com corpo e chão                                                                   | Unitário             | `be/catalog/catalog.test.ts`                                                      | P0  |  2   | aguarda implementação |
 | CAT-02 | Puxar com barra fixa, elástico e fita; máquinas, polias, barra, halteres e kettlebell presentes                           | Unitário             | `be/catalog/catalog.test.ts`                                                      | P1  |  2   | aguarda implementação |
 | CAT-03 | ≥ 8 famílias com 3+ níveis (flexão, agachamento, afundo, ponte, prancha, remada, barra fixa, tríceps)                     | Unitário             | `be/catalog/catalog.test.ts`                                                      | P0  |  2   | aguarda implementação |
@@ -258,7 +258,7 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | GER-26 | Plano guarda `seed`, `generator_version` e `generation_input`                                               | Unitário    | `fe/src/domain/generator/regression.test.ts`         | P0  |  4   | aguarda implementação |
 | GER-27 | "Gerar outro" usa nova semente e só substitui após a prévia                                                 | Integração  | `fe/tests/integration/plans.test.ts`                 | P1  |  6   | aguarda implementação |
 | GER-28 | "Trocar exercício" sorteia do mesmo padrão e músculo                                                        | Unitário    | `fe/src/domain/generator/swap.test.ts`               | P1  |  4   | aguarda implementação |
-| GER-29 | Estilo de treino (`balanced`, `weights`, `calisthenics`) e preferência por exercícios com carga progressiva | Unitário    | `fe/src/domain/generator/scoring.test.ts`            | P1  |  4   | regra ambígua         |
+| GER-29 | Estilo de treino (`balanced`, `weights`, `calisthenics`) e preferência por exercícios com carga progressiva | Unitário    | `fe/src/domain/generator/scoring.test.ts`            | P1  |  4   | aguarda implementação |
 | GER-30 | Poucas opções: repete em dias diferentes, nunca no mesmo dia; varia antes na família                        | Propriedade | `fe/src/domain/generator/generator.property.test.ts` | P1  |  4   | aguarda implementação |
 | GER-31 | Cada dia pode ter um ambiente; o filtro usa o ambiente do dia                                               | Propriedade | `fe/src/domain/generator/generator.property.test.ts` | P0  |  4   | aguarda implementação |
 | GER-32 | Carga sugerida existe no ambiente e respeita o máximo                                                       | Propriedade | `fe/src/domain/generator/generator.property.test.ts` | P0  |  4   | aguarda implementação |
@@ -273,7 +273,7 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | PRO-31 | Carga + tempo: aumenta a carga e o tempo volta ao mínimo                              | Unitário    | `fe/src/domain/progression/progression.test.ts`          | P1  |  4   | aguarda implementação |
 | PRO-32 | Os três controles: aumenta a carga e mantém tempo e repetições                        | Unitário    | `fe/src/domain/progression/progression.test.ts`          | P1  |  4   | aguarda implementação |
 | PRO-33 | Só tempo em isometria acima de 60 s: sugere variação                                  | Unitário    | `fe/src/domain/progression/progression.test.ts`          | P1  |  4   | aguarda implementação |
-| PRO-34 | Redução de 5% a 10%, arredondada para baixo no passo; sem passo cabível, reduz a meta | Unitário    | `fe/src/domain/progression/progression.test.ts`          | P0  |  4   | regra ambígua         |
+| PRO-34 | Redução de 5% a 10%, arredondada para baixo no passo; sem passo cabível, reduz a meta | Unitário    | `fe/src/domain/progression/progression.test.ts`          | P0  |  4   | aguarda implementação |
 | PRO-35 | Sem carga definida, usa a menor carga das séries concluídas                           | Unitário    | `fe/src/domain/progression/progression.test.ts`          | P1  |  4   | aguarda implementação |
 | PRO-36 | Difícil demais sem carga para reduzir: nível anterior da família                      | Unitário    | `fe/src/domain/progression/progression.test.ts`          | P1  |  4   | aguarda implementação |
 | PRO-37 | Calistenia: no limite de repetições ou tempo, próximo nível da família                | Unitário    | `fe/src/domain/progression/progression.test.ts`          | P1  |  4   | aguarda implementação |
@@ -315,7 +315,7 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | SIN-21 | Indicador: Sincronizado, Salvo neste aparelho, Sincronizando, Precisa de atenção   | Componente    | `fe/src/features/profile/SyncStatus.test.tsx`    | P1  |  3   | aguarda implementação |
 | SIN-22 | Perfil mostra última sincronização, pendências e "Sincronizar agora"               | Componente    | `fe/src/features/profile/ProfileScreen.test.tsx` | P1  |  3   | aguarda implementação |
 | SIN-23 | Falta de internet nunca bloqueia nem interrompe um treino                          | E2E           | `fe/.maestro/03-offline.yaml`                    | P0  |  7   | aguarda implementação |
-| SIN-24 | Sair com pendências: avisa, oferece sincronizar e só apaga com confirmação         | Componente    | `fe/src/features/profile/SignOut.test.tsx`       | P0  |  3   | regra ambígua         |
+| SIN-24 | Sair com pendências: avisa, oferece sincronizar e só apaga com confirmação         | Componente    | `fe/src/features/profile/SignOut.test.tsx`       | P0  |  3   | aguarda implementação |
 | SIN-25 | Atualização do catálogo global chega pela sincronização                            | Sincronização | `fe/tests/sync/pull.test.ts`                     | P1  |  3   | aguarda implementação |
 | SIN-26 | Ativar plano arquiva os demais na mesma transação da RPC                           | Banco         | `be/supabase/tests/040_sync_push.test.sql`       | P0  |  2   | aguarda implementação |
 | SIN-27 | `processed_mutations` e a alteração ocorrem na mesma transação                     | Banco         | `be/supabase/tests/040_sync_push.test.sql`       | P0  |  2   | aguarda implementação |
@@ -356,15 +356,18 @@ As jornadas são executadas na fase 9, mas cada uma nasce na fase da funcionalid
 
 ---
 
-## 4. Regras ambíguas (precisam de decisão)
+## 4. Regras que eram ambíguas (decididas em 2026-12-28)
 
-| Código | Dúvida                                                                                                                         | Proposta                                                                                                                                                                                                                       |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| AMB-05 | Quanto cai a prioridade de exercício deitado ou ajoelhado sem colchonete?                                                      | Peso × 0,5 no sorteio                                                                                                                                                                                                          |
-| COB-03 | O que separa `good`, `limited` e `none`? Só com colchonete há exercícios de chão para costas, então os pontos podem chegar a 4 | `none`: nenhum exercício disponível tem o grupo como principal. `limited`: tem, mas faltam os padrões essenciais do grupo (costas e bíceps: puxar) ou não chega a 4 pontos. `good`: chega a 4 pontos com os padrões essenciais |
-| GER-29 | Quanto pesa "preferir exercícios com carga progressiva" e cada `training_style`?                                               | `balanced` com equipamento: com carga × 1,5; `weights`: com carga × 2; `calisthenics`: sem carga × 2                                                                                                                           |
-| PRO-18 | "Limitado à duração da sessão" é `session_minutes` das preferências?                                                           | Sim                                                                                                                                                                                                                            |
-| PRO-24 | Na carga máxima, quanto aumentam as repetições?                                                                                | Igual a "só repetições": +2 na faixa; acima de 20, variação mais difícil                                                                                                                                                       |
-| PRO-34 | Se o passo arredondado reduzir mais de 10% (10 kg → 7,5 kg), reduz a carga ou a meta?                                          | Reduz a meta de repetições ou tempo e mantém a carga                                                                                                                                                                           |
-| AMB-17 | "Exclusão vence" impede marcar de novo um equipamento desmarcado                                                               | Exclusão vence só em linhas com UUID; linhas de ligação seguem a última alteração recebida                                                                                                                                     |
-| SIN-24 | Sair: o original manda limpar os dados; a continuação só apaga com confirmação                                                 | Sair sempre apaga o banco local do usuário, depois de avisar, oferecer sincronizar e confirmar; cancelar mantém a sessão                                                                                                       |
+Aprovadas pelo usuário; registradas em [`decisoes.md`](decisoes.md), decisões 14 a 21. Os testes
+de cada uma seguem a decisão.
+
+| Código | Dúvida                                                                                                                         | Decisão                                                                                                                                                                                                                             |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AMB-05 | Quanto cai a prioridade de exercício deitado ou ajoelhado sem colchonete?                                                      | #14: Peso × 0,5 no sorteio                                                                                                                                                                                                          |
+| COB-03 | O que separa `good`, `limited` e `none`? Só com colchonete há exercícios de chão para costas, então os pontos podem chegar a 4 | #15: `none`: nenhum exercício disponível tem o grupo como principal. `limited`: tem, mas faltam os padrões essenciais do grupo (costas e bíceps: puxar) ou não chega a 4 pontos. `good`: chega a 4 pontos com os padrões essenciais |
+| GER-29 | Quanto pesa "preferir exercícios com carga progressiva" e cada `training_style`?                                               | #16: `balanced` com equipamento: com carga × 1,5; `weights`: com carga × 2; `calisthenics`: sem carga × 2                                                                                                                           |
+| PRO-18 | "Limitado à duração da sessão" é `session_minutes` das preferências?                                                           | #17: Sim                                                                                                                                                                                                                            |
+| PRO-24 | Na carga máxima, quanto aumentam as repetições?                                                                                | #18: Igual a "só repetições": +2 na faixa; acima de 20, variação mais difícil                                                                                                                                                       |
+| PRO-34 | Se o passo arredondado reduzir mais de 10% (10 kg → 7,5 kg), reduz a carga ou a meta?                                          | #19: Reduz a meta de repetições ou tempo e mantém a carga                                                                                                                                                                           |
+| AMB-17 | "Exclusão vence" impede marcar de novo um equipamento desmarcado                                                               | #20: Exclusão vence só em linhas com UUID; linhas de ligação seguem a última alteração recebida                                                                                                                                     |
+| SIN-24 | Sair: o original manda limpar os dados; a continuação só apaga com confirmação                                                 | #21: Sair sempre apaga o banco local do usuário, depois de avisar, oferecer sincronizar e confirmar; cancelar mantém a sessão                                                                                                       |
