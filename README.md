@@ -160,6 +160,21 @@ Além das pastas previstas no documento do produto, há `features/auth` (acesso)
   `tests/contract/fixtures/controls-cases.json` (casos aceitos e recusados dos controles). Ao mudar o
   backend, rode `npm run contracts:copy` com o `forja-backend` ao lado (ou em `FORJA_BACKEND_DIR`).
 
+### Repositórios e fila de envio
+
+- As telas só falam com os repositórios de `src/data/repositories/` (perfil, preferências, medidas e
+  ambientes). Cada gravação roda em uma transação que grava a linha **e** põe o item em
+  `sync_outbox`: os dois entram juntos ou nenhum entra (`write` em `src/data/local/context.ts`).
+- O repositório confere as mesmas regras do Postgres antes de gravar, para nada ficar bloqueado na
+  fila por uma regra conhecida. Um ambiente padrão só: marcar outro desmarca o anterior na mesma
+  transação.
+- Excluir preenche `deleted_at` e põe `delete` na fila; a linha só some quando o servidor confirmar.
+- `src/data/sync/tables.ts` converte entre o SQLite (propriedades do Drizzle) e o servidor (nomes de
+  coluna), sempre pelo contrato `sync-tables.json`. O envio leva só as colunas permitidas, sem dono
+  nem `updated_at`, que o servidor define.
+- Relógio e gerador de ids entram pelo contexto (`LocalContext`), para os testes serem
+  determinísticos (`tests/builders/local-context.ts`).
+
 ### Tema e acessibilidade
 
 - Cores em `src/ui/theme/tokens.ts`, aplicadas como variáveis CSS (`vars()` do NativeWind) e

@@ -3,7 +3,12 @@ import { PASSWORD_MIN_LENGTH, signUpSchema } from '../../src/features/auth/schem
 import { AUTH_STORAGE_KEY } from '../../src/data/remote/supabase';
 import { openAuthDevice } from '../support/auth-device';
 import { memorySecureStore } from '../support/memory-secure-store';
-import { fakeEmail, lastEmailCode, localSupabase } from '../support/supabase-local';
+import {
+  fakeEmail,
+  lastEmailCode,
+  localSupabase,
+  waitForRecoveryTemplate,
+} from '../support/supabase-local';
 
 // Acesso contra o Supabase Auth local de verdade, com usuários fictícios.
 const supabase = localSupabase();
@@ -53,6 +58,11 @@ describe('acesso no Supabase local', () => {
   });
 
   it('ACE-02: recupera a senha com o código do e-mail; código errado é recusado', async () => {
+    await waitForRecoveryTemplate(
+      supabase,
+      (email) => newDevice().service.requestPasswordReset(email),
+      (email) => newDevice().service.signUp(email, 'senha-de-teste-1'),
+    );
     const email = fakeEmail('recupera');
     await newDevice().service.signUp(email, 'senha-antiga-1');
 
@@ -71,7 +81,7 @@ describe('acesso no Supabase local', () => {
       ok: false,
       failure: 'invalid_credentials',
     });
-  });
+  }, 60_000);
 
   it('SIN-28: sessão encerrada em outro aparelho pede login aqui, sem perder a conta local', async () => {
     const email = fakeEmail('revogada');
