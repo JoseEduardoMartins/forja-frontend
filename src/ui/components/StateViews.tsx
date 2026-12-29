@@ -52,15 +52,23 @@ export function ErrorState({
   onRetry,
 }: Partial<MessageProps> & { onRetry?: () => void }) {
   return (
-    <View accessibilityRole="alert" className="flex-1 items-center justify-center gap-3 px-4">
-      <Text variant="heading" className="text-center">
-        {title}
-      </Text>
-      {description ? (
-        <Text variant="muted" className="text-center">
-          {description}
+    <View className="flex-1 items-center justify-center gap-3 px-4">
+      {/* Título e descrição formam um só alerta para o leitor de tela; o botão fica fora, focável sozinho. */}
+      <View
+        accessible
+        accessibilityRole="alert"
+        accessibilityLiveRegion="assertive"
+        className="items-center gap-3"
+      >
+        <Text variant="heading" className="text-center">
+          {title}
         </Text>
-      ) : null}
+        {description ? (
+          <Text variant="muted" className="text-center">
+            {description}
+          </Text>
+        ) : null}
+      </View>
       {onRetry ? <Button label="Tentar de novo" variant="secondary" onPress={onRetry} /> : null}
     </View>
   );
