@@ -19,11 +19,11 @@ do teste).
 
 | Situação              |  Regras |
 | --------------------- | ------: |
-| coberto               |      77 |
+| coberto               |      88 |
 | falta teste           |       0 |
-| aguarda implementação |     160 |
+| aguarda implementação |     150 |
 | regra ambígua         |       0 |
-| **total**             | **237** |
+| **total**             | **238** |
 
 ### Parte do banco já coberta
 
@@ -54,8 +54,8 @@ quebrada; a regra passa a `coberto` quando a parte do app ou da RPC também tive
 | ------ | ------------------------------------------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------- | :-: | :--: | --------------------- |
 | CTL-01 | Repetições ou tempo deve estar ligado (só carga ou nenhum: recusado; 6 combinações aceitas) | Tabela, Banco   | `fe/src/domain/tracking/controls.test.ts`, `be/supabase/tests/010_controls.test.sql`     | P0  | 2, 4 | aguarda implementação |
 | CTL-02 | Controle desligado é gravado como `NULL`, nunca `0`                                         | Unitário, Banco | `fe/src/domain/tracking/controls.test.ts`, `be/supabase/tests/010_controls.test.sql`     | P0  | 2, 4 | aguarda implementação |
-| CTL-03 | Repetições + tempo: tempo por repetição (3 × 4 × 20 s = 240 s)                              | Unitário        | `fe/src/domain/tracking/execution-time.test.ts`                                          | P0  |  4   | aguarda implementação |
-| CTL-04 | Só tempo: tempo por série (3 × 40 s = 120 s)                                                | Unitário        | `fe/src/domain/tracking/execution-time.test.ts`                                          | P0  |  4   | aguarda implementação |
+| CTL-03 | Repetições + tempo: tempo por repetição (3 × 4 × 20 s = 240 s)                              | Unitário        | `fe/src/domain/tracking/execution-time.test.ts`                                          | P0  |  4   | coberto               |
+| CTL-04 | Só tempo: tempo por série (3 × 40 s = 120 s)                                                | Unitário        | `fe/src/domain/tracking/execution-time.test.ts`                                          | P0  |  4   | coberto               |
 | CTL-05 | Mínimo não supera máximo (8–12 e 10–10 aceitos; 12–8 recusado)                              | Tabela, Banco   | `fe/src/domain/tracking/controls.test.ts`, `be/supabase/tests/010_controls.test.sql`     | P0  | 2, 4 | aguarda implementação |
 | CTL-06 | Séries de 1 a 10 (0 e 11 recusados)                                                         | Tabela, Banco   | `fe/src/domain/tracking/controls.test.ts`, `be/supabase/tests/010_controls.test.sql`     | P1  | 2, 4 | aguarda implementação |
 | CTL-07 | Mudar controles no treino não altera o catálogo                                             | Integração      | `fe/tests/integration/workout-exercises.test.ts`                                         | P0  |  6   | aguarda implementação |
@@ -65,7 +65,7 @@ quebrada; a regra passa a `coberto` quando a parte do app ou da RPC também tive
 
 | Código | Regra                                                                      | Tipo                      | Arquivo                                                                                  |  P  | Fase | Situação              |
 | ------ | -------------------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------- | :-: | :--: | --------------------- |
-| USR-01 | Idade mínima de 18 anos (véspera do aniversário: recusado; no dia: aceito) | Tabela                    | `fe/src/domain/profile/age.test.ts`                                                      | P0  |  4   | aguarda implementação |
+| USR-01 | Idade mínima de 18 anos (véspera do aniversário: recusado; no dia: aceito) | Tabela                    | `fe/src/domain/profile/age.test.ts`                                                      | P0  |  4   | coberto               |
 | USR-02 | "Sim" na triagem bloqueia a geração até a confirmação profissional         | Unitário, Componente, E2E | `fe/src/domain/profile/screening.test.ts`, `fe/.maestro/05-triagem-bloqueia.yaml`        | P0  | 4, 5 | aguarda implementação |
 | USR-03 | Dados de saúde só são gravados com consentimento versionado                | Banco, Integração         | `be/supabase/tests/020_health.test.sql`, `fe/tests/integration/health-screening.test.ts` | P0  | 2, 5 | aguarda implementação |
 | USR-04 | Peso atual é a medida mais recente, mesmo com inserção fora de ordem       | Integração                | `fe/tests/integration/body-measurements.test.ts`                                         | P1  |  3   | coberto               |
@@ -100,8 +100,8 @@ quebrada; a regra passa a `coberto` quando a parte do app ou da RPC também tive
 | GER-08 | Regras de idade a partir de 60 anos completos (59: não; 60: 8+ repetições e +30 s) | Tabela      | `fe/src/domain/generator/prescription.test.ts`       | P0  |  4   | aguarda implementação |
 | GER-09 | IMC ≥ 30 multiplica alto impacto por 0,3 (1,70 m: 86,6 kg não; 86,7 kg sim)        | Tabela      | `fe/src/domain/generator/scoring.test.ts`            | P1  |  4   | aguarda implementação |
 | GER-10 | Pesos do sorteio se multiplicam (favorito × prioritário = 3)                       | Tabela      | `fe/src/domain/generator/scoring.test.ts`            | P1  |  4   | aguarda implementação |
-| GER-11 | Tempo estimado pelo ponto médio (3 × 8–12, 90 s: 360 s; com aquecimento 660 s)     | Unitário    | `fe/src/domain/generator/estimate.test.ts`           | P1  |  4   | aguarda implementação |
-| GER-12 | Unilateral dobra a execução (480 s; com aquecimento 780 s)                         | Unitário    | `fe/src/domain/generator/estimate.test.ts`           | P1  |  4   | aguarda implementação |
+| GER-11 | Tempo estimado pelo ponto médio (3 × 8–12, 90 s: 360 s; com aquecimento 660 s)     | Unitário    | `fe/src/domain/generator/estimate.test.ts`           | P1  |  4   | coberto               |
+| GER-12 | Unilateral dobra a execução (480 s; com aquecimento 780 s)                         | Unitário    | `fe/src/domain/generator/estimate.test.ts`           | P1  |  4   | coberto               |
 | GER-13 | Plano cabe no tempo com tolerância de 10% (60 min: até 66 min)                     | Propriedade | `fe/src/domain/generator/generator.property.test.ts` | P0  |  4   | aguarda implementação |
 | GER-14 | Ajuste ao tempo remove isoladores antes de reduzir séries                          | Unitário    | `fe/src/domain/generator/fit-time.test.ts`           | P1  |  4   | aguarda implementação |
 | GER-15 | Exercício travado é mantido se ainda respeitar os filtros                          | Unitário    | `fe/src/domain/generator/regenerate.test.ts`         | P1  |  4   | aguarda implementação |
@@ -222,6 +222,7 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | ARQ-02 | `src/domain` não usa `Math.random`, `Date.now` nem `new Date()` sem argumento                  | Contrato   | `fe/tests/contract/layers.test.ts`                  | P1  |  1   | coberto  |
 | ARQ-03 | `data` só usa `domain`; `ui` não usa `features`, `data` nem rotas; `features` não usam rotas   | Contrato   | `fe/tests/contract/layers.test.ts`                  | P2  |  1   | coberto  |
 | ARQ-04 | Todo `fc.assert` é esperado com `await` ou `return` (no fast-check 5 ele devolve uma promessa) | Contrato   | `fe/tests/contract/property-tests.contract.test.ts` | P1  |  3   | coberto  |
+| ARQ-05 | O catálogo embutido tem exatamente os campos e valores dos tipos do domínio                    | Contrato   | `fe/tests/contract/domain-catalog.contract.test.ts` | P1  |  4   | coberto  |
 | UI-07  | Títulos têm papel de cabeçalho                                                                 | Integração | `fe/tests/integration/routes.test.tsx`              | P2  |  1   | coberto  |
 
 ### 2.2 Controles, usuário e saúde
@@ -232,7 +233,7 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | CTL-10 | Faixas obrigatórias com o controle ligado e `NULL` com ele desligado; `target_load_kg` pode ficar vazio      | Tabela, Banco          | `fe/src/domain/tracking/controls.test.ts`, `be/supabase/tests/010_controls.test.sql`       | P0  | 2, 4 | aguarda implementação |
 | CTL-11 | `session_sets` valida os valores conforme `prescription_snapshot`                                            | Banco, Unitário        | `be/supabase/tests/010_controls.test.sql`, `fe/src/domain/tracking/set-validation.test.ts` | P0  | 2, 4 | aguarda implementação |
 | CTL-12 | `load_mode` só aceita `total`, `per_side`, `added`, `assisted`                                               | Tabela, Banco          | `fe/src/domain/tracking/controls.test.ts`, `be/supabase/tests/010_controls.test.sql`       | P1  | 2, 4 | aguarda implementação |
-| CTL-13 | Exibição dos controles no formato do documento ("3 × 8–12, 40 kg", "3 × 4 repetições de 20 s", "1 × 15 min") | Tabela                 | `fe/src/domain/tracking/format.test.ts`                                                    | P1  |  4   | aguarda implementação |
+| CTL-13 | Exibição dos controles no formato do documento ("3 × 8–12, 40 kg", "3 × 4 repetições de 20 s", "1 × 15 min") | Tabela                 | `fe/src/domain/tracking/format.test.ts`                                                    | P1  |  4   | coberto               |
 | USR-06 | Com `needs_clearance`, o plano manual continua permitido, com aviso (decisão 10)                             | Unitário               | `fe/src/domain/profile/screening.test.ts`                                                  | P1  |  4   | aguarda implementação |
 | USR-07 | Aviso "Este app não substitui avaliação médica…" é exibido                                                   | Componente             | `fe/src/features/onboarding/ScreeningScreen.test.tsx`                                      | P1  |  5   | aguarda implementação |
 | USR-08 | Triagem obrigatória antes do primeiro treino                                                                 | Componente, Integração | `fe/src/features/onboarding/ScreeningScreen.test.tsx`                                      | P0  |  5   | aguarda implementação |
@@ -264,27 +265,27 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 
 ### 2.4 Gerador e cobertura
 
-| Código | Regra                                                                                                       | Tipo        | Arquivo                                              |  P  | Fase | Situação              |
-| ------ | ----------------------------------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------- | :-: | :--: | --------------------- |
-| GER-17 | Prescrição por objetivo (tabela 6.3: repetições, séries, descanso)                                          | Tabela      | `fe/src/domain/generator/prescription.test.ts`       | P0  |  4   | aguarda implementação |
-| GER-18 | Séries por nível e descanso por tipo de exercício (decisão 7)                                               | Tabela      | `fe/src/domain/generator/prescription.test.ts`       | P1  |  4   | aguarda implementação |
-| GER-19 | Força para iniciante ou 60+ usa 8–10 repetições (decisão 6)                                                 | Tabela      | `fe/src/domain/generator/prescription.test.ts`       | P1  |  4   | aguarda implementação |
-| GER-20 | Isometria: 15–30 s iniciante, 30–60 s demais; com repetições, 3–5 × 10–20 s                                 | Tabela      | `fe/src/domain/generator/prescription.test.ts`       | P1  |  4   | aguarda implementação |
-| GER-21 | 60+: menos séries e um exercício de equilíbrio ou mobilidade por treino                                     | Unitário    | `fe/src/domain/generator/prescription.test.ts`       | P1  |  4   | aguarda implementação |
-| GER-22 | Carga inicial vem da última registrada; sem histórico fica vazia, com a orientação de começar leve          | Unitário    | `fe/src/domain/generator/prescription.test.ts`       | P0  |  4   | aguarda implementação |
-| GER-23 | Emagrecimento recebe vaga de cardio no fim do dia (decisão 8)                                               | Unitário    | `fe/src/domain/generator/split.test.ts`              | P2  |  4   | aguarda implementação |
-| GER-24 | Usado no plano anterior × 0,4; 60+ com alto impacto × 0,3                                                   | Tabela      | `fe/src/domain/generator/scoring.test.ts`            | P1  |  4   | aguarda implementação |
-| GER-25 | Antes de omitir a vaga, tenta padrão semelhante para o mesmo músculo                                        | Unitário    | `fe/src/domain/generator/slots.test.ts`              | P1  |  4   | aguarda implementação |
-| GER-26 | Plano guarda `seed`, `generator_version` e `generation_input`                                               | Unitário    | `fe/src/domain/generator/regression.test.ts`         | P0  |  4   | aguarda implementação |
-| GER-27 | "Gerar outro" usa nova semente e só substitui após a prévia                                                 | Integração  | `fe/tests/integration/plans.test.ts`                 | P1  |  6   | aguarda implementação |
-| GER-28 | "Trocar exercício" sorteia do mesmo padrão e músculo                                                        | Unitário    | `fe/src/domain/generator/swap.test.ts`               | P1  |  4   | aguarda implementação |
-| GER-29 | Estilo de treino (`balanced`, `weights`, `calisthenics`) e preferência por exercícios com carga progressiva | Unitário    | `fe/src/domain/generator/scoring.test.ts`            | P1  |  4   | aguarda implementação |
-| GER-30 | Poucas opções: repete em dias diferentes, nunca no mesmo dia; varia antes na família                        | Propriedade | `fe/src/domain/generator/generator.property.test.ts` | P1  |  4   | aguarda implementação |
-| GER-31 | Cada dia pode ter um ambiente; o filtro usa o ambiente do dia                                               | Propriedade | `fe/src/domain/generator/generator.property.test.ts` | P0  |  4   | aguarda implementação |
-| GER-32 | Carga sugerida existe no ambiente e respeita o máximo                                                       | Propriedade | `fe/src/domain/generator/generator.property.test.ts` | P0  |  4   | aguarda implementação |
-| GER-33 | Nenhum valor gerado é negativo, `NaN` ou infinito                                                           | Propriedade | `fe/src/domain/generator/generator.property.test.ts` | P0  |  4   | aguarda implementação |
-| GER-34 | Todos os números do gerador vêm de um arquivo de configuração versionado                                    | Unitário    | `fe/src/domain/generator/config.test.ts`             | P2  |  4   | aguarda implementação |
-| COB-05 | Cobertura `limited` ou `none` traz o motivo e a sugestão de equipamento                                     | Unitário    | `fe/src/domain/generator/coverage.test.ts`           | P1  |  4   | aguarda implementação |
+| Código | Regra                                                                                                       | Tipo        | Arquivo                                                                                         |  P  | Fase | Situação              |
+| ------ | ----------------------------------------------------------------------------------------------------------- | ----------- | ----------------------------------------------------------------------------------------------- | :-: | :--: | --------------------- |
+| GER-17 | Prescrição por objetivo (tabela 6.3: repetições, séries, descanso)                                          | Tabela      | `fe/src/domain/generator/prescription.test.ts`                                                  | P0  |  4   | aguarda implementação |
+| GER-18 | Séries por nível e descanso por tipo de exercício (decisão 7)                                               | Tabela      | `fe/src/domain/generator/prescription.test.ts`                                                  | P1  |  4   | aguarda implementação |
+| GER-19 | Força para iniciante ou 60+ usa 8–10 repetições (decisão 6)                                                 | Tabela      | `fe/src/domain/generator/prescription.test.ts`                                                  | P1  |  4   | aguarda implementação |
+| GER-20 | Isometria: 15–30 s iniciante, 30–60 s demais; com repetições, 3–5 × 10–20 s                                 | Tabela      | `fe/src/domain/generator/prescription.test.ts`                                                  | P1  |  4   | aguarda implementação |
+| GER-21 | 60+: menos séries e um exercício de equilíbrio ou mobilidade por treino                                     | Unitário    | `fe/src/domain/generator/prescription.test.ts`                                                  | P1  |  4   | aguarda implementação |
+| GER-22 | Carga inicial vem da última registrada; sem histórico fica vazia, com a orientação de começar leve          | Unitário    | `fe/src/domain/generator/prescription.test.ts`                                                  | P0  |  4   | aguarda implementação |
+| GER-23 | Emagrecimento recebe vaga de cardio no fim do dia (decisão 8)                                               | Unitário    | `fe/src/domain/generator/split.test.ts`                                                         | P2  |  4   | aguarda implementação |
+| GER-24 | Usado no plano anterior × 0,4; 60+ com alto impacto × 0,3                                                   | Tabela      | `fe/src/domain/generator/scoring.test.ts`                                                       | P1  |  4   | aguarda implementação |
+| GER-25 | Antes de omitir a vaga, tenta padrão semelhante para o mesmo músculo                                        | Unitário    | `fe/src/domain/generator/slots.test.ts`                                                         | P1  |  4   | aguarda implementação |
+| GER-26 | Plano guarda `seed`, `generator_version` e `generation_input`                                               | Unitário    | `fe/src/domain/generator/regression.test.ts`                                                    | P0  |  4   | aguarda implementação |
+| GER-27 | "Gerar outro" usa nova semente e só substitui após a prévia                                                 | Integração  | `fe/tests/integration/plans.test.ts`                                                            | P1  |  6   | aguarda implementação |
+| GER-28 | "Trocar exercício" sorteia do mesmo padrão e músculo                                                        | Unitário    | `fe/src/domain/generator/swap.test.ts`                                                          | P1  |  4   | aguarda implementação |
+| GER-29 | Estilo de treino (`balanced`, `weights`, `calisthenics`) e preferência por exercícios com carga progressiva | Unitário    | `fe/src/domain/generator/scoring.test.ts`                                                       | P1  |  4   | aguarda implementação |
+| GER-30 | Poucas opções: repete em dias diferentes, nunca no mesmo dia; varia antes na família                        | Propriedade | `fe/src/domain/generator/generator.property.test.ts`                                            | P1  |  4   | aguarda implementação |
+| GER-31 | Cada dia pode ter um ambiente; o filtro usa o ambiente do dia                                               | Propriedade | `fe/src/domain/generator/generator.property.test.ts`                                            | P0  |  4   | aguarda implementação |
+| GER-32 | Carga sugerida existe no ambiente e respeita o máximo                                                       | Propriedade | `fe/src/domain/generator/generator.property.test.ts`                                            | P0  |  4   | aguarda implementação |
+| GER-33 | Nenhum valor gerado é negativo, `NaN` ou infinito                                                           | Propriedade | `fe/src/domain/generator/generator.property.test.ts`                                            | P0  |  4   | aguarda implementação |
+| GER-34 | Todos os números do gerador vêm de um arquivo de configuração versionado                                    | Unitário    | `fe/tests/contract/generator-config.contract.test.ts`, `fe/src/domain/generator/config.test.ts` | P2  |  4   | coberto               |
+| COB-05 | Cobertura `limited` ou `none` traz o motivo e a sugestão de equipamento                                     | Unitário    | `fe/src/domain/generator/coverage.test.ts`                                                      | P1  |  4   | aguarda implementação |
 
 ### 2.5 Progressão
 
@@ -349,9 +350,9 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | SEG-10  | Tokens de sessão em armazenamento seguro                                                           | Integração             | `fe/src/data/auth/chunked-storage.test.ts`, `fe/tests/integration/auth-session.test.ts` | P0  |  3   | coberto               |
 | SEG-11  | `delete_my_account()` só apaga a conta de quem chama                                               | Segurança              | `be/supabase/tests/060_delete_account.test.sql`                                         | P0  |  2   | coberto               |
 | SEG-12  | Usuário não lê nem altera dados de outro pela RPC (`sync_push` e `sync_pull`)                      | Segurança              | `be/supabase/tests/040_sync_push.test.sql`, `be/supabase/tests/041_sync_pull.test.sql`  | P0  |  2   | coberto               |
-| DAT-01  | Datas gravadas em UTC; "hoje" e calendário no fuso do usuário (testes em São Paulo, virada do dia) | Tabela                 | `fe/src/domain/time/dates.test.ts`                                                      | P1  |  4   | aguarda implementação |
-| DAT-02  | Aniversário em 29/02 conta como 1º/03 em ano comum; anos bissextos                                 | Tabela                 | `fe/src/domain/profile/age.test.ts`                                                     | P1  |  4   | aguarda implementação |
-| DAT-03  | Unidades: banco em kg, cm e s; interface formata em pt-BR ("42,5 kg", "16 min 30 s")               | Tabela                 | `fe/src/domain/tracking/format.test.ts`                                                 | P1  |  4   | aguarda implementação |
+| DAT-01  | Datas gravadas em UTC; "hoje" e calendário no fuso do usuário (testes em São Paulo, virada do dia) | Tabela                 | `fe/src/domain/time/dates.test.ts`                                                      | P1  |  4   | coberto               |
+| DAT-02  | Aniversário em 29/02 conta como 1º/03 em ano comum; anos bissextos                                 | Tabela                 | `fe/src/domain/profile/age.test.ts`, `fe/src/domain/time/dates.test.ts`                 | P1  |  4   | coberto               |
+| DAT-03  | Unidades: banco em kg, cm e s; interface formata em pt-BR ("42,5 kg", "16 min 30 s")               | Tabela                 | `fe/src/domain/tracking/format.test.ts`                                                 | P1  |  4   | coberto               |
 | A11Y-01 | Todas as telas com estados de carregamento, vazio, erro e offline                                  | Componente             | `fe/src/features/**`                                                                    | P1  | 5–8  | aguarda implementação |
 | A11Y-02 | Aumento e redução indicados além da cor (texto ou ícone)                                           | Componente             | `fe/src/features/history/SuggestionCard.test.tsx`                                       | P1  |  8   | aguarda implementação |
 | A11Y-03 | Fonte ampliada não esconde conteúdo nem botões                                                     | Componente, Manual     | `fe/src/features/**`, roteiro em `docs/a11y-checklist.md`                               | P1  |  9   | aguarda implementação |
