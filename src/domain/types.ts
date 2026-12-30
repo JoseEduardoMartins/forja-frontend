@@ -80,3 +80,50 @@ export type Prescription = {
   restSeconds: number;
   isUnilateral: boolean;
 };
+
+export type EquipmentCategory =
+  | 'floor'
+  | 'free_weights'
+  | 'benches_racks'
+  | 'bars'
+  | 'bands_suspension'
+  | 'machines'
+  | 'cables'
+  | 'cardio'
+  | 'household';
+
+export type Equipment = {
+  id: string;
+  slug: string;
+  name: string;
+  category: EquipmentCategory;
+  /** Objeto da casa: só conta marcado e confirmado como seguro (continuação, 3.2). */
+  isImprovised: boolean;
+  /** Passo padrão de carga; `null` em equipamento sem carga. */
+  defaultLoadStepKg: number | null;
+};
+
+export type MuscleGroup = { id: string; slug: MuscleSlug; name: string };
+
+/** Um equipamento marcado no ambiente, com os detalhes opcionais de carga. */
+export type EnvironmentEquipment = {
+  equipmentId: string;
+  quantity: number;
+  availableLoadsKg: number[] | null;
+  loadStepKg: number | null;
+  maxLoadKg: number | null;
+  /** Objeto improvisado confirmado como firme, estável e capaz de suportar o peso. */
+  safetyConfirmed: boolean;
+};
+
+export type Environment = {
+  space: 'small' | 'normal';
+  allowsImpact: boolean;
+  equipment: EnvironmentEquipment[];
+};
+
+export type Catalog = {
+  exercises: Exercise[];
+  equipment: Equipment[];
+  muscleGroups: MuscleGroup[];
+};
