@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import { GENERATOR_VERSION, generatorConfig } from '../../src/domain/generator/config';
@@ -17,10 +17,14 @@ const fingerprint = (value: unknown) =>
 
 const DOMAIN = join(__dirname, '..', '..', 'src', 'domain');
 
-/** Arquivos de lógica do gerador e da progressão (não a configuração nem os testes). */
+/**
+ * Arquivos de lógica do gerador e da progressão (não a configuração nem os testes). Pasta que ainda
+ * não existe no repositório (o git não guarda pasta vazia) não tem número a conferir.
+ */
 function logicFiles(): string[] {
   return ['generator', 'progression'].flatMap((dir) => {
     const root = join(DOMAIN, dir);
+    if (!existsSync(root)) return [];
     return readdirSync(root, { recursive: true, encoding: 'utf8' })
       .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts') && !/(^|\/)config\.ts$/.test(f))
       .map((f) => join(root, f));
@@ -35,7 +39,10 @@ describe('configuração do gerador', () => {
 
   it('GER-34: a lógica do gerador e da progressão não tem números soltos (só 0 e 1)', () => {
     const offenders: string[] = [];
-    for (const file of logicFiles()) {
+    const files = logicFiles();
+    // Nunca passa no vazio: o gerador já tem lógica.
+    expect(files.length).toBeGreaterThan(0);
+    for (const file of files) {
       const code = readFileSync(file, 'utf8')
         .replace(/\/\*[\s\S]*?\*\//g, '')
         .replace(/\/\/.*$/gm, '')
