@@ -63,6 +63,7 @@
     "test:integration": "jest tests/integration",
     "test:contract": "jest tests/contract",
     "test:sync": "jest -c jest.sync.config.js --passWithNoTests",
+    "test:perf": "jest -c jest.perf.config.js",
     "test:e2e": "node scripts/run-e2e.mjs",
     "test:all": "jest && npm run test:sync && npm run test:e2e",
     "test:watch": "jest --watch",
