@@ -19,9 +19,9 @@ do teste).
 
 | Situação              |  Regras |
 | --------------------- | ------: |
-| coberto               |     145 |
+| coberto               |     147 |
 | falta teste           |       0 |
-| aguarda implementação |      93 |
+| aguarda implementação |      91 |
 | regra ambígua         |       0 |
 | **total**             | **238** |
 
@@ -30,17 +30,19 @@ do teste).
 Estas regras têm teste em mais de um lugar. A parte do banco já tem teste que falha se ela for
 quebrada; a regra passa a `coberto` quando a parte do app ou da RPC também tiver.
 
-| Regra      | Já coberto no banco (`be/supabase/tests/`)                                                      | Falta                                                       |
-| ---------- | ----------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
-| CTL-11     | `010_controls`: série recusa valor de controle desligado                                        | validação no domínio (Fase 4)                               |
-| USR-02     | Não se aplica ao banco. Domínio: a geração fica bloqueada até a liberação (`screening.test.ts`) | tela da triagem e jornada 5 (Fase 5)                        |
-| USR-03     | `020_health`: sem consentimento versionado, não grava                                           | tela da triagem (Fase 5)                                    |
-| AMB-09     | `030_environments`: treino e sessão continuam                                                   | tela do treino (Fase 6)                                     |
-| EXE-03     | `050_history`: editar ou excluir treino não muda sessões                                        | repositório (Fase 7)                                        |
-| EXE-16     | `070_integrity`: banco aceita duas sessões em andamento                                         | tela Hoje (Fase 7)                                          |
-| SIN-05, 06 | `041_sync_pull`: ordem, cursor e desempate pela chave                                           | retomada no app (Fase 3)                                    |
-| SEG-09     | CI do zero (Postgres) e `local-migrations.test.ts` (SQLite do zero e ao reabrir)                | dados da versão anterior (após a primeira versão publicada) |
-| AMB-11     | Não se aplica ao banco. Domínio: o modelo só preenche a lista (`templates.test.ts`)             | tela do cadastro (Fase 5)                                   |
+| Regra      | Já coberto no banco (`be/supabase/tests/`)                                                                                  | Falta                                                       |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| CTL-11     | `010_controls`: série recusa valor de controle desligado                                                                    | validação no domínio (Fase 4)                               |
+| USR-02     | Não se aplica ao banco. Domínio: a geração fica bloqueada até a liberação (`screening.test.ts`)                             | tela da triagem e jornada 5 (Fase 5)                        |
+| EXE-06     | Não se aplica ao banco. Domínio: a adaptação não muda o treino recebido (`adapt.test.ts`, `adapt.property.test.ts`)         | jornada 4 no Maestro (Fase 7)                               |
+| AMB-10     | Não se aplica ao banco. Domínio: `environmentImpact` aponta os treinos afetados e a troca, sem mudar nada (`adapt.test.ts`) | tela e integração com os repositórios (Fase 6)              |
+| USR-03     | `020_health`: sem consentimento versionado, não grava                                                                       | tela da triagem (Fase 5)                                    |
+| AMB-09     | `030_environments`: treino e sessão continuam                                                                               | tela do treino (Fase 6)                                     |
+| EXE-03     | `050_history`: editar ou excluir treino não muda sessões                                                                    | repositório (Fase 7)                                        |
+| EXE-16     | `070_integrity`: banco aceita duas sessões em andamento                                                                     | tela Hoje (Fase 7)                                          |
+| SIN-05, 06 | `041_sync_pull`: ordem, cursor e desempate pela chave                                                                       | retomada no app (Fase 3)                                    |
+| SEG-09     | CI do zero (Postgres) e `local-migrations.test.ts` (SQLite do zero e ao reabrir)                                            | dados da versão anterior (após a primeira versão publicada) |
+| AMB-11     | Não se aplica ao banco. Domínio: o modelo só preenche a lista (`templates.test.ts`)                                         | tela do cadastro (Fase 5)                                   |
 
 ---
 
@@ -154,17 +156,17 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 
 ### 1.7 Execução e histórico (`EXE`)
 
-| Código | Regra                                                                                                 | Tipo                   | Arquivo                                                                                  |  P  | Fase | Situação              |
-| ------ | ----------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------------------- | :-: | :--: | --------------------- |
-| EXE-01 | Só aparecem os campos dos controles ligados (supino: carga e repetições; prancha: repetições e tempo) | Componente             | `fe/src/features/session/SetEditor.test.tsx`                                             | P0  |  7   | aguarda implementação |
-| EXE-02 | Cada série é gravada ao concluir e sobrevive ao fechamento do app                                     | Integração, E2E        | `fe/tests/integration/session.test.ts`, `fe/.maestro/03-offline.yaml`                    | P0  |  7   | aguarda implementação |
-| EXE-03 | Editar ou excluir o treino não altera sessões anteriores                                              | Integração, Banco      | `fe/tests/integration/session-history.test.ts`, `be/supabase/tests/050_history.test.sql` | P0  | 2, 7 | aguarda implementação |
-| EXE-04 | Cronômetro correto após segundo plano, pausa e retomada (horário de término)                          | Unitário               | `fe/src/domain/tracking/timer.test.ts`                                                   | P0  |  7   | aguarda implementação |
-| EXE-05 | Só uma sessão em andamento por aparelho                                                               | Integração             | `fe/tests/integration/session.test.ts`                                                   | P1  |  7   | aguarda implementação |
-| EXE-06 | Trocar o ambiente do dia não altera o plano                                                           | Unitário, E2E          | `fe/src/domain/generator/adapt.test.ts`, `fe/.maestro/04-outro-lugar.yaml`               | P0  | 4, 7 | aguarda implementação |
-| EXE-07 | Substituição: mesma família → padrão e músculo → músculo                                              | Unitário               | `fe/src/domain/generator/adapt.test.ts`                                                  | P1  |  4   | aguarda implementação |
-| EXE-08 | Alterações da sessão só vão ao plano com confirmação                                                  | Integração, Componente | `fe/tests/integration/session.test.ts`                                                   | P0  |  7   | aguarda implementação |
-| EXE-09 | Exercício próprio ou desativado continua visível no histórico                                         | Integração             | `fe/tests/integration/session-history.test.ts`                                           | P1  |  8   | aguarda implementação |
+| Código | Regra                                                                                                 | Tipo                   | Arquivo                                                                                   |  P  | Fase | Situação              |
+| ------ | ----------------------------------------------------------------------------------------------------- | ---------------------- | ----------------------------------------------------------------------------------------- | :-: | :--: | --------------------- |
+| EXE-01 | Só aparecem os campos dos controles ligados (supino: carga e repetições; prancha: repetições e tempo) | Componente             | `fe/src/features/session/SetEditor.test.tsx`                                              | P0  |  7   | aguarda implementação |
+| EXE-02 | Cada série é gravada ao concluir e sobrevive ao fechamento do app                                     | Integração, E2E        | `fe/tests/integration/session.test.ts`, `fe/.maestro/03-offline.yaml`                     | P0  |  7   | aguarda implementação |
+| EXE-03 | Editar ou excluir o treino não altera sessões anteriores                                              | Integração, Banco      | `fe/tests/integration/session-history.test.ts`, `be/supabase/tests/050_history.test.sql`  | P0  | 2, 7 | aguarda implementação |
+| EXE-04 | Cronômetro correto após segundo plano, pausa e retomada (horário de término)                          | Unitário               | `fe/src/domain/tracking/timer.test.ts`                                                    | P0  |  7   | aguarda implementação |
+| EXE-05 | Só uma sessão em andamento por aparelho                                                               | Integração             | `fe/tests/integration/session.test.ts`                                                    | P1  |  7   | aguarda implementação |
+| EXE-06 | Trocar o ambiente do dia não altera o plano                                                           | Unitário, E2E          | `fe/src/domain/generator/adapt.test.ts`, `fe/.maestro/04-outro-lugar.yaml`                | P0  | 4, 7 | aguarda implementação |
+| EXE-07 | Substituição: mesma família → padrão e músculo → músculo                                              | Unitário               | `fe/src/domain/generator/adapt.test.ts`, `fe/src/domain/generator/adapt.property.test.ts` | P1  |  4   | coberto               |
+| EXE-08 | Alterações da sessão só vão ao plano com confirmação                                                  | Integração, Componente | `fe/tests/integration/session.test.ts`                                                    | P0  |  7   | aguarda implementação |
+| EXE-09 | Exercício próprio ou desativado continua visível no histórico                                         | Integração             | `fe/tests/integration/session-history.test.ts`                                            | P1  |  8   | aguarda implementação |
 
 ### 1.8 Offline e sincronização (`SIN`)
 
@@ -308,18 +310,18 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 
 ### 2.6 Execução
 
-| Código | Regra                                                                              | Tipo                 | Arquivo                                                                                  |  P  | Fase | Situação              |
-| ------ | ---------------------------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------- | :-: | :--: | --------------------- |
-| EXE-10 | A sessão copia nome, controles e metas ao iniciar (snapshot), inclusive o ambiente | Integração           | `fe/tests/integration/session.test.ts`                                                   | P0  |  7   | aguarda implementação |
-| EXE-11 | Campos já vêm preenchidos com a última série ou a meta                             | Componente           | `fe/src/features/session/SetEditor.test.tsx`                                             | P1  |  7   | aguarda implementação |
-| EXE-12 | Concluir série inicia o descanso; pular e +15 s funcionam                          | Unitário, Componente | `fe/src/domain/tracking/timer.test.ts`                                                   | P1  |  7   | aguarda implementação |
-| EXE-13 | Toque duplo em "Concluir" grava uma única série                                    | Componente           | `fe/src/features/session/SetEditor.test.tsx`                                             | P0  |  7   | aguarda implementação |
-| EXE-14 | Pular, trocar, adicionar exercício e editar séries já feitas                       | Integração           | `fe/tests/integration/session.test.ts`                                                   | P1  |  7   | aguarda implementação |
-| EXE-15 | Ao reabrir com sessão em andamento, oferece continuar                              | Componente           | `fe/src/features/today/TodayScreen.test.tsx`                                             | P0  |  7   | aguarda implementação |
-| EXE-16 | Duas sessões em andamento após sincronizar: app pede concluir ou descartar uma     | Componente           | `be/supabase/tests/070_integrity.test.sql`, `fe/src/features/today/TodayScreen.test.tsx` | P1  |  7   | aguarda implementação |
-| EXE-17 | Exercício sem substituto no outro ambiente é informado e omitido                   | Unitário             | `fe/src/domain/generator/adapt.test.ts`                                                  | P1  |  4   | aguarda implementação |
-| EXE-18 | Histórico mostra a métrica adequada (carga, repetições ou tempo)                   | Unitário             | `fe/src/domain/tracking/metrics.test.ts`                                                 | P2  |  8   | aguarda implementação |
-| EXE-19 | Resumo mostra duração, séries concluídas e recordes                                | Unitário             | `fe/src/domain/tracking/summary.test.ts`                                                 | P2  |  8   | aguarda implementação |
+| Código | Regra                                                                              | Tipo                 | Arquivo                                                                                   |  P  | Fase | Situação              |
+| ------ | ---------------------------------------------------------------------------------- | -------------------- | ----------------------------------------------------------------------------------------- | :-: | :--: | --------------------- |
+| EXE-10 | A sessão copia nome, controles e metas ao iniciar (snapshot), inclusive o ambiente | Integração           | `fe/tests/integration/session.test.ts`                                                    | P0  |  7   | aguarda implementação |
+| EXE-11 | Campos já vêm preenchidos com a última série ou a meta                             | Componente           | `fe/src/features/session/SetEditor.test.tsx`                                              | P1  |  7   | aguarda implementação |
+| EXE-12 | Concluir série inicia o descanso; pular e +15 s funcionam                          | Unitário, Componente | `fe/src/domain/tracking/timer.test.ts`                                                    | P1  |  7   | aguarda implementação |
+| EXE-13 | Toque duplo em "Concluir" grava uma única série                                    | Componente           | `fe/src/features/session/SetEditor.test.tsx`                                              | P0  |  7   | aguarda implementação |
+| EXE-14 | Pular, trocar, adicionar exercício e editar séries já feitas                       | Integração           | `fe/tests/integration/session.test.ts`                                                    | P1  |  7   | aguarda implementação |
+| EXE-15 | Ao reabrir com sessão em andamento, oferece continuar                              | Componente           | `fe/src/features/today/TodayScreen.test.tsx`                                              | P0  |  7   | aguarda implementação |
+| EXE-16 | Duas sessões em andamento após sincronizar: app pede concluir ou descartar uma     | Componente           | `be/supabase/tests/070_integrity.test.sql`, `fe/src/features/today/TodayScreen.test.tsx`  | P1  |  7   | aguarda implementação |
+| EXE-17 | Exercício sem substituto no outro ambiente é informado e omitido                   | Unitário             | `fe/src/domain/generator/adapt.test.ts`, `fe/src/domain/generator/adapt.property.test.ts` | P1  |  4   | coberto               |
+| EXE-18 | Histórico mostra a métrica adequada (carga, repetições ou tempo)                   | Unitário             | `fe/src/domain/tracking/metrics.test.ts`                                                  | P2  |  8   | aguarda implementação |
+| EXE-19 | Resumo mostra duração, séries concluídas e recordes                                | Unitário             | `fe/src/domain/tracking/summary.test.ts`                                                  | P2  |  8   | aguarda implementação |
 
 ### 2.7 Sincronização
 
