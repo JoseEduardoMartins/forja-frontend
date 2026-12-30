@@ -1,0 +1,103 @@
+import { applyEmbeddedCatalog, type LocalDb } from '../../src/data/local/catalog';
+import type { LocalContext } from '../../src/data/local/context';
+import { SyncTransportError } from '../../src/data/sync/transport';
+import type { DataRuntime } from '../../src/features/sync/runtime';
+import { fakeTimers } from './fake-timers';
+import { createLocalDb } from './local-db';
+import { applyAll, emptyPage, scriptedTransport } from './scripted-transport';
+
+/**
+ * Os dados do aparelho para os testes de tela: um SQLite real em memória por conta (como um
+ * arquivo por conta no app), servidor simulado na fronteira e temporizadores controlados.
+ */
+/** 10/03/2027 12:00 UTC: o relógio dos testes de tela. */
+export const SCREEN_START = Date.UTC(2027, 2, 10, 12, 0, 0);
+
+export function fakeDataRuntime() {
+  const files = new Map<string, { db: LocalDb; open: boolean }>();
+  const deleted: string[] = [];
+  const net = { online: true };
+  /** Alterações que o servidor simulado aceitou (as tentativas sem rede ficam de fora). */
+  const accepted: string[] = [];
+  const scripted = scriptedTransport({
+    push: (mutations) => {
+      if (!net.online) throw new SyncTransportError('network', 'sem conexão');
+      accepted.push(...mutations.map((m) => m.mutation_id));
+      return applyAll(mutations);
+    },
+    pull: () => {
+      if (!net.online) throw new SyncTransportError('network', 'sem conexão');
+      return emptyPage;
+    },
+  });
+  const timers = fakeTimers(SCREEN_START);
+  const connectivity = new Set<(online: boolean) => void>();
+  const foreground = new Set<(active: boolean) => void>();
+  let ids = 0;
+
+  const runtime: DataRuntime = {
+    async openDatabase(userId) {
+      let file = files.get(userId);
+      if (!file) {
+        file = { db: createLocalDb().db, open: false };
+        files.set(userId, file);
+      }
+      file.open = true;
+      const opened = file;
+      return { db: opened.db, close: () => void (opened.open = false) };
+    },
+    async deleteDatabase(userId) {
+      if (files.get(userId)?.open) throw new Error('apagou o banco ainda aberto');
+      files.delete(userId);
+      deleted.push(userId);
+    },
+    transport: scripted.transport,
+    newId: () => `00000000-0000-4000-8000-${String(++ids).padStart(12, '0')}`,
+    timers,
+    // Como o observador do app: avisa o estado atual logo no início e depois só as mudanças.
+    watchConnectivity(listener) {
+      connectivity.add(listener);
+      listener(net.online);
+      return () => connectivity.delete(listener);
+    },
+    watchForeground(listener) {
+      foreground.add(listener);
+      return () => foreground.delete(listener);
+    },
+  };
+
+  /** Grava no banco da conta antes de o app abrir, como se fosse um uso anterior offline. */
+  function seed(userId: string, fn: (ctx: LocalContext) => void) {
+    let file = files.get(userId);
+    if (!file) {
+      file = { db: createLocalDb().db, open: false };
+      files.set(userId, file);
+    }
+    applyEmbeddedCatalog(file.db);
+    fn({
+      db: file.db,
+      userId,
+      now: () => new Date(timers.now()).toISOString(),
+      newId: runtime.newId,
+    });
+  }
+
+  return {
+    runtime,
+    seed,
+    net,
+    accepted,
+    files,
+    deleted,
+    timers,
+    scripted,
+    /** Liga ou desliga a internet do servidor simulado e avisa o app. */
+    setOnline(online: boolean) {
+      net.online = online;
+      connectivity.forEach((listener) => listener(online));
+    },
+    setForeground(active: boolean) {
+      foreground.forEach((listener) => listener(active));
+    },
+  };
+}

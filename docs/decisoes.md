@@ -72,3 +72,12 @@ Documentos de produto, em ordem de precedência (o mais novo vence):
 | 32  | Escopo das telas              | Na Fase 3, sem cadastro de ambientes nem questionário (Fase 5). Criar conta pede só e-mail e senha. Perfil e ambientes são validados pelos repositórios e pelos testes de sincronização. Excluir conta pela tela fica para a Fase 9.                                                         |
 | 33  | Sincronização no CI do app    | Um job baixa o `forja-backend` (público), sobe o Supabase local completo e roda `test:sync`, só em PRs que mexem em dados ou sincronização. Usuários de teste são criados pelo cadastro normal, com e-mail fictício, sem chave de serviço.                                                   |
 | 34  | Convergência (SIN-14)         | Teste de propriedades com sequências aleatórias de alterações em dois aparelhos: 25 casos por PR e mais na rodada noturna.                                                                                                                                                                   |
+
+## Fase 3d (tomadas na implementação, 2026-12-29)
+
+| #   | Assunto              | Decisão                                                                                                                                                                |
+| --- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 35  | "Precisa de atenção" | Só quando a pessoa tem algo a fazer: itens recusados pelo servidor ou sessão terminada. Sem rede ou com o servidor fora, fica "Salvo neste aparelho".                  |
+| 36  | Item recusado        | O Perfil mostra quantos foram recusados e o botão "Tentar enviar de novo", que os devolve à fila. O dado local nunca é apagado nem desfeito sem a pessoa.              |
+| 37  | Volta da internet    | Sincroniza na hora, passando na frente da espera crescente das falhas de rede. Voltar ao primeiro plano respeita a espera; "Sincronizar agora" sempre passa na frente. |
+| 38  | Espera após gravação | 3 s depois da última gravação, juntando gravações seguidas num envio só.                                                                                               |

@@ -195,6 +195,20 @@ chamadas durante uma sincronização em andamento recebem o mesmo resultado.
   publica uma versão nova do catálogo direto no banco **local** (`psql` em `DB_URL`), o que o app
   não consegue fazer.
 
+### Sincronização no app
+
+`LocalDataProvider` abre o banco da conta (um arquivo por usuário), aplica o catálogo embutido e
+liga o sincronizador aos gatilhos de `scheduler.ts`: abrir o app, voltar ao primeiro plano, volta
+da internet (passa na frente da espera), 3 s depois de uma gravação e "Sincronizar agora". Nada
+roda em segundo plano. A tela Hoje mostra o estado (Sincronizado, Salvo neste aparelho,
+Sincronizando, Precisa de atenção); o Perfil mostra a última sincronização, as pendências, os itens
+recusados e o fluxo de sair, que avisa das alterações não enviadas, oferece sincronizar e só apaga
+o banco do aparelho com confirmação.
+
+Nos testes de tela, `tests/support/fake-data-runtime.ts` dá um SQLite real em memória por conta e
+um servidor simulado. O `renderRouter` liga os temporizadores falsos do Jest: para esperar a
+sincronização, esvazie as promessas (veja `settle()` em `tests/integration/sync-screens.test.tsx`).
+
 ### Tema e acessibilidade
 
 - Cores em `src/ui/theme/tokens.ts`, aplicadas como variáveis CSS (`vars()` do NativeWind) e

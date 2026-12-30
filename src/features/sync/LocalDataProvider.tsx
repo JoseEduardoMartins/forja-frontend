@@ -1,0 +1,196 @@
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+
+import { applyEmbeddedCatalog } from '@/data/local/catalog';
+import type { LocalContext } from '@/data/local/context';
+import { createBodyMeasurementsRepository } from '@/data/repositories/body-measurements';
+import { createEnvironmentsRepository } from '@/data/repositories/environments';
+import { createPreferencesRepository, createProfileRepository } from '@/data/repositories/profile';
+import {
+  createSyncEngine,
+  type SyncEngine,
+  type SyncResult,
+  type SyncState,
+} from '@/data/sync/engine';
+import { retryBlocked } from '@/data/sync/outbox';
+import { createSyncScheduler, type SyncScheduler } from '@/data/sync/scheduler';
+import { useAuth } from '@/features/auth/AuthProvider';
+import { ErrorState, LoadingState } from '@/ui';
+
+import type { DataRuntime, OpenedDatabase } from './runtime';
+
+type Session = {
+  userId: string;
+  /** Fecha o banco uma vez só (sair e desmontar chamam os dois). */
+  close(): void;
+  ctx: LocalContext;
+  engine: SyncEngine;
+  scheduler: SyncScheduler;
+};
+
+export type LocalData = {
+  userId: string;
+  repositories: {
+    profile: ReturnType<typeof createProfileRepository>;
+    preferences: ReturnType<typeof createPreferencesRepository>;
+    measurements: ReturnType<typeof createBodyMeasurementsRepository>;
+    environments: ReturnType<typeof createEnvironmentsRepository>;
+  };
+  sync: SyncState;
+  /** "Sincronizar agora". */
+  syncNow(): Promise<SyncResult>;
+  /** Itens bloqueados voltam a esperar envio e a sincronização roda. */
+  retryBlocked(): Promise<SyncResult>;
+  /** Apaga o banco deste aparelho e sai da conta (decisão 21). Quem chama já pediu confirmação. */
+  signOut(): Promise<void>;
+};
+
+type ContextValue =
+  { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: LocalData };
+
+const LocalDataContext = createContext<ContextValue>({ status: 'loading' });
+
+function closeOnce(opened: OpenedDatabase) {
+  let closed = false;
+  return () => {
+    if (closed) return;
+    closed = true;
+    opened.close();
+  };
+}
+
+/**
+ * Abre o banco da conta deste aparelho (um arquivo por usuário), com o catálogo embutido, e liga o
+ * sincronizador aos gatilhos: abrir, primeiro plano, conexão e gravações locais (SIN-20).
+ */
+export function LocalDataProvider({
+  runtime,
+  children,
+}: {
+  runtime: DataRuntime;
+  children: ReactNode;
+}) {
+  const { state, service } = useAuth();
+  const userId = state && state.status !== 'signed_out' ? state.userId : null;
+  const [session, setSession] = useState<Session | null>(null);
+  const [sync, setSync] = useState<SyncState | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (!userId) return;
+    let current: Session | null = null;
+    let cancelled = false;
+    void runtime.openDatabase(userId).then(
+      (opened) => {
+        if (cancelled) return opened.close();
+        applyEmbeddedCatalog(opened.db);
+        const clock = runtime.timers.now;
+        const engine = createSyncEngine({ db: opened.db, transport: runtime.transport, clock });
+        const scheduler = createSyncScheduler(engine, runtime.timers);
+        const ctx: LocalContext = {
+          db: opened.db,
+          userId,
+          now: () => new Date(clock()).toISOString(),
+          newId: runtime.newId,
+          onWrite: () => scheduler.onLocalChange(),
+        };
+        current = { userId, close: closeOnce(opened), ctx, engine, scheduler };
+        engine.subscribe(setSync);
+        setSync(engine.getState());
+        setSession(current);
+        void scheduler.onOpen();
+      },
+      () => {
+        if (!cancelled) setFailed(true);
+      },
+    );
+    return () => {
+      cancelled = true;
+      if (current) {
+        current.scheduler.dispose();
+        current.close();
+      }
+      setSession(null);
+      setSync(null);
+      setFailed(false);
+    };
+  }, [runtime, userId]);
+
+  useEffect(() => {
+    if (!session) return;
+    const stopForeground = runtime.watchForeground(
+      (active) => void session.scheduler.onForeground(active),
+    );
+    const stopConnectivity = runtime.watchConnectivity(
+      (online) => void session.scheduler.onConnectivity(online),
+    );
+    return () => {
+      stopForeground();
+      stopConnectivity();
+    };
+  }, [runtime, session]);
+
+  // Entrou de novo depois de a sessão terminar: o que ficou guardado vai para o servidor.
+  const status = state?.status;
+  useEffect(() => {
+    if (session && status === 'active') void session.scheduler.onOpen();
+  }, [session, status]);
+
+  const repositories = useMemo(
+    () =>
+      session && {
+        profile: createProfileRepository(session.ctx),
+        preferences: createPreferencesRepository(session.ctx),
+        measurements: createBodyMeasurementsRepository(session.ctx),
+        environments: createEnvironmentsRepository(session.ctx),
+      },
+    [session],
+  );
+
+  let value: ContextValue;
+  if (failed) value = { status: 'error' };
+  else if (!session || !sync || !repositories) value = { status: 'loading' };
+  else {
+    const { ctx, engine, scheduler } = session;
+    value = {
+      status: 'ready',
+      data: {
+        userId: session.userId,
+        repositories,
+        sync,
+        syncNow: () => scheduler.manual(),
+        retryBlocked: () => {
+          retryBlocked(ctx.db);
+          engine.notifyLocalChange();
+          return scheduler.manual();
+        },
+        async signOut() {
+          scheduler.dispose();
+          session.close();
+          await runtime.deleteDatabase(session.userId);
+          await service.signOut();
+        },
+      },
+    };
+  }
+  return <LocalDataContext.Provider value={value}>{children}</LocalDataContext.Provider>;
+}
+
+/** Os dados do aparelho. Só existe dentro de <LocalDataGate>. */
+export function useLocalData(): LocalData {
+  const value = useContext(LocalDataContext);
+  if (value.status !== 'ready')
+    throw new Error('useLocalData precisa estar dentro de <LocalDataGate>.');
+  return value.data;
+}
+
+/** Espera o banco da conta abrir antes de mostrar as telas que usam os dados. */
+export function LocalDataGate({ children }: { children: ReactNode }) {
+  const value = useContext(LocalDataContext);
+  if (value.status === 'error') {
+    return (
+      <ErrorState description="Não foi possível abrir os dados deste aparelho. Feche e abra o app." />
+    );
+  }
+  if (value.status === 'loading') return <LoadingState />;
+  return <>{children}</>;
+}

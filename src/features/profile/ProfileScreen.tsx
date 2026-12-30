@@ -1,5 +1,7 @@
 import { View } from 'react-native';
 
+import { SignOutSection } from '@/features/sync/SignOutSection';
+import { SyncSection } from '@/features/sync/SyncSection';
 import { Button, Screen, Text, useTheme } from '@/ui';
 import type { ThemePreference } from '@/ui';
 
@@ -9,11 +11,22 @@ const themeOptions: { value: ThemePreference; label: string }[] = [
   { value: 'dark', label: 'Escuro' },
 ];
 
+/** Perfil completo: sincronização e sair dependem dos dados do aparelho. */
 export function ProfileScreen() {
-  const { preference, setPreference } = useTheme();
   return (
     <Screen scroll>
       <Text variant="title">Perfil</Text>
+      <SyncSection />
+      <ThemeSection />
+      <SignOutSection />
+    </Screen>
+  );
+}
+
+export function ThemeSection() {
+  const { preference, setPreference } = useTheme();
+  return (
+    <>
       <View className="gap-3">
         <Text variant="heading">Tema</Text>
         <View className="flex-row flex-wrap gap-2">
@@ -33,6 +46,6 @@ export function ProfileScreen() {
           })}
         </View>
       </View>
-    </Screen>
+    </>
   );
 }

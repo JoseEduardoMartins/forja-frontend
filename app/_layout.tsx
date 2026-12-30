@@ -9,6 +9,8 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createQueryClient } from '@/data/query-client';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { getAuthRuntime } from '@/features/auth/runtime';
+import { LocalDataProvider } from '@/features/sync/LocalDataProvider';
+import { getDataRuntime } from '@/features/sync/runtime';
 import { LoadingState, ThemeProvider, useTheme } from '@/ui';
 
 function ThemedStatusBar() {
@@ -22,19 +24,22 @@ function ThemedStatusBar() {
  */
 function RootNavigator() {
   const { state } = useAuth();
+  const [dataRuntime] = useState(getDataRuntime);
   if (!state) return <LoadingState />;
   const hasAccount = state.status !== 'signed_out';
   return (
-    <Stack screenOptions={{ headerShown: false }}>
-      <Stack.Protected guard={hasAccount}>
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="onboarding" />
-        <Stack.Screen name="reauth" options={{ presentation: 'modal' }} />
-      </Stack.Protected>
-      <Stack.Protected guard={!hasAccount}>
-        <Stack.Screen name="(auth)" />
-      </Stack.Protected>
-    </Stack>
+    <LocalDataProvider runtime={dataRuntime}>
+      <Stack screenOptions={{ headerShown: false }}>
+        <Stack.Protected guard={hasAccount}>
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="onboarding" />
+          <Stack.Screen name="reauth" options={{ presentation: 'modal' }} />
+        </Stack.Protected>
+        <Stack.Protected guard={!hasAccount}>
+          <Stack.Screen name="(auth)" />
+        </Stack.Protected>
+      </Stack>
+    </LocalDataProvider>
   );
 }
 

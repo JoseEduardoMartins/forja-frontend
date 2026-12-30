@@ -111,3 +111,10 @@ export function removeConfirmed(db: LocalDb, mutationIds: string[]): void {
   if (mutationIds.length === 0) return;
   db.delete(syncOutbox).where(inArray(syncOutbox.mutationId, mutationIds)).run();
 }
+
+/** "Tentar de novo": os itens bloqueados voltam a esperar envio (o dado local nunca foi mexido). */
+export function retryBlocked(db: LocalDb): number {
+  const blocked = outboxCount(db, 'blocked');
+  db.update(syncOutbox).set({ status: 'pending' }).where(eq(syncOutbox.status, 'blocked')).run();
+  return blocked;
+}

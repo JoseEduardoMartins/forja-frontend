@@ -4,7 +4,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { ThemeProvider, useTheme } from '@/ui';
 
-import { ProfileScreen } from './ProfileScreen';
+import { ThemeSection } from './ProfileScreen';
 
 // O tema depende da configuração real do Tailwind (por exemplo, `darkMode`): o NativeWind só
 // permite fixar claro ou escuro quando o CSS do projeto foi compilado com ela.
@@ -26,7 +26,7 @@ async function renderProfile() {
       }}
     >
       <ThemeProvider>
-        <ProfileScreen />
+        <ThemeSection />
         <CurrentScheme />
       </ThemeProvider>
     </SafeAreaProvider>,

@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 import type { ColorValue } from 'react-native';
 
 import { NeedsLoginPrompt } from '@/features/auth/NeedsLogin';
+import { LocalDataGate } from '@/features/sync/LocalDataProvider';
 import { colorTokens, toRgbString, useTheme } from '@/ui';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -21,7 +22,7 @@ export default function TabsLayout() {
   const { colorScheme } = useTheme();
   const tokens = colorTokens[colorScheme];
   return (
-    <>
+    <LocalDataGate>
       <NeedsLoginPrompt />
       <Tabs
         screenOptions={{
@@ -51,6 +52,6 @@ export default function TabsLayout() {
           options={{ title: 'Perfil', tabBarIcon: tabIcon('person-circle-outline') }}
         />
       </Tabs>
-    </>
+    </LocalDataGate>
   );
 }
