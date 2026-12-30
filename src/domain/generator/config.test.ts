@@ -77,7 +77,17 @@ describe('configuração do gerador', () => {
     });
   });
 
-  it('COB-01: principal vale 1, secundário 0,5; meta de 4 pontos semanais', () => {
-    expect(generatorConfig.coverage).toEqual({ primary: 1, secondary: 0.5, weeklyTarget: 4 });
+  it('COB-01, COB-03: principal vale 1, secundário 0,5; meta de 4 pontos; puxar é essencial para costas e bíceps', () => {
+    expect(generatorConfig.coverage).toEqual({
+      primary: 1,
+      secondary: 0.5,
+      weeklyTarget: 4,
+      essentialPatterns: {
+        back: ['horizontal_pull', 'vertical_pull'],
+        biceps: ['horizontal_pull', 'vertical_pull'],
+      },
+      suggestionsPerMuscle: 2,
+    });
+    expect(generatorConfig.environmentSuggestions).toBe(3);
   });
 });

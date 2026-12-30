@@ -2,6 +2,9 @@ import type { LoadMode, Prescription, Range } from '../types';
 
 const number = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
 
+/** Número em pt-BR: "2,5". */
+export const formatNumber = (n: number) => number.format(n);
+
 /** "42,5 kg", "40 kg" (DAT-03). O banco guarda sempre kg. */
 export function formatKg(kg: number): string {
   return `${number.format(kg)} kg`;

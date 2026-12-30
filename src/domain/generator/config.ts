@@ -155,7 +155,20 @@ export const generatorConfig = {
   },
 
   /** Cobertura (continuação, 4.1). */
-  coverage: { primary: 1, secondary: 0.5, weeklyTarget: 4 },
+  coverage: {
+    primary: 1,
+    secondary: 0.5,
+    weeklyTarget: 4,
+    /** Decisão 15: sem estes padrões, o grupo fica no máximo `limited`. */
+    essentialPatterns: {
+      back: ['horizontal_pull', 'vertical_pull'],
+      biceps: ['horizontal_pull', 'vertical_pull'],
+    } satisfies Partial<Record<MuscleSlug, MovementPattern[]>>,
+    /** Quantos equipamentos sugerir por grupo sem cobertura boa (COB-05). */
+    suggestionsPerMuscle: 2,
+  },
+  /** Resumo do ambiente: até 3 itens que mais ampliariam as opções (AMB-14). */
+  environmentSuggestions: 3,
 } as const;
 
 export type GeneratorConfig = typeof generatorConfig;
