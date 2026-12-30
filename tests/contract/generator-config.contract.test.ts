@@ -7,9 +7,11 @@ import { GENERATOR_VERSION, generatorConfig } from '../../src/domain/generator/c
 /**
  * Impressão digital de cada versão publicada. Mudou a configuração? Crie uma versão nova e grave a
  * impressão dela aqui; a antiga continua valendo para os planos já gerados (decisão 47).
+ * Exceção: enquanto o app não foi publicado (até a Fase 9), nenhum plano foi gerado com
+ * `forja-gen/1`, e a impressão dela pode ser atualizada.
  */
 const FINGERPRINTS: Record<string, string> = {
-  'forja-gen/1': '76a94a485f3092f2',
+  'forja-gen/1': 'c5076df605fdedf9',
 };
 
 const fingerprint = (value: unknown) =>

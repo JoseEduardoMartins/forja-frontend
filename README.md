@@ -219,6 +219,10 @@ sincronização, esvazie as promessas (veja `settle()` em `tests/integration/syn
 - `random/seeded.ts`: sorteio reproduzível (cyrb128 + sfc32). Nada de `Math.random` no domínio.
 - `tracking/`: tempo de execução e texto dos controles ("3 × 8–12, 40 kg"); `generator/estimate.ts`:
   tempo estimado do treino.
+- `environment/`: o que o ambiente permite (combinações alternativas, quantidade, espaço, impacto,
+  improvisados só confirmados), de onde vem a carga, modelos de ambiente e o resumo do cadastro
+  com até 3 equipamentos que mais ampliariam as opções. `generator/coverage.ts`: pontos da semana
+  e cobertura dos 11 grupos, com motivo e sugestão.
 - `profile/age.ts` e `time/dates.ts`: idade em anos completos e datas no fuso de São Paulo.
 - Os testes usam os criadores de `tests/builders/domain.ts`.
 
