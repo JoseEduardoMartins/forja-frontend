@@ -69,6 +69,8 @@ describe('configuração do gerador', () => {
 
   it('GER-11: aquecimento de 5 min, troca de 60 s, 4 s por repetição e tolerância de 10%', () => {
     expect(generatorConfig.time).toEqual({
+      // Só a conversão do tempo escolhido (em minutos) para segundos.
+      secondsPerMinute: 60,
       warmupSeconds: 300,
       changeoverSeconds: 60,
       secondsPerRep: 4,

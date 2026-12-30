@@ -85,6 +85,7 @@ traz o código da regra no nome, então `npx jest -t PRO-12` roda só os testes 
 | `npm run test:integration` | Integração em `tests/integration/`: rotas e SQLite real (better-sqlite3, mesmas migrações)   |
 | `npm run test:contract`    | Contratos em `tests/contract/`: camadas, chave de serviço, catálogo, controles e sync        |
 | `npm run test:sync`        | Acesso e sincronização em `tests/sync/`, contra o Supabase local (veja abaixo)               |
+| `npm run test:perf`        | Desempenho do gerador (PERF-01): 500 exercícios em até 500 ms; medido 17 ms nesta máquina    |
 | `npm run test:e2e`         | Jornadas do Maestro em `.maestro/` (a partir da Fase 9; precisa do Maestro e de um emulador) |
 | `npm run test:all`         | Todo o Jest e as jornadas                                                                    |
 
@@ -223,8 +224,16 @@ sincronização, esvazie as promessas (veja `settle()` em `tests/integration/syn
   improvisados só confirmados), de onde vem a carga, modelos de ambiente e o resumo do cadastro
   com até 3 equipamentos que mais ampliariam as opções. `generator/coverage.ts`: pontos da semana
   e cobertura dos 11 grupos, com motivo e sugestão.
+- `generator/generate.ts`: `generateWorkoutPlan(input, catalog, seed)`. Filtro obrigatório,
+  divisão viável, vagas, pontuação, sorteio com semente, prescrição, carga inicial, ajuste ao tempo
+  e avisos de cobertura. Mesma entrada, catálogo, semente e versão dão o mesmo plano. A geração é
+  recusada sem triagem ou com liberação médica pendente. `generator/swap.ts`: "trocar exercício".
+  Exercícios travados entram por `input.locked`.
+- `controls/schema.ts`: as regras dos controles em Zod, conferidas com a mesma tabela de casos do
+  Postgres e do SQLite. `profile/`: preferências (Zod), IMC, triagem e idade.
 - `profile/age.ts` e `time/dates.ts`: idade em anos completos e datas no fuso de São Paulo.
-- Os testes usam os criadores de `tests/builders/domain.ts`.
+- Os testes usam os criadores de `tests/builders/domain.ts`, `generator.ts` e `arbitraries.ts`. Os
+  testes de propriedades rodam 100 casos; `FORJA_PROPERTY_RUNS=500` aumenta.
 
 ### Tema e acessibilidade
 
