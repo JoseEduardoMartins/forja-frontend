@@ -1,0 +1,49 @@
+import { createHash } from 'node:crypto';
+import { readdirSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
+import { GENERATOR_VERSION, generatorConfig } from '../../src/domain/generator/config';
+
+/**
+ * Impressão digital de cada versão publicada. Mudou a configuração? Crie uma versão nova e grave a
+ * impressão dela aqui; a antiga continua valendo para os planos já gerados (decisão 47).
+ */
+const FINGERPRINTS: Record<string, string> = {
+  'forja-gen/1': '76a94a485f3092f2',
+};
+
+const fingerprint = (value: unknown) =>
+  createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 16);
+
+const DOMAIN = join(__dirname, '..', '..', 'src', 'domain');
+
+/** Arquivos de lógica do gerador e da progressão (não a configuração nem os testes). */
+function logicFiles(): string[] {
+  return ['generator', 'progression'].flatMap((dir) => {
+    const root = join(DOMAIN, dir);
+    return readdirSync(root, { recursive: true, encoding: 'utf8' })
+      .filter((f) => f.endsWith('.ts') && !f.endsWith('.test.ts') && !/(^|\/)config\.ts$/.test(f))
+      .map((f) => join(root, f));
+  });
+}
+
+describe('configuração do gerador', () => {
+  it('GER-34: a configuração bate com a impressão digital da versão', () => {
+    expect(generatorConfig.version).toBe(GENERATOR_VERSION);
+    expect(fingerprint(generatorConfig)).toBe(FINGERPRINTS[GENERATOR_VERSION]);
+  });
+
+  it('GER-34: a lógica do gerador e da progressão não tem números soltos (só 0 e 1)', () => {
+    const offenders: string[] = [];
+    for (const file of logicFiles()) {
+      const code = readFileSync(file, 'utf8')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .replace(/\/\/.*$/gm, '')
+        .replace(/'(?:[^'\\]|\\.)*'|`(?:[^`\\]|\\.)*`|"(?:[^"\\]|\\.)*"/g, "''");
+      for (const match of code.matchAll(/(?<![\w.])(\d+(?:\.\d+)?)(?![\w])/g)) {
+        if (match[1] !== '0' && match[1] !== '1') offenders.push(`${file}: ${match[1]}`);
+      }
+    }
+    expect(offenders).toEqual([]);
+  });
+});
