@@ -11,7 +11,7 @@ import { GENERATOR_VERSION, generatorConfig } from '../../src/domain/generator/c
  * `forja-gen/1`, e a impressão dela pode ser atualizada.
  */
 const FINGERPRINTS: Record<string, string> = {
-  'forja-gen/1': 'c5076df605fdedf9',
+  'forja-gen/1': 'a4e834cfc7f26c0b',
 };
 
 const fingerprint = (value: unknown) =>

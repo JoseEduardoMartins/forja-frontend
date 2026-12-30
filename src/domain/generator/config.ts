@@ -1,10 +1,18 @@
-import type { ExperienceLevel, Goal, MovementPattern, MuscleSlug } from '../types';
+import type {
+  EquipmentCategory,
+  ExperienceLevel,
+  Goal,
+  MovementPattern,
+  MuscleSlug,
+} from '../types';
 
 /**
  * Todos os números do gerador (GER-34). Mudar qualquer valor ou o algoritmo do sorteio exige uma
  * versão nova (decisão 47): um plano guarda a versão e a semente, e só a mesma versão o reproduz.
  */
 export const GENERATOR_VERSION = 'forja-gen/1';
+
+export type DaysPerWeek = 1 | 2 | 3 | 4 | 5 | 6;
 
 export type DayKind =
   | 'full_body'
@@ -16,11 +24,18 @@ export type DayKind =
   | 'legs'
   | 'cardio_mobility';
 
-export type Slot = { patterns: MovementPattern[]; muscle?: MuscleSlug };
+/**
+ * Uma vaga do dia: padrões aceitos e, se houver, os músculos aceitos como principal (basta um).
+ * Isolador de dia superior trabalha um músculo superior; de dia inferior, um inferior (decisão 49).
+ */
+export type Slot = { patterns: MovementPattern[]; muscles?: MuscleSlug[]; timeOnly?: boolean };
 
-const s = (patterns: MovementPattern | MovementPattern[], muscle?: MuscleSlug): Slot => ({
+const UPPER: MuscleSlug[] = ['chest', 'back', 'shoulders', 'biceps', 'triceps'];
+const LOWER: MuscleSlug[] = ['glutes', 'quads', 'hamstrings', 'calves'];
+
+const s = (patterns: MovementPattern | MovementPattern[], muscles?: MuscleSlug[]): Slot => ({
   patterns: Array.isArray(patterns) ? patterns : [patterns],
-  ...(muscle ? { muscle } : {}),
+  ...(muscles ? { muscles } : {}),
 });
 
 const fullBody = [
@@ -55,7 +70,7 @@ export const generatorConfig = {
       5: ['upper', 'lower', 'push', 'pull', 'legs'],
       6: ['push', 'pull', 'legs', 'push', 'pull', 'legs'],
     },
-  } satisfies Record<'beginner' | 'experienced', Record<1 | 2 | 3 | 4 | 5 | 6, DayKind[]>>,
+  } satisfies Record<'beginner' | 'experienced', Record<DaysPerWeek, DayKind[]>>,
 
   /** Vagas de cada tipo de dia (decisão 40). */
   slots: {
@@ -66,27 +81,77 @@ export const generatorConfig = {
       s('horizontal_pull'),
       s('vertical_push'),
       s('vertical_pull'),
-      s('isolation'),
-      s('isolation'),
+      s('isolation', UPPER),
+      s('isolation', UPPER),
     ],
-    lower: [s('squat'), s('hinge'), s('lunge'), s('isolation'), s('core')],
+    lower: [s('squat'), s('hinge'), s('lunge'), s('isolation', LOWER), s('core')],
     push: [
       s('horizontal_push'),
       s('horizontal_push'),
       s('vertical_push'),
-      s('isolation', 'triceps'),
-      s('isolation', 'shoulders'),
+      s('isolation', ['triceps']),
+      s('isolation', ['shoulders']),
     ],
     pull: [
       s('vertical_pull'),
       s('horizontal_pull'),
       s('hinge'),
-      s('isolation', 'biceps'),
+      s('isolation', ['biceps']),
       s('core'),
     ],
-    legs: [s('squat'), s('hinge'), s('lunge'), s('isolation'), s('isolation'), s('core')],
+    legs: [
+      s('squat'),
+      s('hinge'),
+      s('lunge'),
+      s('isolation', LOWER),
+      s('isolation', LOWER),
+      s('core'),
+    ],
     cardio_mobility: [s('cardio'), s('mobility'), s('mobility'), s('mobility')],
   } satisfies Record<DayKind, Slot[]>,
+  /** A partir de 60 anos: um exercício de equilíbrio ou mobilidade por treino (6.3, GER-21). */
+  olderAdultSlot: s('mobility'),
+  /** Emagrecimento: uma vaga de cardio só de tempo no fim de cada dia (decisão 8). */
+  weightLossSlot: { patterns: ['cardio'], timeOnly: true } satisfies Slot,
+
+  /**
+   * Vaga sem opção (6.2, etapa 7; GER-25): tenta estes padrões, desde que o exercício tenha como
+   * principal um músculo da vaga (`patternMuscles`, ou os músculos da própria vaga).
+   */
+  similarPatterns: {
+    squat: ['lunge'],
+    lunge: ['squat'],
+    hinge: ['lunge', 'squat'],
+    horizontal_push: ['vertical_push'],
+    vertical_push: ['horizontal_push'],
+    horizontal_pull: ['vertical_pull'],
+    vertical_pull: ['horizontal_pull'],
+    isolation: [
+      'horizontal_push',
+      'vertical_push',
+      'horizontal_pull',
+      'vertical_pull',
+      'squat',
+      'lunge',
+      'hinge',
+    ],
+    core: [],
+    cardio: [],
+    mobility: [],
+  } satisfies Record<MovementPattern, MovementPattern[]>,
+  patternMuscles: {
+    squat: ['quads', 'glutes'],
+    lunge: ['quads', 'glutes'],
+    hinge: ['hamstrings', 'glutes', 'lower_back'],
+    horizontal_push: ['chest', 'triceps'],
+    vertical_push: ['shoulders', 'triceps'],
+    horizontal_pull: ['back', 'biceps'],
+    vertical_pull: ['back', 'biceps'],
+    isolation: [],
+    core: ['abs', 'lower_back'],
+    cardio: [],
+    mobility: [],
+  } satisfies Record<MovementPattern, MuscleSlug[]>,
 
   /** Uma divisão só vale se cada dia tiver ao menos estes exercícios distintos (continuação, 4). */
   minExercisesPerDay: 4,
@@ -140,11 +205,16 @@ export const generatorConfig = {
   /** Isometria (só tempo): 15–30 s iniciante, 30–60 s demais. Com repetições: 3–5 × 10–20 s. */
   isometricSeconds: { beginner: { min: 15, max: 30 }, other: { min: 30, max: 60 } },
   isometricWithReps: { reps: { min: 3, max: 5 }, seconds: { min: 10, max: 20 } },
-  /** Cardio do emagrecimento (decisão 42), em segundos. */
+  /** Cardio do emagrecimento (decisão 42), em segundos, numa série só. */
   cardioSeconds: { beginner: 600, other: 900 },
+  cardioSets: 1,
+  cardioRestSeconds: 0,
+  /** Cargas de máquinas e polias só valem no mesmo ambiente (continuação, 5). */
+  environmentBoundLoadCategories: ['machines', 'cables'] satisfies EquipmentCategory[],
 
   /** Tempo estimado (6.3). */
   time: {
+    secondsPerMinute: 60,
     warmupSeconds: 300,
     changeoverSeconds: 60,
     secondsPerRep: 4,
