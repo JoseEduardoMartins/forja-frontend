@@ -232,6 +232,11 @@ sincronização, esvazie as promessas (veja `settle()` em `tests/integration/syn
 - `generator/adapt.ts`: `adaptWorkout` ("treinar em outro lugar hoje") mantém o que dá para fazer e
   troca o resto por mesma família, mesmo padrão e músculo, mesmo músculo, ou omite com aviso.
   `environmentImpact` aponta os treinos afetados ao editar um ambiente. Nada muda o plano.
+- `progression/`: `suggestProgression(prescription, recentSessions, options)` aplica a primeira regra
+  que servir (dor, dados insuficientes, reduzir, aumentar, manter) sobre as sessões seguidas com os
+  mesmos controles e a mesma carga. Carga pelos pesos do ambiente, sem passar do máximo; sem carga,
+  repetições, tempo e variações da família. Toda sugestão traz o motivo em texto.
+  `applySuggestion` aplica a sugestão aceita com valores absolutos. Versão em `progression/config.ts`.
 - `controls/schema.ts`: as regras dos controles em Zod, conferidas com a mesma tabela de casos do
   Postgres e do SQLite. `profile/`: preferências (Zod), IMC, triagem e idade.
 - `profile/age.ts` e `time/dates.ts`: idade em anos completos e datas no fuso de São Paulo.
