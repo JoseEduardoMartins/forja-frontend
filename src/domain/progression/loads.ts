@@ -20,7 +20,8 @@ export function nextLoad(currentKg: number, source: LoadSource, assisted: boolea
     if (currentKg <= epsilon) return null;
     if (list) return list.filter((kg) => kg < currentKg - epsilon).at(-1) ?? null;
     if (source.stepKg === null) return null;
-    return round(Math.max(currentKg - source.stepKg, 0));
+    const less = Math.max(currentKg - source.stepKg, 0);
+    return round(source.maxKg === null ? less : Math.min(less, source.maxKg));
   }
   if (list) return list.find((kg) => kg > currentKg + epsilon) ?? null;
   if (source.stepKg === null) return null;
@@ -41,6 +42,10 @@ export function lighterLoad(
   if (currentKg <= epsilon) return null;
   const { decreaseMinRatio: lo, decreaseMaxRatio: hi } = config.load;
   const list = listed(source);
+  // Carga acima do que o ambiente tem: o máximo dele, nunca acima (GER-32).
+  if (!assisted && source.maxKg !== null && currentKg > source.maxKg + epsilon) {
+    return list ? (list.at(-1) ?? null) : round(source.maxKg);
+  }
   if (list) {
     const fits = assisted
       ? list.filter(
