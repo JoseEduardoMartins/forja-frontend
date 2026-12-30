@@ -209,6 +209,19 @@ Nos testes de tela, `tests/support/fake-data-runtime.ts` dá um SQLite real em m
 um servidor simulado. O `renderRouter` liga os temporizadores falsos do Jest: para esperar a
 sincronização, esvazie as promessas (veja `settle()` em `tests/integration/sync-screens.test.tsx`).
 
+### Domínio
+
+`src/domain` é TypeScript puro, sem banco nem tela: recebe objetos simples e devolve resultados.
+
+- `generator/config.ts` guarda todos os números do gerador, com a versão (`forja-gen/1`). Mudar
+  qualquer número exige uma versão nova e a impressão digital dela em
+  `tests/contract/generator-config.contract.test.ts`; outro teste recusa números soltos na lógica.
+- `random/seeded.ts`: sorteio reproduzível (cyrb128 + sfc32). Nada de `Math.random` no domínio.
+- `tracking/`: tempo de execução e texto dos controles ("3 × 8–12, 40 kg"); `generator/estimate.ts`:
+  tempo estimado do treino.
+- `profile/age.ts` e `time/dates.ts`: idade em anos completos e datas no fuso de São Paulo.
+- Os testes usam os criadores de `tests/builders/domain.ts`.
+
 ### Tema e acessibilidade
 
 - Cores em `src/ui/theme/tokens.ts`, aplicadas como variáveis CSS (`vars()` do NativeWind) e
