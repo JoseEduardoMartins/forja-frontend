@@ -229,6 +229,9 @@ sincronização, esvazie as promessas (veja `settle()` em `tests/integration/syn
   e avisos de cobertura. Mesma entrada, catálogo, semente e versão dão o mesmo plano. A geração é
   recusada sem triagem ou com liberação médica pendente. `generator/swap.ts`: "trocar exercício".
   Exercícios travados entram por `input.locked`.
+- `generator/adapt.ts`: `adaptWorkout` ("treinar em outro lugar hoje") mantém o que dá para fazer e
+  troca o resto por mesma família, mesmo padrão e músculo, mesmo músculo, ou omite com aviso.
+  `environmentImpact` aponta os treinos afetados ao editar um ambiente. Nada muda o plano.
 - `controls/schema.ts`: as regras dos controles em Zod, conferidas com a mesma tabela de casos do
   Postgres e do SQLite. `profile/`: preferências (Zod), IMC, triagem e idade.
 - `profile/age.ts` e `time/dates.ts`: idade em anos completos e datas no fuso de São Paulo.

@@ -1,4 +1,4 @@
-import { loadSource } from '../environment/loads';
+import { loadSource, type LoadSource } from '../environment/loads';
 import { midpoint } from '../tracking/execution-time';
 import type { Catalog, ExperienceLevel, Exercise, Goal, Prescription, Range } from '../types';
 import { generatorConfig } from './config';
@@ -68,10 +68,36 @@ export function prescribe(exercise: Exercise, ctx: PrescriptionContext): Prescri
   };
 }
 
+/** Máquinas e polias variam de um lugar para outro: a carga só vale no mesmo ambiente. */
+export function isEnvironmentBound(
+  source: LoadSource | null,
+  catalog: Pick<Catalog, 'equipment'>,
+): boolean {
+  const category = catalog.equipment.find((e) => e.id === source?.equipmentId)?.category;
+  return (
+    category !== undefined &&
+    (config.environmentBoundLoadCategories as readonly string[]).includes(category)
+  );
+}
+
 /**
- * Carga inicial (6.3, GER-22): a última registrada, ajustada ao que o ambiente tem (GER-32):
- * nunca acima do máximo e, com lista de pesos, o maior peso da lista que não passa dela. Máquinas e
- * polias só aproveitam cargas do mesmo ambiente. Sem histórico, fica vazia, com a orientação.
+ * Ajusta uma carga ao que o ambiente tem (GER-32): nunca acima do máximo e, com lista de pesos, o
+ * maior peso da lista que não passa dela (ou o menor da lista). Sem peso cabível, fica vazia.
+ */
+export function fitLoad(loadKg: number, source: LoadSource | null): number | null {
+  const max = source?.maxKg ?? Infinity;
+  const target = Math.min(loadKg, max);
+  const list = source?.availableLoadsKg?.filter((kg) => kg <= max) ?? null;
+  if (list === null) return target;
+  if (list.length === 0) return null;
+  const below = list.filter((kg) => kg <= target);
+  return below.length > 0 ? below.at(-1)! : list[0]!;
+}
+
+/**
+ * Carga inicial (6.3, GER-22): a última registrada, ajustada ao que o ambiente tem (GER-32).
+ * Máquinas e polias só aproveitam cargas do mesmo ambiente. Sem histórico, fica vazia, com a
+ * orientação.
  */
 export function initialLoad(
   exercise: Exercise,
@@ -81,20 +107,10 @@ export function initialLoad(
 ): { loadKg: number | null; hint: string | null } {
   if (!exercise.tracksLoad) return { loadKg: null, hint: null };
   const source = loadSource(exercise, day.environment, catalog);
-  const category = catalog.equipment.find((e) => e.id === source?.equipmentId)?.category;
-  const bound =
-    category !== undefined &&
-    (config.environmentBoundLoadCategories as readonly string[]).includes(category);
+  const bound = isEnvironmentBound(source, catalog);
   const last = recorded
     .filter((r) => r.exerciseId === exercise.id && (!bound || r.environmentId === day.id))
     .reduce<RecordedLoad | null>((a, r) => (!a || r.recordedAt > a.recordedAt ? r : a), null);
-  if (!last) return { loadKg: null, hint: START_LIGHT_HINT };
-
-  const max = source?.maxKg ?? Infinity;
-  const target = Math.min(last.loadKg, max);
-  const list = source?.availableLoadsKg?.filter((kg) => kg <= max) ?? null;
-  if (list === null) return { loadKg: target, hint: null };
-  if (list.length === 0) return { loadKg: null, hint: START_LIGHT_HINT };
-  const below = list.filter((kg) => kg <= target);
-  return { loadKg: below.length > 0 ? below.at(-1)! : list[0]!, hint: null };
+  const loadKg = last ? fitLoad(last.loadKg, source) : null;
+  return { loadKg, hint: loadKg === null ? START_LIGHT_HINT : null };
 }
