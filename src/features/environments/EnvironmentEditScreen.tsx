@@ -105,10 +105,10 @@ export function EnvironmentEditScreen({ id }: { id: string }) {
       ) : null}
       <View className="gap-3 pt-2">
         {review ? (
-          <View className="gap-2" accessibilityRole="alert" testID="environment-impact">
+          <View className="gap-2" accessibilityRole="alert" testID="environment-changes">
             <Text variant="heading">Isto muda nos seus treinos</Text>
             {review.impacted.map(({ workout, changes }) => (
-              <View key={workout.id} className="gap-1" testID={`environment-impact-${workout.id}`}>
+              <View key={workout.id} className="gap-1" testID={`environment-changes-${workout.id}`}>
                 <Text className="font-semibold">{workout.name}</Text>
                 {changes
                   .filter((c) => c.kind !== 'kept')
@@ -125,13 +125,13 @@ export function EnvironmentEditScreen({ id }: { id: string }) {
                 // Mudou a lista depois de abrir a revisão: revisa de novo.
                 controller.latest.current === review.form ? persist(review.impacted) : save()
               }
-              testID="environment-impact-apply"
+              testID="environment-changes-apply"
             />
             <Button
               label="Voltar à lista"
               variant="secondary"
               onPress={() => setReview(null)}
-              testID="environment-impact-cancel"
+              testID="environment-changes-cancel"
             />
           </View>
         ) : (
