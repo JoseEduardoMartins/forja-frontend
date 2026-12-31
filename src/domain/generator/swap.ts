@@ -6,6 +6,14 @@ import { exerciseWeight, type ScoreContext } from './scoring';
 import { primaryMuscles } from './slots';
 import type { GeneratedPlan, PlannedExercise } from './types';
 
+/**
+ * O que a troca precisa do plano: a entrada (perfil e ambiente de cada dia) e, por dia, os
+ * exercícios com o papel. Serve o plano recém-gerado e o gravado (6c).
+ */
+export type SwapPlan = Pick<GeneratedPlan, 'generationInput'> & {
+  days: readonly { exercises: readonly Pick<PlannedExercise, 'exerciseId' | 'role'>[] }[];
+};
+
 export type SwapResult = { ok: true; exercise: PlannedExercise } | { ok: false; message: string };
 
 /**
@@ -14,7 +22,7 @@ export type SwapResult = { ok: true; exercise: PlannedExercise } | { ok: false; 
  * do dia e que ainda não esteja no dia. O plano não muda: quem chama decide aplicar a troca.
  */
 export function swapExercise(
-  plan: GeneratedPlan,
+  plan: SwapPlan,
   dayIndex: number,
   position: number,
   catalog: Catalog,
