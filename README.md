@@ -176,6 +176,10 @@ Além das pastas previstas no documento do produto, há `features/auth` (acesso)
 - `plans.ts` grava o plano aceito arquivando o anterior e edita os exercícios do treino (adicionar,
   trocar, remover e desfazer com novo id, duplicar, reordenar), recalculando o tempo do dia.
   `generation-input.ts` monta a entrada do gerador com o que está no aparelho.
+- Gerar o treino: Hoje e Meu treino oferecem "Gerar meu treino", que abre a prévia
+  (`app/plan-preview.tsx`) com os dias, o tempo estimado, os avisos e a cobertura. Nada é gravado
+  até "Usar este plano"; "Gerar outro" sorteia com nova semente. Com a triagem bloqueando, só
+  "Montar meu treino" (plano manual).
 - `catalog.domainCatalog()` lê do SQLite o catálogo global no formato do domínio, para o resumo do
   ambiente e o gerador; `environmentTemplates()` traz os cinco modelos.
 - Excluir preenche `deleted_at` e põe `delete` na fila; a linha só some quando o servidor confirmar.
