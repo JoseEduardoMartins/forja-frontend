@@ -4,6 +4,8 @@ import { applyEmbeddedCatalog } from '@/data/local/catalog';
 import type { LocalContext } from '@/data/local/context';
 import { createBodyMeasurementsRepository } from '@/data/repositories/body-measurements';
 import { createEnvironmentsRepository } from '@/data/repositories/environments';
+import { createHealthScreeningsRepository } from '@/data/repositories/health-screenings';
+import { createLimitationsRepository } from '@/data/repositories/limitations';
 import { createPreferencesRepository, createProfileRepository } from '@/data/repositories/profile';
 import {
   createSyncEngine,
@@ -34,6 +36,8 @@ export type LocalData = {
     preferences: ReturnType<typeof createPreferencesRepository>;
     measurements: ReturnType<typeof createBodyMeasurementsRepository>;
     environments: ReturnType<typeof createEnvironmentsRepository>;
+    healthScreenings: ReturnType<typeof createHealthScreeningsRepository>;
+    limitations: ReturnType<typeof createLimitationsRepository>;
   };
   sync: SyncState;
   /** "Sincronizar agora". */
@@ -142,6 +146,8 @@ export function LocalDataProvider({
         preferences: createPreferencesRepository(session.ctx),
         measurements: createBodyMeasurementsRepository(session.ctx),
         environments: createEnvironmentsRepository(session.ctx),
+        healthScreenings: createHealthScreeningsRepository(session.ctx),
+        limitations: createLimitationsRepository(session.ctx),
       },
     [session],
   );
