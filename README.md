@@ -180,6 +180,12 @@ Além das pastas previstas no documento do produto, há `features/auth` (acesso)
   (`app/plan-preview.tsx`) com os dias, o tempo estimado, os avisos e a cobertura. Nada é gravado
   até "Usar este plano"; "Gerar outro" sorteia com nova semente. Com a triagem bloqueando, só
   "Montar meu treino" (plano manual).
+- Editar o treino: em Meu treino cada exercício tem "Editar" (séries, faixas, carga, descanso,
+  notas, controles e trava, em `app/workout-exercise/[id].tsx`), "Subir", "Descer", "Trocar",
+  "Duplicar" e "Remover" (com "Desfazer" por 10 s). "Adicionar exercício" (`app/workout-add/`)
+  mostra só o que é possível no ambiente do dia. Tudo grava na hora e vai para a fila.
+- Testes de tela com `renderRouter`: ele liga os temporizadores falsos do Jest. Para o relógio do
+  app, use `data.timers.advance` (de `fakeDataRuntime`), não `jest.advanceTimersByTime`.
 - `catalog.domainCatalog()` lê do SQLite o catálogo global no formato do domínio, para o resumo do
   ambiente e o gerador; `environmentTemplates()` traz os cinco modelos.
 - Excluir preenche `deleted_at` e põe `delete` na fila; a linha só some quando o servidor confirmar.
