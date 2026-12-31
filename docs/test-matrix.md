@@ -19,11 +19,11 @@ do teste).
 
 | Situação              |  Regras |
 | --------------------- | ------: |
-| coberto               |     218 |
+| coberto               |     230 |
 | falta teste           |       0 |
-| aguarda implementação |      40 |
+| aguarda implementação |      39 |
 | regra ambígua         |       0 |
-| **total**             | **258** |
+| **total**             | **269** |
 
 ### Parte do banco já coberta
 
@@ -47,16 +47,16 @@ quebrada; a regra passa a `coberto` quando a parte do app ou da RPC também tive
 
 ### 1.1 Controles (`CTL`)
 
-| Código | Regra                                                                                       | Tipo            | Arquivo                                                                                                                                  |  P  | Fase | Situação              |
-| ------ | ------------------------------------------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | :-: | :--: | --------------------- |
-| CTL-01 | Repetições ou tempo deve estar ligado (só carga ou nenhum: recusado; 6 combinações aceitas) | Tabela, Banco   | `fe/tests/contract/controls.contract.test.ts`, `be/supabase/tests/010_controls.test.sql`                                                 | P0  | 2, 4 | coberto               |
-| CTL-02 | Controle desligado é gravado como `NULL`, nunca `0`                                         | Unitário, Banco | `fe/tests/contract/controls.contract.test.ts`, `be/supabase/tests/010_controls.test.sql`, `fe/src/domain/generator/prescription.test.ts` | P0  | 2, 4 | coberto               |
-| CTL-03 | Repetições + tempo: tempo por repetição (3 × 4 × 20 s = 240 s)                              | Unitário        | `fe/src/domain/tracking/execution-time.test.ts`                                                                                          | P0  |  4   | coberto               |
-| CTL-04 | Só tempo: tempo por série (3 × 40 s = 120 s)                                                | Unitário        | `fe/src/domain/tracking/execution-time.test.ts`                                                                                          | P0  |  4   | coberto               |
-| CTL-05 | Mínimo não supera máximo (8–12 e 10–10 aceitos; 12–8 recusado)                              | Tabela, Banco   | `fe/tests/contract/controls.contract.test.ts`, `be/supabase/tests/010_controls.test.sql`                                                 | P0  | 2, 4 | coberto               |
-| CTL-06 | Séries de 1 a 10 (0 e 11 recusados)                                                         | Tabela, Banco   | `fe/tests/contract/controls.contract.test.ts`, `be/supabase/tests/010_controls.test.sql`                                                 | P1  | 2, 4 | coberto               |
-| CTL-07 | Mudar controles no treino não altera o catálogo                                             | Integração      | `fe/tests/integration/workout-exercises.test.ts`                                                                                         | P0  |  6   | aguarda implementação |
-| CTL-08 | Zod, SQLite e Postgres aceitam e recusam os mesmos casos                                    | Contrato        | `fe/tests/contract/controls.contract.test.ts`, `be/supabase/tests/010_controls.test.sql`                                                 | P0  |  2   | coberto               |
+| Código | Regra                                                                                       | Tipo            | Arquivo                                                                                                                                  |  P  | Fase | Situação |
+| ------ | ------------------------------------------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | :-: | :--: | -------- |
+| CTL-01 | Repetições ou tempo deve estar ligado (só carga ou nenhum: recusado; 6 combinações aceitas) | Tabela, Banco   | `fe/tests/contract/controls.contract.test.ts`, `be/supabase/tests/010_controls.test.sql`                                                 | P0  | 2, 4 | coberto  |
+| CTL-02 | Controle desligado é gravado como `NULL`, nunca `0`                                         | Unitário, Banco | `fe/tests/contract/controls.contract.test.ts`, `be/supabase/tests/010_controls.test.sql`, `fe/src/domain/generator/prescription.test.ts` | P0  | 2, 4 | coberto  |
+| CTL-03 | Repetições + tempo: tempo por repetição (3 × 4 × 20 s = 240 s)                              | Unitário        | `fe/src/domain/tracking/execution-time.test.ts`                                                                                          | P0  |  4   | coberto  |
+| CTL-04 | Só tempo: tempo por série (3 × 40 s = 120 s)                                                | Unitário        | `fe/src/domain/tracking/execution-time.test.ts`                                                                                          | P0  |  4   | coberto  |
+| CTL-05 | Mínimo não supera máximo (8–12 e 10–10 aceitos; 12–8 recusado)                              | Tabela, Banco   | `fe/tests/contract/controls.contract.test.ts`, `be/supabase/tests/010_controls.test.sql`                                                 | P0  | 2, 4 | coberto  |
+| CTL-06 | Séries de 1 a 10 (0 e 11 recusados)                                                         | Tabela, Banco   | `fe/tests/contract/controls.contract.test.ts`, `be/supabase/tests/010_controls.test.sql`                                                 | P1  | 2, 4 | coberto  |
+| CTL-07 | Mudar controles no treino não altera o catálogo                                             | Integração      | `fe/tests/integration/plans.test.ts`                                                                                                     | P0  |  6   | coberto  |
+| CTL-08 | Zod, SQLite e Postgres aceitam e recusam os mesmos casos                                    | Contrato        | `fe/tests/contract/controls.contract.test.ts`, `be/supabase/tests/010_controls.test.sql`                                                 | P0  |  2   | coberto  |
 
 ### 1.2 Usuário e saúde (`USR`)
 
@@ -414,6 +414,24 @@ Regras do questionário, da triagem e do cadastro de ambientes, vindas das decis
 | UI-09  | Escolha única: opções com papel `radio`, nome, dica, estado marcado e desabilitado, e marca além da cor                                                                                          | Componente           | `fe/src/ui/components/Choice.test.tsx`                                                                                                          | P1         | 5    | coberto  |
 | UI-10  | Escolha múltipla: papel `checkbox`, marca além da cor e, no limite, as não marcadas desabilitadas com o motivo em texto                                                                          | Componente           | `fe/src/ui/components/Choice.test.tsx`                                                                                                          | P1         | 5    | coberto  |
 | UI-11  | Progresso do passo em texto e numa barra com valor para o leitor de tela                                                                                                                         | Componente           | `fe/src/ui/components/StepProgress.test.tsx`                                                                                                    | P2         | 5    | coberto  |
+
+### 2.12 Treino (fase 6)
+
+Regras do plano, da edição e da entrada do gerador no aparelho, vindas das decisões 85 a 96.
+
+| Código | Regra                                                                                                                                                                                        | Tipo               | Arquivo                                                                    | Prioridade | Fase | Situação |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------ | -------------------------------------------------------------------------- | ---------- | ---- | -------- |
+| TRN-01 | Aceitar um plano arquiva o ativo na mesma transação; só um fica ativo (decisão 86)                                                                                                           | Integração         | `fe/tests/integration/plans.test.ts`                                       | P0         | 6    | coberto  |
+| TRN-02 | Plano manual com os dias da preferência ("Treino A"…), vazios e no ambiente dado (decisão 90)                                                                                                | Integração         | `fe/tests/integration/plans.test.ts`                                       | P1         | 6    | coberto  |
+| TRN-03 | Remover grava na hora; desfazer recria na mesma posição, com os mesmos valores e outro id (decisão 87)                                                                                       | Integração         | `fe/tests/integration/plans.test.ts`                                       | P1         | 6    | coberto  |
+| TRN-04 | "Subir" e "Descer" trocam vizinhos e mantêm as posições 0..n-1; nas pontas nada muda (decisão 88)                                                                                            | Integração         | `fe/tests/integration/plans.test.ts`                                       | P1         | 6    | coberto  |
+| TRN-05 | Duplicar põe a cópia logo abaixo, destravada (decisão 89)                                                                                                                                    | Integração         | `fe/tests/integration/plans.test.ts`                                       | P2         | 6    | coberto  |
+| TRN-06 | Ligar um controle preenche a faixa padrão; ligar a carga usa o significado do catálogo, vazia (decisão 94)                                                                                   | Unitário           | `fe/src/domain/workout/edit.test.ts`                                       | P1         | 6    | coberto  |
+| TRN-07 | Séries, faixas, carga, descanso e notas fora dos limites do banco são recusados antes de gravar, sem ir para a fila                                                                          | Tabela, Integração | `fe/src/domain/workout/edit.test.ts`, `fe/tests/integration/plans.test.ts` | P0         | 6    | coberto  |
+| TRN-08 | O tempo estimado do dia é recalculado a cada exercício que entra, sai ou muda                                                                                                                | Integração         | `fe/tests/integration/plans.test.ts`                                       | P2         | 6    | coberto  |
+| TRN-09 | Favorito e bloqueio: marcar, trocar e tirar a marca; repetir não põe nada na fila                                                                                                            | Integração         | `fe/tests/integration/exercise-preferences.test.ts`                        | P1         | 6    | coberto  |
+| TRN-10 | O gerador recebe só o catálogo global; a tela vê também os exercícios próprios da conta (decisão 92)                                                                                         | Integração         | `fe/tests/integration/exercise-preferences.test.ts`                        | P0         | 6    | coberto  |
+| TRN-11 | A entrada do gerador junta perfil, preferências, peso atual, idade em anos completos, triagem, limitações, favoritos, bloqueios e o ambiente de cada dia (o padrão quando falta, decisão 96) | Integração         | `fe/tests/integration/generation-input.test.ts`                            | P0         | 6    | coberto  |
 
 ## 3. Jornadas ponta a ponta (`fe/.maestro/`)
 
