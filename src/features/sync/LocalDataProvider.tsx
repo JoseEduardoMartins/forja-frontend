@@ -3,9 +3,11 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { applyEmbeddedCatalog } from '@/data/local/catalog';
 import type { LocalContext } from '@/data/local/context';
 import { createBodyMeasurementsRepository } from '@/data/repositories/body-measurements';
+import { createCatalogRepository } from '@/data/repositories/catalog';
 import { createEnvironmentsRepository } from '@/data/repositories/environments';
 import { createHealthScreeningsRepository } from '@/data/repositories/health-screenings';
 import { createLimitationsRepository } from '@/data/repositories/limitations';
+import { createOnboardingDraftStore } from '@/data/repositories/onboarding-draft';
 import { createPreferencesRepository, createProfileRepository } from '@/data/repositories/profile';
 import {
   createSyncEngine,
@@ -14,6 +16,7 @@ import {
   type SyncState,
 } from '@/data/sync/engine';
 import { retryBlocked } from '@/data/sync/outbox';
+import { localDate } from '@/domain/time/dates';
 import { createSyncScheduler, type SyncScheduler } from '@/data/sync/scheduler';
 import { useAuth } from '@/features/auth/AuthProvider';
 import { ErrorState, LoadingState } from '@/ui';
@@ -38,7 +41,12 @@ export type LocalData = {
     environments: ReturnType<typeof createEnvironmentsRepository>;
     healthScreenings: ReturnType<typeof createHealthScreeningsRepository>;
     limitations: ReturnType<typeof createLimitationsRepository>;
+    catalog: ReturnType<typeof createCatalogRepository>;
+    /** Só neste aparelho, sem sincronizar (decisão 66). */
+    onboardingDraft: ReturnType<typeof createOnboardingDraftStore>;
   };
+  /** A data local de hoje ('AAAA-MM-DD'), no fuso do app, pelo relógio do runtime. */
+  today(): string;
   sync: SyncState;
   /**
    * O questionário inicial foi concluído (aqui ou em outro aparelho, depois de sincronizar)? Sem
@@ -153,6 +161,8 @@ export function LocalDataProvider({
         environments: createEnvironmentsRepository(session.ctx),
         healthScreenings: createHealthScreeningsRepository(session.ctx),
         limitations: createLimitationsRepository(session.ctx),
+        catalog: createCatalogRepository(session.ctx.db),
+        onboardingDraft: createOnboardingDraftStore(session.ctx.db),
       },
     [session],
   );
@@ -177,6 +187,7 @@ export function LocalDataProvider({
         repositories,
         sync,
         onboarded,
+        today: () => localDate(ctx.now()),
         syncNow: () => scheduler.manual(),
         retryBlocked: () => {
           retryBlocked(ctx.db);
