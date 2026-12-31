@@ -19,6 +19,7 @@ export const CONTRACTS = {
   'generated/catalog.json': 'src/data/local/catalog.json',
   'generated/sync-tables.json': 'src/data/sync/sync-tables.json',
   'generated/controls-cases.json': 'tests/contract/fixtures/controls-cases.json',
+  'generated/coverage.json': 'tests/contract/fixtures/coverage.json',
 };
 
 if (!existsSync(join(backend, 'generated'))) {
