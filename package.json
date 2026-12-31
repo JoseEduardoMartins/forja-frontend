@@ -68,6 +68,7 @@
     "test:sync": "jest -c jest.sync.config.js --passWithNoTests",
     "test:perf": "jest -c jest.perf.config.js",
     "test:mutation": "stryker run",
+    "test:nightly": "FORJA_PROPERTY_RUNS=500 jest src/domain tests/contract && npm run test:perf",
     "test:e2e": "node scripts/run-e2e.mjs",
     "test:all": "jest && npm run test:sync && npm run test:e2e",
     "test:watch": "jest --watch",
