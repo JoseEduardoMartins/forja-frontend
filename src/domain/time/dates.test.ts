@@ -1,4 +1,4 @@
-import { isLeapYear, localDate, parseDate } from './dates';
+import { formatDate, isLeapYear, localDate, parseDate } from './dates';
 
 describe('datas no fuso do usuário', () => {
   it.each([
@@ -30,5 +30,10 @@ describe('datas no fuso do usuário', () => {
   it('DAT-01: datas fora do formato AAAA-MM-DD são recusadas', () => {
     expect(() => parseDate('10/03/2027')).toThrow('data inválida');
     expect(parseDate('2027-03-10')).toEqual({ year: 2027, month: 3, day: 10 });
+  });
+
+  it('DAT-01: mostra a data como DD/MM/AAAA, sem passar por fuso', () => {
+    expect(formatDate('2027-03-01')).toBe('01/03/2027');
+    expect(formatDate('2024-02-29')).toBe('29/02/2024');
   });
 });
