@@ -11,3 +11,8 @@ src/data/local/migrations
 src/data/local/catalog.json
 src/data/sync/sync-tables.json
 tests/contract/fixtures/controls-cases.json
+tests/contract/fixtures/coverage.json
+
+# testes de mutação (Stryker)
+.stryker-tmp
+reports

@@ -68,4 +68,28 @@ describe('motivo em texto', () => {
       'Você completou 4 repetições de 20 s em todas as séries. Tente 25 s por repetição no próximo treino.',
     );
   });
+
+  describe('faixa de repetições sem carga', () => {
+    const pushUp = exerciseBySlug('push-up');
+    const bodyweight = (reps: { min: number; max: number }) =>
+      buildPrescription({ reps, seconds: null, loadKg: null, loadMode: null });
+    const say = (p: Prescription, done: number[]) =>
+      suggestProgression(
+        p,
+        history(session(p, done)),
+        progressionOptions(pushUp, environmentFor(pushUp)),
+      )!.message;
+
+    it('PRO-41: faixa nova com mínimo e máximo, subindo 2 repetições (decisão 62)', () => {
+      expect(say(bodyweight({ min: 8, max: 12 }), [12, 12, 12])).toContain(
+        'Tente 10–14 repetições no próximo treino.',
+      );
+    });
+
+    it('PRO-41: faixa de um valor só (10–10) vira um número, sem traço', () => {
+      expect(say(bodyweight({ min: 10, max: 10 }), [10, 10, 10])).toContain(
+        'Tente 12 repetições no próximo treino.',
+      );
+    });
+  });
 });

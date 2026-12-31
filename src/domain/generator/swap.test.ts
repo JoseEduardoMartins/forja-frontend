@@ -56,4 +56,22 @@ describe('trocar exercício', () => {
       message: 'Não há outro exercício parecido disponível neste ambiente.',
     });
   });
+
+  it.each([
+    ['dia que não existe', 9, 0],
+    ['posição que não existe', 0, 99],
+  ])('GER-28: %s responde que o exercício não foi encontrado', (_title, dayIndex, position) => {
+    expect(swapExercise(plan, dayIndex, position, domainCatalog, 'x')).toEqual({
+      ok: false,
+      message: 'Exercício não encontrado.',
+    });
+  });
+
+  it('GER-28: com menos ambientes que dias, o dia usa o ambiente do rodízio', () => {
+    expect(plan.generationInput.dayEnvironments).toHaveLength(1);
+    const last = plan.days.length - 1;
+    expect(last).toBeGreaterThan(0);
+    const result = swapExercise(plan, last, 0, domainCatalog, 'x');
+    expect(result.ok).toBe(true);
+  });
 });

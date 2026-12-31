@@ -1,0 +1,63 @@
+name: Rodada noturna
+
+# Prompt de testes, seção 8: 500 sementes por ambiente, mutação e desempenho, toda noite.
+# As jornadas de ponta a ponta (Maestro) entram quando existirem telas (Fases 5 a 9).
+on:
+  schedule:
+    - cron: '0 6 * * *' # 03:00 em São Paulo
+  workflow_dispatch:
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  properties:
+    name: Propriedades com 500 casos
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Domínio e contratos com FORJA_PROPERTY_RUNS=500
+        run: FORJA_PROPERTY_RUNS=500 npx jest --ci src/domain tests/contract
+
+  performance:
+    name: Desempenho
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run test:perf
+
+  mutation:
+    name: Mutação do domínio
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Stryker em src/domain
+        run: npm run test:mutation -- --concurrency 4
+      - name: Nota e alerta (meta 80%)
+        if: always()
+        run: node scripts/mutation-score.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: relatorio-mutacao
+          path: reports/mutation/
+          retention-days: 14

@@ -89,6 +89,13 @@ describe('espaço, impacto e colchonete', () => {
     );
   });
 
+  it('AMB-07: espaço pequeno mantém o que cabe em espaço pequeno', () => {
+    const small = buildEnvironment([], { space: 'small' });
+    const plank = buildExercise({ impact: 'low', spaceRequired: 'small' });
+    expect(unavailability(plank, small, usable())).toBeNull();
+    expect(availableExercises(domainCatalog, small).length).toBeGreaterThan(0);
+  });
+
   it('AMB-05: a falta de colchonete não elimina o exercício deitado ou ajoelhado, só o marca', () => {
     const kneePushUp = exerciseBySlug('knee-push-up');
     expect(kneePushUp.prefersMat).toBe(true);
@@ -98,6 +105,15 @@ describe('espaço, impacto e colchonete', () => {
     expect(missingMat(exerciseBySlug('inverted-row'), usable(), domainCatalog.equipment)).toBe(
       false,
     );
+  });
+
+  it('AMB-05: o colchonete é achado pelo slug, não pela posição na lista de equipamentos', () => {
+    const kneePushUp = exerciseBySlug('knee-push-up');
+    const reversed = [...domainCatalog.equipment].reverse();
+    const withoutMat = usable(item(reversed[0]!.slug));
+    expect(reversed[0]!.slug).not.toBe('mat');
+    expect(missingMat(kneePushUp, withoutMat, reversed)).toBe(true);
+    expect(missingMat(kneePushUp, usable(item('mat')), reversed)).toBe(false);
   });
 
   it('AMB-03: no ambiente vazio, só aparecem exercícios sem requisitos', () => {
