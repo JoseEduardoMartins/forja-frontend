@@ -54,7 +54,10 @@ export function createCatalogRepository(db: LocalDb) {
       const live = <T extends { deletedAt: string | null }>(rows: T[]) =>
         rows.filter((r) => r.deletedAt === null);
       const muscles = byKey(live(db.select().from(exerciseMuscles).all()), (r) => r.exerciseId);
-      const requirements = byKey(live(db.select().from(exerciseEquipment).all()), (r) => r.exerciseId);
+      const requirements = byKey(
+        live(db.select().from(exerciseEquipment).all()),
+        (r) => r.exerciseId,
+      );
       const contra = byKey(
         live(db.select().from(exerciseContraindications).all()),
         (r) => r.exerciseId,

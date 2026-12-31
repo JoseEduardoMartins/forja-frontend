@@ -38,8 +38,14 @@ function seeded() {
     trainingStyle: 'weights',
     priorityMuscleIds: [muscleId('glutes')],
   });
-  createBodyMeasurementsRepository(ctx).add({ weightKg: 64, measuredAt: '2027-01-10T08:00:00.000Z' });
-  createBodyMeasurementsRepository(ctx).add({ weightKg: 62.5, measuredAt: '2027-03-01T08:00:00.000Z' });
+  createBodyMeasurementsRepository(ctx).add({
+    weightKg: 64,
+    measuredAt: '2027-01-10T08:00:00.000Z',
+  });
+  createBodyMeasurementsRepository(ctx).add({
+    weightKg: 62.5,
+    measuredAt: '2027-03-01T08:00:00.000Z',
+  });
   createLimitationsRepository(ctx).replace([{ bodyArea: 'knee' }]);
   createHealthScreeningsRepository(ctx).record({
     answers: answers(),
