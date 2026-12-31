@@ -14,6 +14,7 @@ import { formatPrescription } from '../../src/domain/tracking/format';
 import type { AuthRuntime } from '../../src/features/auth/runtime';
 import type { DataRuntime } from '../../src/features/sync/runtime';
 import { equipmentId } from '../builders/local-context';
+import { pressTwiceAtOnce } from '../support/double-press';
 import { ANA, fakeAuthRuntime } from '../support/fake-auth-runtime';
 import { fakeDataRuntime } from '../support/fake-data-runtime';
 
@@ -166,8 +167,7 @@ describe('gerar o treino e a prévia', () => {
     const app = await open();
     await tap('plan-generate');
     const accept = screen.getByTestId('plan-accept');
-    await fireEvent.press(accept);
-    await fireEvent.press(accept);
+    await pressTwiceAtOnce(accept);
     await settle();
     expect(app.planRows()).toHaveLength(1);
   });
@@ -193,7 +193,11 @@ describe('gerar o treino e a prévia', () => {
     for (const muscle of ['back', 'biceps']) {
       const row = screen.getByTestId(`coverage-${muscle}`);
       expect(within(row).getByText(/: (Poucas opções|Sem opção)$/)).toBeTruthy();
-      expect(within(row).getAllByText(/.+/).length).toBeGreaterThanOrEqual(2);
+      expect(
+        within(row).getByText(
+          /^(Nenhum exercício disponível neste ambiente trabalha|Faltam movimentos de) .+\.$/,
+        ),
+      ).toBeTruthy();
     }
     expect(
       within(screen.getByTestId('plan-coverage')).getAllByText(/^Mais opções com: .+\.$/).length,
