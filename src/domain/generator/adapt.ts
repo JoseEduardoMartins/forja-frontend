@@ -32,7 +32,8 @@ export type OmittedExercise = { exerciseId: string; reason: Unavailability; mess
 
 export type AdaptedWorkout = { exercises: AdaptedExercise[]; omitted: OmittedExercise[] };
 
-const REASONS: Record<Unavailability, string> = {
+/** Por que o exercício não dá neste lugar, em texto. */
+export const UNAVAILABILITY_REASONS: Record<Unavailability, string> = {
   equipment: 'falta equipamento',
   space: 'falta espaço',
   impact: 'este lugar não permite saltos ou barulho',
@@ -108,7 +109,7 @@ export function adaptWorkout(
       omitted.push({
         exerciseId: item.exerciseId,
         reason: blocker ?? 'equipment',
-        message: `${name}: ${REASONS[blocker ?? 'equipment']} e não há substituto neste lugar. Fica de fora hoje.`,
+        message: `${name}: ${UNAVAILABILITY_REASONS[blocker ?? 'equipment']} e não há substituto neste lugar. Fica de fora hoje.`,
       });
       return;
     }

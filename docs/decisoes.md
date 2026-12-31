@@ -199,7 +199,7 @@ Documentos de produto, em ordem de precedência (o mais novo vence):
 | 99  | Trocar exercício no plano     | "Trocar" mostra a sugestão no próprio exercício, com "Usar este", "Sortear outro" e "Cancelar". A troca usa o ambiente de cada dia e nova semente a cada sorteio; nada muda sem "Usar este".                                                                                   |
 | 100 | Adicionar sem contraindicados | A lista de adicionar também esconde os exercícios contraindicados para as limitações da pessoa, como o gerador já faz. Muda a decisão 91.                                                                                                                                      |
 
-## Parte 6d (propostas em 2026-12-31, aguardam aprovação)
+## Parte 6d (aprovadas em 2026-12-31)
 
 | #   | Assunto                       | Decisão                                                                                                                                                                                                                                                                                     |
 | --- | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
