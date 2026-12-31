@@ -42,7 +42,7 @@ jobs:
   mutation:
     name: Mutação do domínio
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -17,6 +17,9 @@ export default {
   // Os testes de propriedades são lentos: com o tempo padrão, mutantes que eles pegariam estouravam
   // o tempo e contavam como detectados, escondendo sobreviventes. 30 s por mutante evita isso.
   timeoutMS: 30_000,
+  // Guarda o resultado por mutante: a próxima rodada local só refaz o que mudou. No CI começa do zero.
+  incremental: true,
+  incrementalFile: 'reports/stryker-incremental.json',
   thresholds: { high: 90, low: 80, break: null },
   reporters: ['clear-text', 'progress', 'html', 'json'],
   htmlReporter: { fileName: 'reports/mutation/index.html' },
