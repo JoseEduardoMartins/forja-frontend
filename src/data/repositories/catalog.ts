@@ -1,4 +1,4 @@
-import { and, isNull, eq } from 'drizzle-orm';
+import { and, eq, isNotNull, isNull, or } from 'drizzle-orm';
 
 import type { EnvironmentTemplate } from '@/domain/environment/templates';
 import type {
@@ -45,14 +45,16 @@ export function createCatalogRepository(db: LocalDb) {
     },
 
     /**
-     * O catálogo global ativo no formato do domínio, para a disponibilidade, o resumo do ambiente
-     * e o gerador. Exercícios em ordem de slug, como no arquivo-fonte.
+     * O catálogo ativo no formato do domínio, para a disponibilidade, o resumo do ambiente e o
+     * gerador. Exercícios em ordem de slug, como no arquivo-fonte. Por padrão só o global: o
+     * gerador não usa exercício próprio (decisão 92). Com `ownerId`, entram também os dessa conta,
+     * para mostrar e adicionar ao treino.
      */
-    domainCatalog(): Catalog {
+    domainCatalog(options: { ownerId?: string } = {}): Catalog {
       const live = <T extends { deletedAt: string | null }>(rows: T[]) =>
         rows.filter((r) => r.deletedAt === null);
       const muscles = byKey(live(db.select().from(exerciseMuscles).all()), (r) => r.exerciseId);
-      const options = byKey(live(db.select().from(exerciseEquipment).all()), (r) => r.exerciseId);
+      const requirements = byKey(live(db.select().from(exerciseEquipment).all()), (r) => r.exerciseId);
       const contra = byKey(
         live(db.select().from(exerciseContraindications).all()),
         (r) => r.exerciseId,
@@ -61,11 +63,17 @@ export function createCatalogRepository(db: LocalDb) {
         .select()
         .from(exercises)
         .where(
-          and(isNull(exercises.ownerId), isNull(exercises.deletedAt), eq(exercises.isActive, true)),
+          and(
+            options.ownerId
+              ? or(isNull(exercises.ownerId), eq(exercises.ownerId, options.ownerId))
+              : isNull(exercises.ownerId),
+            isNull(exercises.deletedAt),
+            eq(exercises.isActive, true),
+          ),
         )
         .all();
       const domainExercises: Exercise[] = rows.map((x) => {
-        const groups = byKey(options.get(x.id) ?? [], (r) => r.optionGroup);
+        const groups = byKey(requirements.get(x.id) ?? [], (r) => r.optionGroup);
         return {
           id: x.id,
           slug: x.slug ?? x.id,
@@ -126,6 +134,23 @@ export function createCatalogRepository(db: LocalDb) {
             name: m.name,
           })),
       };
+    },
+
+    /** Os exercícios próprios da conta, para a tela os distinguir do catálogo global. */
+    customExerciseIds(ownerId: string): string[] {
+      return db
+        .select({ id: exercises.id })
+        .from(exercises)
+        .where(
+          and(
+            isNotNull(exercises.ownerId),
+            eq(exercises.ownerId, ownerId),
+            isNull(exercises.deletedAt),
+          ),
+        )
+        .all()
+        .map((r) => r.id)
+        .sort();
     },
 
     /** Os cinco modelos de ambiente (continuação, 3.1). Vêm só do catálogo embutido. */
