@@ -14,6 +14,9 @@ export default {
   checkers: ['typescript'],
   tsconfigFile: 'tsconfig.json',
   coverageAnalysis: 'perTest',
+  // Os testes de propriedades são lentos: com o tempo padrão, mutantes que eles pegariam estouravam
+  // o tempo e contavam como detectados, escondendo sobreviventes. 30 s por mutante evita isso.
+  timeoutMS: 30_000,
   thresholds: { high: 90, low: 80, break: null },
   reporters: ['clear-text', 'progress', 'html', 'json'],
   htmlReporter: { fileName: 'reports/mutation/index.html' },
