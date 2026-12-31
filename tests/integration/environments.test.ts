@@ -158,4 +158,59 @@ describe('ambientes de treino', () => {
     expect(() => repo.create({ name: 'Casa', type: 'garage' as 'home' })).toThrow();
     expect(pendingItems(db)).toEqual([]);
   });
+
+  it('AMB-18: excluir o padrão passa o padrão para o primeiro que sobra, pelo nome (decisão 84)', () => {
+    const { repo, db } = setup();
+    const home = repo.create({ name: 'Casa', type: 'home', isDefault: true });
+    const square = repo.create({ name: 'Praça', type: 'outdoor' });
+    const condo = repo.create({ name: 'Academia do prédio', type: 'condo' });
+    const before = pendingItems(db).length;
+    repo.remove(home.id);
+    expect(repo.getDefault()?.id).toBe(condo.id);
+    expect(repo.get(square.id)?.isDefault).toBe(false);
+    expect(
+      pendingItems(db)
+        .slice(before)
+        .map((i) => [i.operation, i.payload.id]),
+    ).toEqual([
+      ['delete', home.id],
+      ['upsert', condo.id],
+    ]);
+  });
+
+  it('AMB-18: excluir um que não é o padrão não muda o padrão', () => {
+    const { repo } = setup();
+    const home = repo.create({ name: 'Casa', type: 'home', isDefault: true });
+    const square = repo.create({ name: 'Praça', type: 'outdoor' });
+    repo.remove(square.id);
+    expect(repo.getDefault()?.id).toBe(home.id);
+  });
+
+  it('AMB-18: excluir o único deixa a lista vazia, sem erro', () => {
+    const { repo } = setup();
+    const home = repo.create({ name: 'Casa', type: 'home', isDefault: true });
+    repo.remove(home.id);
+    expect(repo.list()).toEqual([]);
+    expect(repo.getDefault()).toBeNull();
+  });
+
+  it('SIN-01: editar dados e equipamentos grava junto, ou nada se a lista for recusada', () => {
+    const { repo, db } = setup();
+    const home = repo.create({ name: 'Casa', type: 'home', equipment: [{ equipmentId: MAT }] });
+    const before = pendingItems(db).length;
+    expect(() =>
+      repo.save(home.id, { name: 'Casa nova', equipment: [{ equipmentId: CHAIR }] }),
+    ).toThrow();
+    expect(repo.get(home.id)?.name).toBe('Casa');
+    expect(repo.equipmentOf(home.id).map((e) => e.equipmentId)).toEqual([MAT]);
+    expect(pendingItems(db)).toHaveLength(before);
+
+    repo.save(home.id, {
+      name: 'Casa nova',
+      space: 'small',
+      equipment: [{ equipmentId: CHAIR, safetyConfirmedAt: CONFIRMED }],
+    });
+    expect(repo.get(home.id)).toMatchObject({ name: 'Casa nova', space: 'small' });
+    expect(repo.equipmentOf(home.id).map((e) => e.equipmentId)).toEqual([CHAIR]);
+  });
 });
