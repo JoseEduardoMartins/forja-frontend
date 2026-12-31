@@ -40,7 +40,7 @@ export function ExerciseEditScreen({ id }: { id: string }) {
     const exercise =
       row &&
       repositories.catalog
-        .domainCatalog({ ownerId: userId })
+        .domainCatalog({ ownerId: userId, includeInactive: true })
         .exercises.find((e) => e.id === row.exerciseId);
     return row ? { row, exercise } : null;
   }, [repositories, userId, id]);
