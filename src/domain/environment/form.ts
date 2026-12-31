@@ -250,6 +250,7 @@ export function toEnvironmentInput(state: EnvironmentFormState) {
 
 /** De volta para o formulário: um ambiente gravado (ou do rascunho) para editar. */
 export function formFromEnvironment(saved: {
+  templateSlug?: string | null;
   name: string;
   type: EnvironmentType;
   space?: 'small' | 'normal';
@@ -270,7 +271,7 @@ export function formFromEnvironment(saved: {
     type: saved.type,
     name: saved.name,
     nameEdited: true,
-    templateSlug: null,
+    templateSlug: saved.templateSlug ?? null,
     space: saved.space ?? 'normal',
     allowsImpact: saved.allowsImpact ?? true,
     items,
@@ -319,4 +320,9 @@ export function formatLoadList(loads: readonly number[] | null): string {
 export function matchesSearch(name: string, query: string): boolean {
   const normalize = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
   return normalize(name).includes(normalize(query.trim()));
+}
+
+/** O que o rascunho do questionário guarda: o que o repositório grava e o modelo escolhido. */
+export function toEnvironmentDraft(state: EnvironmentFormState) {
+  return { ...toEnvironmentInput(state), templateSlug: state.templateSlug };
 }

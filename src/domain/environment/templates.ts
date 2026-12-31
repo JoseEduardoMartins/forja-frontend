@@ -3,6 +3,7 @@ import type { Catalog, Environment } from '../types';
 export type EnvironmentTemplate = {
   slug: string;
   name: string;
+  description: string;
   type: 'gym' | 'home' | 'condo' | 'outdoor' | 'other';
   needsReview: boolean;
   equipment: { equipmentId: string; quantity: number }[];
