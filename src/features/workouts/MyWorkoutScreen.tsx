@@ -123,7 +123,19 @@ export function MyWorkoutScreen() {
                 variant="caption"
                 testID={`${testID}-info`}
               >{`${where ?? 'Sem ambiente'}${time}`}</Text>
+              {where === null ? (
+                <Text accessibilityRole="alert" testID={`${testID}-no-environment`}>
+                  Escolha onde fazer este treino.
+                </Text>
+              ) : null}
             </View>
+            <Button
+              label={where === null ? 'Escolher ambiente' : 'Trocar ambiente'}
+              variant="secondary"
+              accessibilityLabel={`${where === null ? 'Escolher ambiente' : 'Trocar ambiente'}: ${workout.name}`}
+              testID={`${testID}-environment`}
+              onPress={() => router.push(`/workout-environment/${workout.id}`)}
+            />
             {workout.exercises.length === 0 ? (
               <Text variant="muted">Nenhum exercício neste dia ainda.</Text>
             ) : null}
