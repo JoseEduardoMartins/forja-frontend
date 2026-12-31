@@ -29,7 +29,7 @@ const formatRange = (range: Range, unit: (n: number) => string = String) =>
   range.min === range.max ? unit(range.min) : `${unit(range.min)}–${unit(range.max)}`;
 
 /** Faixa de tempo: "30–45 s" e "10–15 min" com a unidade uma vez só; mistas, por extenso. */
-function formatSecondsRange(range: Range): string {
+export function formatSecondsRange(range: Range): string {
   if (range.min === range.max) return formatDuration(range.min);
   if (range.max < 60) return `${range.min}–${range.max} s`;
   if (range.min % 60 === 0 && range.max % 60 === 0)
