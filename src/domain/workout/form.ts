@@ -43,7 +43,8 @@ export function formFromPrescription(p: Prescription): PrescriptionForm {
 }
 
 const WHOLE = /^\d{1,5}$/;
-const DECIMAL = /^\d{1,4}(,\d{1,2})?$/;
+/** Como no cadastro do ambiente: vírgula ou ponto como decimal, até duas casas. */
+const DECIMAL = /^\d{1,4}(?:,\d{1,2}|\.\d{1,2})?$/;
 /** Número inteiro digitado, `null` vazio, `NaN` inválido. */
 const whole = (s: string) =>
   s.trim() === '' ? null : WHOLE.test(s.trim()) ? Number(s.trim()) : NaN;
