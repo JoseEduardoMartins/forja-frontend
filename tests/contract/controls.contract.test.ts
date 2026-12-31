@@ -1,7 +1,6 @@
 /**
  * @jest-environment node
  */
-import { workoutControlsSchema } from '../../src/domain/controls/schema';
 import { contentHash } from '../support/content-hash';
 import { createLocalDb } from '../support/local-db';
 import fixture from './fixtures/controls-cases.json';
@@ -82,25 +81,4 @@ describe('CTL-08: controles no SQLite', () => {
   );
 });
 
-describe('CTL-08: controles no schema Zod do domínio', () => {
-  const toDomain = (row: Row) => ({
-    sets: row.sets,
-    restSeconds: row.rest_s,
-    tracksReps: row.tracks_reps,
-    tracksTime: row.tracks_time,
-    tracksLoad: row.tracks_load,
-    loadMode: row.load_mode,
-    repsMin: row.reps_min,
-    repsMax: row.reps_max,
-    durationMinS: row.duration_min_s,
-    durationMaxS: row.duration_max_s,
-    targetLoadKg: row.target_load_kg,
-  });
-
-  it.each(fixture.cases.map((c) => [`${c.rule}: ${c.description}`, c] as const))(
-    '%s',
-    (_title, c) => {
-      expect(workoutControlsSchema.safeParse(toDomain(c.row)).success).toBe(c.valid);
-    },
-  );
-});
+// A mesma tabela no Zod do domínio: src/domain/controls/schema.test.ts.
