@@ -186,6 +186,11 @@ Além das pastas previstas no documento do produto, há `features/auth` (acesso)
   mostra só o que é possível no ambiente do dia. Tudo grava na hora e vai para a fila.
 - Testes de tela com `renderRouter`: ele liga os temporizadores falsos do Jest. Para o relógio do
   app, use `data.timers.advance` (de `fakeDataRuntime`), não `jest.advanceTimersByTime`.
+- Catálogo (`app/catalog/`): em Meu treino, "Ver catálogo de exercícios". Busca, filtros por
+  músculo, padrão e ambiente; no detalhe, favoritar, bloquear e, nos exercícios próprios, editar e
+  excluir (desativa). Criar e editar o próprio em `app/custom-exercise/[id].tsx` ('new' cria).
+- Em teste de tela, volte entre telas pelos botões (Fechar, Voltar), não por `router.navigate`:
+  ele pode montar a tela de novo e esconder um dado velho.
 - `catalog.domainCatalog()` lê do SQLite o catálogo global no formato do domínio, para o resumo do
   ambiente e o gerador; `environmentTemplates()` traz os cinco modelos.
 - Excluir preenche `deleted_at` e põe `delete` na fila; a linha só some quando o servidor confirmar.
