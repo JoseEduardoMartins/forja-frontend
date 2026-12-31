@@ -21,6 +21,7 @@ describe('modelos de ambiente', () => {
     const template: EnvironmentTemplate = {
       slug: 'teste',
       name: 'Teste',
+      description: 'Modelo de teste.',
       type: 'home',
       needsReview: false,
       equipment: [

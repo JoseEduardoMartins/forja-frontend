@@ -8,9 +8,7 @@ import {
   type OnboardingDraft,
 } from '@/domain/onboarding/steps';
 import { useLocalData } from '@/features/sync/LocalDataProvider';
-import { Text } from '@/ui';
 
-import { StepLayout } from './StepLayout';
 import {
   DaysStep,
   DurationStep,
@@ -20,6 +18,7 @@ import {
   PrioritiesStep,
   StyleStep,
 } from './steps/ChoiceSteps';
+import { EnvironmentStep } from './steps/EnvironmentStep';
 import { ConsentStep, ScreeningStep } from './steps/HealthSteps';
 import { ProfileStep } from './steps/ProfileStep';
 import type { StepProps } from './steps/types';
@@ -117,18 +116,7 @@ export function OnboardingScreen() {
       return <ConsentStep key="consent" {...props} finish={finish} error={error} now={now} />;
     case 'screening':
       return <ScreeningStep key="screening" {...props} finish={finish} error={error} now={now} />;
-    default:
-      // O ambiente chega na parte 5d.
-      return (
-        <StepLayout
-          key={draft.step}
-          step={draft.step}
-          onBack={goBack}
-          onNext={() => {}}
-          canContinue={false}
-        >
-          <Text variant="muted">Este passo ainda está em construção.</Text>
-        </StepLayout>
-      );
+    case 'environment':
+      return <EnvironmentStep key="environment" {...props} now={now} />;
   }
 }

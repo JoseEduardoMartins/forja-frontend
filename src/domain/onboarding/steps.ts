@@ -43,6 +43,8 @@ const screeningAnswers = screeningAnswersSchema.partial();
  * O repositório confere os limites ao gravar.
  */
 export const environmentDraftSchema = z.object({
+  /** O modelo escolhido, para o aviso de revisão voltar junto com o rascunho (decisão 72). */
+  templateSlug: z.string().nullable().optional(),
   name: z.string(),
   type: z.enum(['gym', 'home', 'condo', 'outdoor', 'other']),
   space: z.enum(['small', 'normal']).optional(),

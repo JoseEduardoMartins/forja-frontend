@@ -46,7 +46,8 @@ export function completeOnboarding(ctx: LocalContext, answers: OnboardingAnswers
     createLimitationsRepository(inner).replace(
       complete.limitations.map((bodyArea) => ({ bodyArea })),
     );
-    createEnvironmentsRepository(inner).create({ ...complete.environment, isDefault: true });
+    const { templateSlug: _template, ...environment } = complete.environment;
+    createEnvironmentsRepository(inner).create({ ...environment, isDefault: true });
     if (complete.screening && complete.consentAcceptedAt) {
       createHealthScreeningsRepository(inner).record({
         answers: complete.screening,

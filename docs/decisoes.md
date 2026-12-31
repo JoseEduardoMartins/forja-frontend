@@ -155,7 +155,7 @@ Documentos de produto, em ordem de precedência (o mais novo vence):
 | 75  | Limites dos campos   | Altura com até uma casa decimal e peso com até duas, como as colunas do banco; data de nascimento no futuro é recusada. Não há idade máxima.      |
 | 76  | Prioridades sem teto | Os músculos prioritários podem ser todos os 11 do catálogo (o limite do banco); nenhum também vale.                                               |
 
-## Parte 5c (propostas em 2026-12-31, aguardam aprovação)
+## Parte 5c (aprovadas em 2026-12-31)
 
 | #   | Assunto                     | Decisão                                                                                                                                                                                                 |
 | --- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -163,3 +163,12 @@ Documentos de produto, em ordem de precedência (o mais novo vence):
 | 78  | Termo novo                  | Aceitar uma versão nova do termo pede as seis respostas de novo e cria um registro novo; o anterior fica no histórico.                                                                                  |
 | 79  | Onde fica a liberação       | "Já tenho liberação" fica no aviso de Hoje, com confirmação na própria tela. O Perfil mostra a situação e o botão de refazer a triagem.                                                                 |
 | 80  | Depois de recusar           | Quem recusou o termo conclui o questionário e responde à triagem depois, por Hoje ou pelo Perfil. Recusar de novo volta sem gravar nada.                                                                |
+
+## Parte 5d (propostas em 2026-12-31, aguardam aprovação)
+
+| #   | Assunto                          | Decisão                                                                                                                                                                                                              |
+| --- | -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 81  | "Marcar todos" e objetos da casa | "Marcar todos" marca a categoria inteira, menos os objetos da casa: cada um pede a própria confirmação de segurança. Na categoria "Objetos da casa" não aparece "Marcar todos", só "Desmarcar todos".                |
+| 82  | Quantidade marcada               | Ao marcar um equipamento, a quantidade é a maior que algum exercício do catálogo exige (hoje, 2 halteres e 2 kettlebells; o resto, 1). A tela não pede a quantidade.                                                 |
+| 83  | Como digitar os pesos            | Pesos separados por ponto e vírgula, espaço ou vírgula seguida de espaço; a vírgula entre dígitos é a casa decimal ("2; 4; 6,5"). Repetidos viram um só, em ordem crescente; até 100 pesos, cada um até 9.999,99 kg. |
+| 84  | Excluir o ambiente padrão        | O primeiro dos que sobram, pelo nome, vira o padrão na mesma transação. Sem outro ambiente, a conta fica sem padrão até cadastrar um, que vira o padrão.                                                             |

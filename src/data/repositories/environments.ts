@@ -222,6 +222,22 @@ export function createEnvironmentsRepository(ctx: LocalContext) {
       });
     },
 
+    /** Edita dados e lista de equipamentos juntos, numa transação só. */
+    save(
+      id: string,
+      input: Partial<EnvironmentInput> & { equipment: EquipmentItemInput[] },
+    ): TrainingEnvironment {
+      const { equipment: items, ...fields } = input;
+      return write(ctx, (tx) => {
+        const existing = requireEnvironment(tx, id);
+        const parsed = environmentInput.parse({ ...existing, ...fields });
+        const row: TrainingEnvironment = { ...existing, ...parsed, updatedAt: ctx.now() };
+        upsertRow(tx, ctx, 'training_environments', row);
+        writeEquipment(tx, id, items);
+        return row;
+      });
+    },
+
     setDefault(id: string): void {
       write(ctx, (tx) => {
         const existing = requireEnvironment(tx, id);
@@ -244,11 +260,28 @@ export function createEnvironmentsRepository(ctx: LocalContext) {
       });
     },
 
-    /** Exclui o ambiente (decisão 31). Os equipamentos dele deixam de aparecer junto. */
+    /**
+     * Exclui o ambiente (decisão 31). Os equipamentos dele deixam de aparecer junto. Se era o
+     * padrão, o primeiro dos que sobram, pelo nome, vira o padrão na mesma transação (decisão 84).
+     */
     remove(id: string): void {
       write(ctx, (tx) => {
         const existing = requireEnvironment(tx, id);
         deleteRow(tx, ctx, 'training_environments', existing);
+        if (!existing.isDefault) return;
+        const next = tx
+          .select()
+          .from(trainingEnvironments)
+          .where(and(mine, ne(trainingEnvironments.id, id)))
+          .orderBy(asc(trainingEnvironments.name), asc(trainingEnvironments.id))
+          .get();
+        if (next) {
+          upsertRow(tx, ctx, 'training_environments', {
+            ...next,
+            isDefault: true,
+            updatedAt: ctx.now(),
+          });
+        }
       });
     },
   };

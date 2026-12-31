@@ -172,7 +172,9 @@ Além das pastas previstas no documento do produto, há `features/auth` (acesso)
   `sync_outbox`: os dois entram juntos ou nenhum entra (`write` em `src/data/local/context.ts`).
 - O repositório confere as mesmas regras do Postgres antes de gravar, para nada ficar bloqueado na
   fila por uma regra conhecida. Um ambiente padrão só: marcar outro desmarca o anterior na mesma
-  transação.
+  transação, e excluir o padrão passa o padrão para o primeiro que sobra, pelo nome.
+- `catalog.domainCatalog()` lê do SQLite o catálogo global no formato do domínio, para o resumo do
+  ambiente e o gerador; `environmentTemplates()` traz os cinco modelos.
 - Excluir preenche `deleted_at` e põe `delete` na fila; a linha só some quando o servidor confirmar.
 - `src/data/sync/tables.ts` converte entre o SQLite (propriedades do Drizzle) e o servidor (nomes de
   coluna), sempre pelo contrato `sync-tables.json`. O envio leva só as colunas permitidas, sem dono
@@ -226,7 +228,8 @@ sincronização, esvazie as promessas (veja `settle()` em `tests/integration/syn
   tempo estimado do treino.
 - `environment/`: o que o ambiente permite (combinações alternativas, quantidade, espaço, impacto,
   improvisados só confirmados), de onde vem a carga, modelos de ambiente e o resumo do cadastro
-  com até 3 equipamentos que mais ampliariam as opções. `generator/coverage.ts`: pontos da semana
+  com até 3 equipamentos que mais ampliariam as opções. `environment/form.ts`: o estado do
+  cadastro (modelo, marcar e desmarcar, objetos da casa só com confirmação, pesos digitados). `generator/coverage.ts`: pontos da semana
   e cobertura dos 11 grupos, com motivo e sugestão.
 - `generator/generate.ts`: `generateWorkoutPlan(input, catalog, seed)`. Filtro obrigatório,
   divisão viável, vagas, pontuação, sorteio com semente, prescrição, carga inicial, ajuste ao tempo

@@ -1,38 +1,41 @@
-import { buildExercise, catalogExercises } from '../builders/domain';
+import { createCatalogRepository } from '../../src/data/repositories/catalog';
+import { domainCatalog } from '../builders/domain';
+import { buildLocalContext } from '../builders/local-context';
 
-const patterns = [
-  'squat',
-  'hinge',
-  'lunge',
-  'horizontal_push',
-  'vertical_push',
-  'horizontal_pull',
-  'vertical_pull',
-  'isolation',
-  'core',
-  'cardio',
-  'mobility',
-];
+const bySlug = <T extends { slug: string }>(items: T[]) =>
+  [...items].sort((a, b) => a.slug.localeCompare(b.slug));
+const normalized = (x: (typeof domainCatalog.exercises)[number]) => ({
+  ...x,
+  contraindications: [...x.contraindications].sort(),
+  muscles: [...x.muscles].sort((a, b) => a.muscleGroupId.localeCompare(b.muscleGroupId)),
+  equipmentOptions: x.equipmentOptions.map((g) =>
+    [...g].sort((a, b) => a.equipmentId.localeCompare(b.equipmentId)),
+  ),
+});
 
-describe('catálogo no formato do domínio', () => {
-  it('ARQ-05: todo exercício do catálogo embutido tem exatamente os campos do tipo do domínio', () => {
-    const expected = Object.keys(buildExercise()).sort();
-    for (const exercise of catalogExercises) {
-      expect(Object.keys(exercise).sort()).toEqual(expected);
-    }
+describe('catálogo lido do aparelho', () => {
+  it('CAT-11: depois do catálogo embutido, o domínio recebe o mesmo catálogo do arquivo-fonte', () => {
+    const { db } = buildLocalContext();
+    const loaded = createCatalogRepository(db).domainCatalog();
+    expect(bySlug(loaded.exercises).map(normalized)).toEqual(
+      bySlug(domainCatalog.exercises).map(normalized),
+    );
+    expect(bySlug(loaded.equipment)).toEqual(bySlug(domainCatalog.equipment));
+    expect(bySlug(loaded.muscleGroups)).toEqual(bySlug(domainCatalog.muscleGroups));
   });
 
-  it('ARQ-05: os valores fechados do catálogo cabem nos tipos do domínio', () => {
-    for (const e of catalogExercises) {
-      expect(patterns).toContain(e.movementPattern);
-      expect([1, 2, 3]).toContain(e.difficulty);
-      expect(['low', 'medium', 'high']).toContain(e.impact);
-      expect(['added', 'total', 'per_side', 'assisted']).toContain(e.loadMode);
-      expect(['small', 'normal']).toContain(e.spaceRequired);
-      for (const group of e.equipmentOptions) {
-        expect(group.length).toBeGreaterThan(0);
-        expect(new Set(group.map((item) => item.optionGroup)).size).toBe(1);
-      }
-    }
+  it('CAT-11: os cinco modelos de ambiente, na ordem do arquivo-fonte', () => {
+    const { db } = buildLocalContext();
+    expect(
+      createCatalogRepository(db)
+        .environmentTemplates()
+        .map((t) => t.name),
+    ).toEqual([
+      'Só o corpo',
+      'Corpo e colchonete',
+      'Casa com alguns acessórios',
+      'Academia parcial',
+      'Academia completa',
+    ]);
   });
 });

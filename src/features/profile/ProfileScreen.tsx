@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { EnvironmentsSection } from '@/features/environments/EnvironmentsSection';
 import { HealthSection } from '@/features/health/HealthSection';
 import { SignOutSection } from '@/features/sync/SignOutSection';
 import { SyncSection } from '@/features/sync/SyncSection';
@@ -18,6 +19,7 @@ export function ProfileScreen() {
     <Screen scroll>
       <Text variant="title">Perfil</Text>
       <SyncSection />
+      <EnvironmentsSection />
       <HealthSection />
       <ThemeSection />
       <SignOutSection />

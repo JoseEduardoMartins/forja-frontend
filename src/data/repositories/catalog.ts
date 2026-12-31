@@ -1,9 +1,35 @@
-import { isNull } from 'drizzle-orm';
+import { and, isNull, eq } from 'drizzle-orm';
+
+import type { EnvironmentTemplate } from '@/domain/environment/templates';
+import type {
+  Catalog,
+  Equipment,
+  EquipmentRequirement,
+  Exercise,
+  MuscleGroup,
+} from '@/domain/types';
 
 import type { LocalDb } from '../local/catalog';
-import { muscleGroups } from '../local/schema';
+import embedded from '../local/catalog.json';
+import {
+  equipment,
+  exerciseContraindications,
+  exerciseEquipment,
+  exerciseMuscles,
+  exercises,
+  muscleGroups,
+} from '../local/schema';
 
 export type MuscleGroupOption = { id: string; slug: string; name: string };
+
+const byKey = <T, K>(rows: T[], key: (row: T) => K) => {
+  const map = new Map<K, T[]>();
+  for (const row of rows) {
+    const k = key(row);
+    map.set(k, [...(map.get(k) ?? []), row]);
+  }
+  return map;
+};
 
 /** Leituras do catálogo global no aparelho (embutido e atualizado pela sincronização). */
 export function createCatalogRepository(db: LocalDb) {
@@ -16,6 +42,95 @@ export function createCatalogRepository(db: LocalDb) {
         .where(isNull(muscleGroups.deletedAt))
         .all()
         .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
+    },
+
+    /**
+     * O catálogo global ativo no formato do domínio, para a disponibilidade, o resumo do ambiente
+     * e o gerador. Exercícios em ordem de slug, como no arquivo-fonte.
+     */
+    domainCatalog(): Catalog {
+      const live = <T extends { deletedAt: string | null }>(rows: T[]) =>
+        rows.filter((r) => r.deletedAt === null);
+      const muscles = byKey(live(db.select().from(exerciseMuscles).all()), (r) => r.exerciseId);
+      const options = byKey(live(db.select().from(exerciseEquipment).all()), (r) => r.exerciseId);
+      const contra = byKey(
+        live(db.select().from(exerciseContraindications).all()),
+        (r) => r.exerciseId,
+      );
+      const rows = db
+        .select()
+        .from(exercises)
+        .where(
+          and(isNull(exercises.ownerId), isNull(exercises.deletedAt), eq(exercises.isActive, true)),
+        )
+        .all();
+      const domainExercises: Exercise[] = rows.map((x) => {
+        const groups = byKey(options.get(x.id) ?? [], (r) => r.optionGroup);
+        return {
+          id: x.id,
+          slug: x.slug ?? x.id,
+          name: x.name,
+          instructions: x.instructions,
+          movementPattern: x.movementPattern as Exercise['movementPattern'],
+          difficulty: x.difficulty as Exercise['difficulty'],
+          impact: x.impact as Exercise['impact'],
+          isCompound: x.isCompound,
+          isUnilateral: x.isUnilateral,
+          tracksReps: x.tracksReps,
+          tracksTime: x.tracksTime,
+          tracksLoad: x.tracksLoad,
+          loadMode: x.loadMode as Exercise['loadMode'],
+          spaceRequired: x.spaceRequired as Exercise['spaceRequired'],
+          prefersMat: x.prefersMat,
+          contraindications: (contra.get(x.id) ?? []).map((c) => c.bodyArea).sort(),
+          familyId: x.familyId,
+          familyLevel: x.familyLevel,
+          muscles: (muscles.get(x.id) ?? []).map((m) => ({
+            muscleGroupId: m.muscleGroupId,
+            role: m.role as 'primary' | 'secondary',
+          })),
+          equipmentOptions: [...groups.entries()]
+            .sort(([a], [b]) => a - b)
+            .map(([, items]) =>
+              items.map((i): EquipmentRequirement => ({
+                optionGroup: i.optionGroup,
+                equipmentId: i.equipmentId,
+                minQuantity: i.minQuantity,
+              })),
+            ),
+        };
+      });
+      return {
+        exercises: domainExercises.sort((a, b) => a.slug.localeCompare(b.slug)),
+        equipment: db
+          .select()
+          .from(equipment)
+          .where(isNull(equipment.deletedAt))
+          .all()
+          .map((e): Equipment => ({
+            id: e.id,
+            slug: e.slug,
+            name: e.name,
+            category: e.category as Equipment['category'],
+            isImprovised: e.isImprovised,
+            defaultLoadStepKg: e.defaultLoadStepKg,
+          })),
+        muscleGroups: db
+          .select()
+          .from(muscleGroups)
+          .where(isNull(muscleGroups.deletedAt))
+          .all()
+          .map((m): MuscleGroup => ({
+            id: m.id,
+            slug: m.slug as MuscleGroup['slug'],
+            name: m.name,
+          })),
+      };
+    },
+
+    /** Os cinco modelos de ambiente (continuação, 3.1). Vêm só do catálogo embutido. */
+    environmentTemplates(): EnvironmentTemplate[] {
+      return embedded.environmentTemplates as EnvironmentTemplate[];
     },
   };
 }
