@@ -4,6 +4,7 @@ import { exercises, workoutPlans } from '../../src/data/local/schema';
 import { createEnvironmentsRepository } from '../../src/data/repositories/environments';
 import { createPlansRepository, PlanError } from '../../src/data/repositories/plans';
 import { pendingItems } from '../../src/data/sync/outbox';
+import type { DayChange } from '../../src/domain/workout/environment-change';
 import { buildPrescription, exerciseBySlug, templateEnvironment } from '../builders/domain';
 import { generatePlan } from '../builders/generator';
 import { buildLocalContext } from '../builders/local-context';
@@ -241,5 +242,76 @@ describe('plano e treinos no aparelho', () => {
     expect(other.active()).toBeNull();
     expect(() => other.removeExercise(rows[0]!.id)).toThrow(PlanError);
     expect(repo.active()!.workouts[0]!.exercises).toHaveLength(1);
+  });
+});
+
+describe('trocar o ambiente de um dia (decisão 95)', () => {
+  const kept = (slug: string, loadKg: number | null = null): DayChange => ({
+    kind: 'kept',
+    fromExerciseId: exerciseBySlug(slug).id,
+    exerciseId: exerciseBySlug(slug).id,
+    prescription: buildPrescription({ loadKg, loadMode: loadKg === null ? null : 'total' }),
+    tier: null,
+    loadHint: null,
+  });
+
+  it('AMB-18: ambiente, trocas e saídas entram juntos, numa gravação; posições e tempo se acertam', () => {
+    const s = withDay(['push-up', 'barbell-back-squat', 'lat-pulldown']);
+    s.repo.setLocked(s.rows[1]!.id, true);
+    const home = createEnvironmentsRepository(s.ctx).create({ name: 'Casa', type: 'home' });
+    const before = s.writes.count;
+    const queued = pendingItems(s.db).length;
+    s.repo.changeWorkoutEnvironment(s.day.id, home.id, [
+      kept('push-up'),
+      {
+        kind: 'replaced',
+        fromExerciseId: exerciseBySlug('barbell-back-squat').id,
+        exerciseId: exerciseBySlug('bodyweight-squat').id,
+        prescription: buildPrescription({ sets: 4, reps: { min: 12, max: 15 }, loadKg: null }),
+        tier: 'same_family',
+        loadHint: null,
+      },
+      { kind: 'removed', fromExerciseId: exerciseBySlug('lat-pulldown').id, reason: 'equipment' },
+    ]);
+    expect(s.writes.count).toBe(before + 1);
+    const day = s.repo.active()!.workouts[0]!;
+    expect(day.environmentId).toBe(home.id);
+    expect(day.exercises.map((e) => [e.exerciseId, e.position])).toEqual([
+      [exerciseBySlug('push-up').id, 0],
+      [exerciseBySlug('bodyweight-squat').id, 1],
+    ]);
+    expect(day.exercises[1]).toMatchObject({ sets: 4, repsMin: 12, repsMax: 15, isLocked: false });
+    expect(day.exercises[0]!.id).toBe(s.rows[0]!.id);
+    const sent = pendingItems(s.db).slice(queued);
+    expect(sent.map((i) => [i.tableName, i.operation])).toEqual(
+      expect.arrayContaining([
+        ['workouts', 'upsert'],
+        ['workout_exercises', 'upsert'],
+        ['workout_exercises', 'delete'],
+      ]),
+    );
+    // O que fica igual não vai de novo para a fila.
+    expect(sent.some((i) => i.rowId === s.rows[0]!.id)).toBe(false);
+  });
+
+  it('AMB-18: o que fica recebe a carga ajustada ao lugar', () => {
+    const s = withDay(['goblet-squat']);
+    const home = createEnvironmentsRepository(s.ctx).create({ name: 'Casa', type: 'home' });
+    s.repo.changeWorkoutEnvironment(s.day.id, home.id, [kept('goblet-squat', 12)]);
+    expect(s.repo.active()!.workouts[0]!.exercises[0]!.targetLoadKg).toBe(12);
+  });
+
+  it('AMB-18: lista que não bate com o dia (mudou enquanto a tela estava aberta) não grava nada', () => {
+    const s = withDay(['push-up', 'plank']);
+    const home = createEnvironmentsRepository(s.ctx).create({ name: 'Casa', type: 'home' });
+    const queued = pendingItems(s.db).length;
+    expect(() => s.repo.changeWorkoutEnvironment(s.day.id, home.id, [kept('push-up')])).toThrow(
+      PlanError,
+    );
+    expect(() =>
+      s.repo.changeWorkoutEnvironment(s.day.id, home.id, [kept('plank'), kept('push-up')]),
+    ).toThrow(PlanError);
+    expect(s.repo.active()!.workouts[0]!.environmentId).toBe(s.env.id);
+    expect(pendingItems(s.db)).toHaveLength(queued);
   });
 });

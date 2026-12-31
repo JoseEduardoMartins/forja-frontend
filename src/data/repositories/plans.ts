@@ -9,6 +9,7 @@ import { validatePrescription } from '@/domain/workout/edit';
 import { write, type LocalContext, type Tx } from '../local/context';
 import { exercises, workoutExercises, workoutPlans, workouts } from '../local/schema';
 import { deleteRow, upsertRow } from '../sync/outbox';
+import type { DayChange } from '@/domain/workout/environment-change';
 
 export type WorkoutPlan = typeof workoutPlans.$inferSelect;
 export type Workout = typeof workouts.$inferSelect;
@@ -295,6 +296,55 @@ export function createPlansRepository(ctx: LocalContext) {
         const workout = requireWorkout(tx, workoutId);
         if (workout.environmentId === environmentId) return;
         upsertRow(tx, ctx, 'workouts', { ...workout, environmentId, updatedAt: ctx.now() });
+      });
+    },
+
+    /**
+     * Troca o ambiente do dia e aplica o que a pessoa confirmou, numa gravação (decisão 95):
+     * `changes` vem na ordem dos exercícios do dia. O que fica recebe a prescrição ajustada ao
+     * lugar; o que troca vira o substituto, destravado; o que sai é removido. Se a lista não bate
+     * com o dia (ele mudou enquanto a tela estava aberta), nada é gravado.
+     */
+    changeWorkoutEnvironment(
+      workoutId: string,
+      environmentId: string,
+      changes: readonly DayChange[],
+    ): void {
+      write(ctx, (tx) => {
+        const workout = requireWorkout(tx, workoutId);
+        const rows = exercisesOf(tx, workoutId);
+        if (
+          rows.length !== changes.length ||
+          rows.some((row, i) => row.exerciseId !== changes[i]!.fromExerciseId)
+        ) {
+          throw new PlanError('invalid', 'o treino mudou; revise de novo');
+        }
+        const now = ctx.now();
+        if (workout.environmentId !== environmentId) {
+          upsertRow(tx, ctx, 'workouts', { ...workout, environmentId, updatedAt: now });
+        }
+        const remaining: WorkoutExercise[] = [];
+        rows.forEach((row, i) => {
+          const change = changes[i]!;
+          if (change.kind === 'removed') {
+            deleteRow(tx, ctx, 'workout_exercises', row);
+            return;
+          }
+          checkPrescription(change.prescription);
+          const next: WorkoutExercise = {
+            ...row,
+            exerciseId: change.exerciseId,
+            ...prescriptionColumns(change.prescription),
+            isLocked: change.kind === 'replaced' ? false : row.isLocked,
+            updatedAt: now,
+          };
+          const same = (Object.keys(next) as (keyof WorkoutExercise)[]).every(
+            (k) => k === 'updatedAt' || next[k] === row[k],
+          );
+          if (!same) upsertRow(tx, ctx, 'workout_exercises', next);
+          remaining.push(same ? row : next);
+        });
+        settle(tx, workoutId, remaining);
       });
     },
 
