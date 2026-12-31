@@ -4,6 +4,10 @@ import { act, fireEvent, renderRouter, screen, within } from 'expo-router/testin
 import { createEnvironmentsRepository } from '../../src/data/repositories/environments';
 import { createExercisePreferencesRepository } from '../../src/data/repositories/exercise-preferences';
 import { createHealthScreeningsRepository } from '../../src/data/repositories/health-screenings';
+import {
+  type BodyArea,
+  createLimitationsRepository,
+} from '../../src/data/repositories/limitations';
 import { createPlansRepository } from '../../src/data/repositories/plans';
 import { createPreferencesRepository } from '../../src/data/repositories/profile';
 import { pendingItems } from '../../src/data/sync/outbox';
@@ -43,6 +47,7 @@ const DIP = exerciseBySlug('bench-dip');
 async function open({
   exercises = [PUSH_UP.id, SQUAT.id, PLANK.id],
   blocked = [] as string[],
+  limitations = [] as BodyArea[],
 } = {}) {
   const data = fakeDataRuntime();
   const ids: string[] = [];
@@ -71,6 +76,7 @@ async function open({
     const day = plans.createManual({ days: 1, environmentId: home.id }).workouts[0]!;
     for (const id of exercises) ids.push(plans.addExercise(day.id, id, buildPrescription()).id);
     for (const id of blocked) createExercisePreferencesRepository(ctx).set(id, 'blocked');
+    createLimitationsRepository(ctx).replace(limitations.map((bodyArea) => ({ bodyArea })));
   });
   mockRuntime = (await fakeAuthRuntime({ signedIn: true })).runtime;
   mockData = data.runtime;
@@ -293,6 +299,13 @@ describe('adicionar exercício e alertas', () => {
     await type('add-search', '');
     await tap(`add-${DIP.id}`);
     expect(app.shown()).toEqual([PUSH_UP.name, SQUAT.name, PLANK.name, DIP.name]);
+  });
+
+  it('TRN-20: com limitação no punho, a flexão não aparece para adicionar (decisão 100)', async () => {
+    await open({ exercises: [SQUAT.id], limitations: ['wrist'] });
+    await tap('workout-day-0-add');
+    expect(screen.queryByTestId(`add-${PUSH_UP.id}`)).toBeNull();
+    expect(screen.getByTestId(`add-${PLANK.id}`)).toBeTruthy();
   });
 
   it('AMB-16: o exercício que pode usar a cadeira mostra o alerta de segurança; os outros, não', async () => {
