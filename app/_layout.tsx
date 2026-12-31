@@ -9,7 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { createQueryClient } from '@/data/query-client';
 import { AuthProvider, useAuth } from '@/features/auth/AuthProvider';
 import { getAuthRuntime } from '@/features/auth/runtime';
-import { LocalDataProvider } from '@/features/sync/LocalDataProvider';
+import { LocalDataProvider, useOnboardingGate } from '@/features/sync/LocalDataProvider';
 import { getDataRuntime } from '@/features/sync/runtime';
 import { LoadingState, ThemeProvider, useTheme } from '@/ui';
 
@@ -20,25 +20,42 @@ function ThemedStatusBar() {
 
 /**
  * Com conta neste aparelho (mesmo com a sessão vencida ou terminada), o app abre nos dados locais;
- * sem conta, só as telas de acesso.
+ * sem conta, só as telas de acesso. Com conta e sem o questionário concluído, só o questionário
+ * (decisão 69); depois de concluído, ele não volta.
  */
+function Routes({ hasAccount }: { hasAccount: boolean }) {
+  const gate = useOnboardingGate();
+  // Enquanto o banco abre, as abas esperam com o carregando (trocar a pilha desmontaria a
+  // navegação); se não abriu, elas mostram o erro. Só "pendente" desvia para o questionário.
+  const onboarded = gate !== 'pending';
+  // Para onde vai quem cai numa tela que não pode ver agora (sem isso, o Expo Router volta para a
+  // âncora, que pode ser outra tela protegida).
+  const home = !hasAccount ? '(auth)' : onboarded ? '(tabs)' : 'onboarding';
+  return (
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={hasAccount && onboarded} redirectTo={home}>
+        <Stack.Screen name="(tabs)" />
+      </Stack.Protected>
+      <Stack.Protected guard={hasAccount && !onboarded} redirectTo={home}>
+        <Stack.Screen name="onboarding" />
+      </Stack.Protected>
+      <Stack.Protected guard={hasAccount} redirectTo={home}>
+        <Stack.Screen name="reauth" options={{ presentation: 'modal' }} />
+      </Stack.Protected>
+      <Stack.Protected guard={!hasAccount} redirectTo={home}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
 function RootNavigator() {
   const { state } = useAuth();
   const [dataRuntime] = useState(getDataRuntime);
   if (!state) return <LoadingState />;
-  const hasAccount = state.status !== 'signed_out';
   return (
     <LocalDataProvider runtime={dataRuntime}>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={hasAccount}>
-          <Stack.Screen name="(tabs)" />
-          <Stack.Screen name="onboarding" />
-          <Stack.Screen name="reauth" options={{ presentation: 'modal' }} />
-        </Stack.Protected>
-        <Stack.Protected guard={!hasAccount}>
-          <Stack.Screen name="(auth)" />
-        </Stack.Protected>
-      </Stack>
+      <Routes hasAccount={state.status !== 'signed_out'} />
     </LocalDataProvider>
   );
 }

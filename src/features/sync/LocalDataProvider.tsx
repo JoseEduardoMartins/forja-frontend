@@ -40,6 +40,11 @@ export type LocalData = {
     limitations: ReturnType<typeof createLimitationsRepository>;
   };
   sync: SyncState;
+  /**
+   * O questionário inicial foi concluído (aqui ou em outro aparelho, depois de sincronizar)? Sem
+   * isso, só o questionário abre (decisão 69).
+   */
+  onboarded: boolean;
   /** "Sincronizar agora". */
   syncNow(): Promise<SyncResult>;
   /** Itens bloqueados voltam a esperar envio e a sincronização roda. */
@@ -152,6 +157,14 @@ export function LocalDataProvider({
     [session],
   );
 
+  // O estado da sincronização é um objeto novo a cada gravação local (a contagem de pendências) e a
+  // cada recebimento, então serve de sinal para reler o perfil.
+  const onboarded = useMemo(
+    () => (repositories ? repositories.profile.get()?.onboardingCompletedAt != null : false),
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `sync` só dispara a releitura
+    [repositories, sync],
+  );
+
   let value: ContextValue;
   if (failed) value = { status: 'error' };
   else if (!session || !sync || !repositories) value = { status: 'loading' };
@@ -163,6 +176,7 @@ export function LocalDataProvider({
         userId: session.userId,
         repositories,
         sync,
+        onboarded,
         syncNow: () => scheduler.manual(),
         retryBlocked: () => {
           retryBlocked(ctx.db);
@@ -187,6 +201,16 @@ export function useLocalData(): LocalData {
   if (value.status !== 'ready')
     throw new Error('useLocalData precisa estar dentro de <LocalDataGate>.');
   return value.data;
+}
+
+/**
+ * Para as rotas decidirem entre o questionário e as abas sem exigir o banco aberto: `loading`
+ * enquanto abre, `error` se não abriu (as abas mostram a mensagem) e, pronto, se já concluiu.
+ */
+export function useOnboardingGate(): 'loading' | 'error' | 'pending' | 'done' {
+  const value = useContext(LocalDataContext);
+  if (value.status !== 'ready') return value.status;
+  return value.data.onboarded ? 'done' : 'pending';
 }
 
 /** Espera o banco da conta abrir antes de mostrar as telas que usam os dados. */

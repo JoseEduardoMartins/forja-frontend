@@ -10,9 +10,9 @@ jest.mock('@/features/auth/runtime', () => ({ getAuthRuntime: () => mockRuntime 
 let mockData: DataRuntime;
 jest.mock('@/features/sync/runtime', () => ({ getDataRuntime: () => mockData }));
 
-async function openApp(url: string, signedIn: boolean) {
+async function openApp(url: string, signedIn: boolean, onboarded = true) {
   mockRuntime = (await fakeAuthRuntime({ signedIn })).runtime;
-  mockData = fakeDataRuntime().runtime;
+  mockData = fakeDataRuntime({ onboarded }).runtime;
   await renderRouter('./app', { initialUrl: url });
   await screen.findAllByRole('header');
 }
@@ -28,7 +28,6 @@ describe('rotas', () => {
     ['/workout', 'Meu treino'],
     ['/history', 'Histórico'],
     ['/profile', 'Perfil'],
-    ['/onboarding', 'Vamos começar'],
   ])('NAV-01, UI-07: com conta, abre %s com o título como cabeçalho', async (url, title) => {
     await openApp(url, true);
     expect(screen).toHavePathname(url);
@@ -62,6 +61,27 @@ describe('rotas', () => {
       expect(screen.getByRole('header', { name: 'Hoje' })).toBeOnTheScreen();
     },
   );
+
+  it('NAV-01, UI-07: com conta e sem questionário, abre /onboarding com o título', async () => {
+    await openApp('/onboarding', true, false);
+    expect(screen).toHavePathname('/onboarding');
+    expect(screen.getByRole('header', { name: 'Vamos começar' })).toBeOnTheScreen();
+  });
+
+  it.each(['/', '/workout', '/history', '/profile'])(
+    'ONB-03: com conta e sem o questionário concluído, %s leva ao questionário',
+    async (url) => {
+      await openApp(url, true, false);
+      expect(screen).toHavePathname('/onboarding');
+      expect(screen.getByRole('header', { name: 'Vamos começar' })).toBeOnTheScreen();
+    },
+  );
+
+  it('ONB-03: com o questionário concluído, /onboarding leva para Hoje', async () => {
+    await openApp('/onboarding', true, true);
+    expect(screen).toHavePathname('/');
+    expect(screen.getByRole('header', { name: 'Hoje' })).toBeOnTheScreen();
+  });
 
   it('NAV-02: mostra a tela de página não encontrada', async () => {
     mockRuntime = (await fakeAuthRuntime({ signedIn: true })).runtime;
