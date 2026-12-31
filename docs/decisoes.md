@@ -147,10 +147,19 @@ Documentos de produto, em ordem de precedência (o mais novo vence):
 | 72  | Ambiente no questionário | O primeiro ambiente vira o padrão. O nome vem do tipo ("Casa", "Academia") e pode ser editado. A academia parcial mostra "Revise a lista".                                                                                                                                                                    |
 | 73  | Detalhes de carga        | Só para os equipamentos marcados que têm carga, e tudo é opcional: pesos (lista separada por vírgula), menor aumento e carga máxima.                                                                                                                                                                          |
 
-## Parte 5b (proposta em 2026-12-31, aguarda aprovação)
+## Parte 5b (aprovadas em 2026-12-31)
 
 | #   | Assunto              | Decisão                                                                                                                                           |
 | --- | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 74  | Opções de duração    | A duração do treino é escolhida entre 20, 30, 45, 60, 75, 90 e 120 minutos, dentro dos limites do banco (20 a 120), em vez de um número digitado. |
 | 75  | Limites dos campos   | Altura com até uma casa decimal e peso com até duas, como as colunas do banco; data de nascimento no futuro é recusada. Não há idade máxima.      |
 | 76  | Prioridades sem teto | Os músculos prioritários podem ser todos os 11 do catálogo (o limite do banco); nenhum também vale.                                               |
+
+## Parte 5c (propostas em 2026-12-31, aguardam aprovação)
+
+| #   | Assunto                     | Decisão                                                                                                                                                                                                 |
+| --- | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 77  | Onde o questionário termina | Em "Concluir", no fim da triagem, ou em "Não aceito", no termo. Tudo é gravado numa transação só: perfil, preferências, peso, limitações, o ambiente do passo 9 como padrão e, com o aceite, a triagem. |
+| 78  | Termo novo                  | Aceitar uma versão nova do termo pede as seis respostas de novo e cria um registro novo; o anterior fica no histórico.                                                                                  |
+| 79  | Onde fica a liberação       | "Já tenho liberação" fica no aviso de Hoje, com confirmação na própria tela. O Perfil mostra a situação e o botão de refazer a triagem.                                                                 |
+| 80  | Depois de recusar           | Quem recusou o termo conclui o questionário e responde à triagem depois, por Hoje ou pelo Perfil. Recusar de novo volta sem gravar nada.                                                                |
