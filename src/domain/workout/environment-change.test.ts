@@ -9,6 +9,7 @@ import {
   templateEnvironment,
   TEMPLATE_SLUGS,
 } from '../../../tests/builders/domain';
+import { propertyRuns } from '../../../tests/support/property-runs';
 import { unavailability, usableEquipment } from '../environment/availability';
 import { adaptWorkout, type AdaptContext, type WorkoutItem } from '../generator/adapt';
 import { dayChanges, describeChange, hasChanges } from './environment-change';
@@ -50,9 +51,9 @@ describe('trocar o ambiente de um dia (decisão 95)', () => {
     expect(hasChanges(changes)).toBe(false);
   });
 
-  it('AMB-19: em qualquer modelo, o que fica é possível e o resto troca ou sai, sem perder ninguém', () => {
+  it('AMB-19: em qualquer modelo, o que fica é possível e o resto troca ou sai, sem perder ninguém', async () => {
     const ids = domainCatalog.exercises.map((e) => e.id);
-    fc.assert(
+    await fc.assert(
       fc.property(
         fc.array(fc.constantFrom(...ids), { minLength: 1, maxLength: 8 }),
         fc.constantFrom(...TEMPLATE_SLUGS),
@@ -82,7 +83,7 @@ describe('trocar o ambiente de um dia (decisão 95)', () => {
           );
         },
       ),
-      { numRuns: 100 },
+      { numRuns: propertyRuns() },
     );
   });
 
