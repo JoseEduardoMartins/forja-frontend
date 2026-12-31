@@ -19,4 +19,8 @@ module.exports = {
     '!src/**/index.ts',
     '!**/*.d.ts',
   ],
+  // COV-01: o domínio com pelo menos 90% de linhas e ramos, somado (vale com --coverage, como no CI).
+  coverageThreshold: {
+    './src/domain/': { lines: 90, branches: 90 },
+  },
 };
