@@ -93,7 +93,7 @@ const tap = async (testID: string) => {
 };
 
 describe('escolher o ambiente de cada dia (decisão 95)', () => {
-  it('AMB-18: trocar para a Casa mostra a troca; "Aplicar trocas" grava ambiente e exercícios juntos', async () => {
+  it('AMB-19: trocar para a Casa mostra a troca; "Aplicar trocas" grava ambiente e exercícios juntos', async () => {
     const app = await open();
     expect(screen.getByTestId('workout-day-0-info')).toHaveTextContent(/^Academia/);
     await tap('workout-day-0-environment');
@@ -112,7 +112,7 @@ describe('escolher o ambiente de cada dia (decisão 95)', () => {
     expect(day.exercises[1]!.exerciseId).toBe(PUSH_UP.id);
   });
 
-  it('AMB-18: "Cancelar" depois de ver as trocas não muda nada', async () => {
+  it('AMB-19: "Cancelar" depois de ver as trocas não muda nada', async () => {
     const app = await open();
     const before = app.day();
     const queued = pendingItems(app.db()).length;
@@ -125,7 +125,7 @@ describe('escolher o ambiente de cada dia (decisão 95)', () => {
     expect(screen.getByTestId('workout-day-0-info')).toHaveTextContent(/^Academia/);
   });
 
-  it('AMB-18: quando tudo dá no outro lugar, só o ambiente muda', async () => {
+  it('AMB-19: quando tudo dá no outro lugar, só o ambiente muda', async () => {
     const app = await open();
     await tap('workout-day-0-environment');
     await tap(`day-env-${app.ids.home}`);

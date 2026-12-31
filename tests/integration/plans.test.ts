@@ -4,6 +4,7 @@ import { exercises, workoutPlans } from '../../src/data/local/schema';
 import { createEnvironmentsRepository } from '../../src/data/repositories/environments';
 import { createPlansRepository, PlanError } from '../../src/data/repositories/plans';
 import { pendingItems } from '../../src/data/sync/outbox';
+import { rowId } from '../../src/data/sync/tables';
 import type { DayChange } from '../../src/domain/workout/environment-change';
 import { buildPrescription, exerciseBySlug, templateEnvironment } from '../builders/domain';
 import { generatePlan } from '../builders/generator';
@@ -255,14 +256,17 @@ describe('trocar o ambiente de um dia (decisão 95)', () => {
     loadHint: null,
   });
 
-  it('AMB-18: ambiente, trocas e saídas entram juntos, numa gravação; posições e tempo se acertam', () => {
-    const s = withDay(['push-up', 'barbell-back-squat', 'lat-pulldown']);
-    s.repo.setLocked(s.rows[1]!.id, true);
+  it('AMB-19: ambiente, trocas e saídas entram juntos, numa gravação; posições e tempo se acertam', () => {
+    // O que sai fica no meio: as posições dos seguintes precisam subir.
+    const s = withDay(['push-up', 'lat-pulldown', 'barbell-back-squat']);
+    s.repo.setLocked(s.rows[2]!.id, true);
     const home = createEnvironmentsRepository(s.ctx).create({ name: 'Casa', type: 'home' });
+    const minutesBefore = s.repo.active()!.workouts[0]!.estimatedMinutes!;
     const before = s.writes.count;
-    const queued = pendingItems(s.db).length;
+    const queued = pendingItems(s.db, 1000).length;
     s.repo.changeWorkoutEnvironment(s.day.id, home.id, [
       kept('push-up'),
+      { kind: 'removed', fromExerciseId: exerciseBySlug('lat-pulldown').id, reason: 'equipment' },
       {
         kind: 'replaced',
         fromExerciseId: exerciseBySlug('barbell-back-squat').id,
@@ -271,7 +275,6 @@ describe('trocar o ambiente de um dia (decisão 95)', () => {
         tier: 'same_family',
         loadHint: null,
       },
-      { kind: 'removed', fromExerciseId: exerciseBySlug('lat-pulldown').id, reason: 'equipment' },
     ]);
     expect(s.writes.count).toBe(before + 1);
     const day = s.repo.active()!.workouts[0]!;
@@ -282,7 +285,8 @@ describe('trocar o ambiente de um dia (decisão 95)', () => {
     ]);
     expect(day.exercises[1]).toMatchObject({ sets: 4, repsMin: 12, repsMax: 15, isLocked: false });
     expect(day.exercises[0]!.id).toBe(s.rows[0]!.id);
-    const sent = pendingItems(s.db).slice(queued);
+    expect(day.estimatedMinutes).toBeLessThan(minutesBefore);
+    const sent = pendingItems(s.db, 1000).slice(queued);
     expect(sent.map((i) => [i.tableName, i.operation])).toEqual(
       expect.arrayContaining([
         ['workouts', 'upsert'],
@@ -291,17 +295,18 @@ describe('trocar o ambiente de um dia (decisão 95)', () => {
       ]),
     );
     // O que fica igual não vai de novo para a fila.
-    expect(sent.some((i) => i.rowId === s.rows[0]!.id)).toBe(false);
+    expect(sent.some((i) => i.rowId === rowId('workout_exercises', s.rows[0]!))).toBe(false);
+    expect(sent.some((i) => i.rowId === rowId('workout_exercises', s.rows[2]!))).toBe(true);
   });
 
-  it('AMB-18: o que fica recebe a carga ajustada ao lugar', () => {
+  it('AMB-19: o que fica recebe a carga ajustada ao lugar', () => {
     const s = withDay(['goblet-squat']);
     const home = createEnvironmentsRepository(s.ctx).create({ name: 'Casa', type: 'home' });
     s.repo.changeWorkoutEnvironment(s.day.id, home.id, [kept('goblet-squat', 12)]);
     expect(s.repo.active()!.workouts[0]!.exercises[0]!.targetLoadKg).toBe(12);
   });
 
-  it('AMB-18: lista que não bate com o dia (mudou enquanto a tela estava aberta) não grava nada', () => {
+  it('AMB-19: lista que não bate com o dia (mudou enquanto a tela estava aberta) não grava nada', () => {
     const s = withDay(['push-up', 'plank']);
     const home = createEnvironmentsRepository(s.ctx).create({ name: 'Casa', type: 'home' });
     const queued = pendingItems(s.db).length;

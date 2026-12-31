@@ -29,7 +29,7 @@ const matOnly = buildEnvironment([item('mat')]);
 const name = (id: string) => domainCatalog.exercises.find((e) => e.id === id)!.name;
 
 describe('trocar o ambiente de um dia (decisão 95)', () => {
-  it('AMB-18: cada exercício do dia recebe o que acontece com ele, na mesma ordem', () => {
+  it('AMB-19: cada exercício do dia recebe o que acontece com ele, na mesma ordem', () => {
     const workout = workoutOf('push-up', 'machine-chest-press', 'bodyweight-squat');
     const changes = dayChanges(
       workout,
@@ -40,7 +40,7 @@ describe('trocar o ambiente de um dia (decisão 95)', () => {
     expect(hasChanges(changes)).toBe(true);
   });
 
-  it('AMB-18: nada indisponível, nada a confirmar', () => {
+  it('AMB-19: nada indisponível, nada a confirmar', () => {
     const workout = workoutOf('push-up', 'plank');
     const changes = dayChanges(
       workout,
@@ -50,7 +50,7 @@ describe('trocar o ambiente de um dia (decisão 95)', () => {
     expect(hasChanges(changes)).toBe(false);
   });
 
-  it('AMB-18: em qualquer modelo, o que fica é possível e o resto troca ou sai, sem perder ninguém', () => {
+  it('AMB-19: em qualquer modelo, o que fica é possível e o resto troca ou sai, sem perder ninguém', () => {
     const ids = domainCatalog.exercises.map((e) => e.id);
     fc.assert(
       fc.property(
@@ -86,7 +86,7 @@ describe('trocar o ambiente de um dia (decisão 95)', () => {
     );
   });
 
-  it('AMB-18: o texto diz o que continua, o que troca e o que sai, com o motivo', () => {
+  it('AMB-19: o texto diz o que continua, o que troca e o que sai, com o motivo', () => {
     const workout = workoutOf('push-up', 'barbell-back-squat');
     const changes = dayChanges(
       workout,
@@ -101,7 +101,7 @@ describe('trocar o ambiente de um dia (decisão 95)', () => {
     );
   });
 
-  it('AMB-18: sem substituto no lugar, o exercício sai, e o texto diz por quê', () => {
+  it('AMB-19: sem substituto no lugar, o exercício sai, e o texto diz por quê', () => {
     // Catálogo só com a puxada e a flexão: no colchonete, a puxada não tem quem a substitua.
     const catalog = {
       ...domainCatalog,
@@ -116,7 +116,7 @@ describe('trocar o ambiente de um dia (decisão 95)', () => {
     expect(hasChanges(changes)).toBe(true);
   });
 
-  it('AMB-18: exercício repetido no dia mantém o alinhamento', () => {
+  it('AMB-19: exercício repetido no dia mantém o alinhamento', () => {
     const workout = workoutOf('barbell-back-squat', 'push-up', 'barbell-back-squat');
     const changes = dayChanges(
       workout,
