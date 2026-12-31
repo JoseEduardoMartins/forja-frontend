@@ -1,5 +1,11 @@
 import { Stack } from 'expo-router';
 
+import { LocalDataGate } from '@/features/sync/LocalDataProvider';
+
 export default function OnboardingLayout() {
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <LocalDataGate>
+      <Stack screenOptions={{ headerShown: false }} />
+    </LocalDataGate>
+  );
 }

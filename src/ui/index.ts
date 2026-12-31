@@ -1,6 +1,9 @@
 export { Button } from './components/Button';
 export type { ButtonProps, ButtonVariant } from './components/Button';
+export { MultiChoice, SingleChoice } from './components/Choice';
+export type { ChoiceOption } from './components/Choice';
 export { Screen } from './components/Screen';
+export { StepProgress } from './components/StepProgress';
 export type { ScreenProps } from './components/Screen';
 export { EmptyState, ErrorState, LoadingState } from './components/StateViews';
 export { Text } from './components/Text';

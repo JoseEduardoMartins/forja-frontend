@@ -19,11 +19,11 @@ do teste).
 
 | Situação              |  Regras |
 | --------------------- | ------: |
-| coberto               |     192 |
+| coberto               |     201 |
 | falta teste           |       0 |
-| aguarda implementação |      46 |
+| aguarda implementação |      47 |
 | regra ambígua         |       0 |
-| **total**             | **238** |
+| **total**             | **248** |
 
 ### Parte do banco já coberta
 
@@ -36,7 +36,6 @@ quebrada; a regra passa a `coberto` quando a parte do app ou da RPC também tive
 | EXE-06             | Não se aplica ao banco. Domínio: a adaptação não muda o treino recebido (`adapt.test.ts`, `adapt.property.test.ts`)                                                                       | jornada 4 no Maestro (Fase 7)                               |
 | AMB-10             | Não se aplica ao banco. Domínio: `environmentImpact` aponta os treinos afetados e a troca, sem mudar nada (`adapt.test.ts`)                                                               | tela e integração com os repositórios (Fase 6)              |
 | PRO-29, 30, 44, 45 | Não se aplica ao banco. Domínio: `applySuggestion` usa valores absolutos (aplicar duas vezes dá o mesmo), troca a variação pela faixa inicial e aceita o valor ajustado (`apply.test.ts`) | integração das sugestões e tela (Fase 8)                    |
-| USR-03             | `020_health`: sem consentimento versionado, não grava                                                                                                                                     | tela da triagem (Fase 5)                                    |
 | AMB-09             | `030_environments`: treino e sessão continuam                                                                                                                                             | tela do treino (Fase 6)                                     |
 | EXE-03             | `050_history`: editar ou excluir treino não muda sessões                                                                                                                                  | repositório (Fase 7)                                        |
 | EXE-16             | `070_integrity`: banco aceita duas sessões em andamento                                                                                                                                   | tela Hoje (Fase 7)                                          |
@@ -67,7 +66,7 @@ quebrada; a regra passa a `coberto` quando a parte do app ou da RPC também tive
 | ------ | -------------------------------------------------------------------------- | ------------------------- | ---------------------------------------------------------------------------------------- | :-: | :--: | --------------------- |
 | USR-01 | Idade mínima de 18 anos (véspera do aniversário: recusado; no dia: aceito) | Tabela                    | `fe/src/domain/profile/age.test.ts`                                                      | P0  |  4   | coberto               |
 | USR-02 | "Sim" na triagem bloqueia a geração até a confirmação profissional         | Unitário, Componente, E2E | `fe/src/domain/profile/screening.test.ts`, `fe/.maestro/05-triagem-bloqueia.yaml`        | P0  | 4, 5 | aguarda implementação |
-| USR-03 | Dados de saúde só são gravados com consentimento versionado                | Banco, Integração         | `be/supabase/tests/020_health.test.sql`, `fe/tests/integration/health-screening.test.ts` | P0  | 2, 5 | aguarda implementação |
+| USR-03 | Dados de saúde só são gravados com consentimento versionado                | Banco, Integração         | `be/supabase/tests/020_health.test.sql`, `fe/tests/integration/health-screening.test.ts` | P0  | 2, 5 | coberto               |
 | USR-04 | Peso atual é a medida mais recente, mesmo com inserção fora de ordem       | Integração                | `fe/tests/integration/body-measurements.test.ts`                                         | P1  |  3   | coberto               |
 | USR-05 | Excluir conta remove todos os dados do usuário e preserva os de outro      | Banco                     | `be/supabase/tests/060_delete_account.test.sql`                                          | P0  |  2   | coberto               |
 
@@ -212,7 +211,7 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | UI-01  | Pares de texto e fundo com contraste ≥ 4,5:1 nos dois temas                                    | Unitário   | `fe/src/ui/theme/tokens.test.ts`                    | P1  |  1   | coberto  |
 | UI-02  | Tokens de cor e `tailwind.config.js` em sincronia                                              | Unitário   | `fe/src/ui/theme/tokens.test.ts`                    | P2  |  1   | coberto  |
 | UI-03  | Botão com papel, rótulo e estados desabilitado e ocupado para leitor de tela                   | Componente | `fe/src/ui/components/Button.test.tsx`              | P1  |  1   | coberto  |
-| UI-04  | Área de toque de pelo menos 48 dp nos botões                                                   | Componente | `fe/tests/integration/touch-area.test.tsx`          | P1  |  1   | coberto  |
+| UI-04  | Área de toque de pelo menos 48 dp nos botões e nas opções de escolha                           | Componente | `fe/tests/integration/touch-area.test.tsx`          | P1  |  1   | coberto  |
 | UI-05  | Estados de carregamento, vazio e erro com papel acessível e "Tentar de novo"                   | Componente | `fe/src/ui/components/StateViews.test.tsx`          | P1  |  1   | coberto  |
 | UI-06  | Tema segue o sistema; Perfil fixa claro ou escuro e mostra a escolha sem depender só de cor    | Componente | `fe/src/features/profile/ProfileScreen.test.tsx`    | P2  |  1   | coberto  |
 | NAV-01 | Rotas abrem as telas certas (abas, acesso, questionário)                                       | Integração | `fe/tests/integration/routes.test.tsx`              | P2  |  1   | coberto  |
@@ -238,7 +237,7 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | USR-07 | Aviso "Este app não substitui avaliação médica…" é exibido                                                   | Componente             | `fe/src/features/onboarding/ScreeningScreen.test.tsx`                                      | P1  |  5   | aguarda implementação |
 | USR-08 | Triagem obrigatória antes do primeiro treino                                                                 | Componente, Integração | `fe/src/features/onboarding/ScreeningScreen.test.tsx`                                      | P0  |  5   | aguarda implementação |
 | USR-09 | Exportar dados do usuário (LGPD) inclui tudo o que é dele e nada de outro                                    | Integração             | `fe/tests/integration/export.test.ts`                                                      | P1  |  9   | aguarda implementação |
-| USR-10 | Consentimento traz versão e data; nova versão exige novo aceite                                              | Unitário               | `fe/src/domain/profile/consent.test.ts`                                                    | P1  |  5   | aguarda implementação |
+| USR-10 | Consentimento traz versão e data; nova versão exige novo aceite                                              | Unitário               | `fe/src/domain/profile/consent.test.ts`, `fe/src/domain/profile/screening.test.ts`         | P1  |  5   | coberto               |
 | USR-11 | Perfil: dias 1–6, duração 20–120 min, nível, objetivo e estilo de treino válidos                             | Tabela, Banco          | `fe/src/domain/profile/preferences.test.ts`, `be/supabase/tests/020_health.test.sql`       | P1  | 2, 4 | coberto               |
 
 ### 2.3 Ambientes e catálogo
@@ -384,12 +383,29 @@ decisões 27, 28 e 32.
 Regras do caminho tela → repositório → SQLite + fila, vindas da seção 2.3 da continuação e das
 decisões 29 a 31.
 
-| Código | Regra                                                                                                                                                                          | Tipo       | Arquivo                                                                                                                               |  P  | Fase | Situação |
-| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ------------------------------------------------------------------------------------------------------------------------------------- | :-: | :--: | -------- |
-| SIN-30 | O aparelho recusa, antes de gravar, o que o servidor recusaria (limites, listas fechadas, carga máxima, questionário incompleto): nada vira item bloqueado por regra conhecida | Integração | `fe/tests/integration/environments.test.ts`, `fe/tests/integration/profile.test.ts`, `fe/tests/integration/body-measurements.test.ts` | P1  |  3   | coberto  |
-| SIN-31 | Trocar a lista de equipamentos envia só o que entrou, saiu ou mudou                                                                                                            | Integração | `fe/tests/integration/environments.test.ts`                                                                                           | P2  |  3   | coberto  |
-| SIN-32 | A fila guarda a ordem de gravação, com um `mutation_id` por item, e só tira o que o servidor confirmou                                                                         | Integração | `fe/tests/integration/outbox.test.ts`                                                                                                 | P0  |  3   | coberto  |
-| SIN-33 | Excluir no aparelho preenche `deleted_at`, esconde a linha e põe `delete` na fila; nada some antes da confirmação (decisão 31)                                                 | Integração | `fe/tests/integration/environments.test.ts`, `fe/tests/integration/outbox.test.ts`                                                    | P0  |  3   | coberto  |
+| Código | Regra                                                                                                                                                                          | Tipo       | Arquivo                                                                                                                                                                                                                            |  P  | Fase | Situação |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | :-: | :--: | -------- |
+| SIN-30 | O aparelho recusa, antes de gravar, o que o servidor recusaria (limites, listas fechadas, carga máxima, questionário incompleto): nada vira item bloqueado por regra conhecida | Integração | `fe/tests/integration/environments.test.ts`, `fe/tests/integration/profile.test.ts`, `fe/tests/integration/body-measurements.test.ts`, `fe/tests/integration/limitations.test.ts`, `fe/tests/integration/health-screening.test.ts` | P1  |  3   | coberto  |
+| SIN-31 | Trocar a lista de equipamentos envia só o que entrou, saiu ou mudou                                                                                                            | Integração | `fe/tests/integration/environments.test.ts`                                                                                                                                                                                        | P2  |  3   | coberto  |
+| SIN-32 | A fila guarda a ordem de gravação, com um `mutation_id` por item, e só tira o que o servidor confirmou                                                                         | Integração | `fe/tests/integration/outbox.test.ts`                                                                                                                                                                                              | P0  |  3   | coberto  |
+| SIN-33 | Excluir no aparelho preenche `deleted_at`, esconde a linha e põe `delete` na fila; nada some antes da confirmação (decisão 31)                                                 | Integração | `fe/tests/integration/environments.test.ts`, `fe/tests/integration/outbox.test.ts`                                                                                                                                                 | P0  |  3   | coberto  |
+
+### 2.11 Entrada (fase 5)
+
+Regras do questionário, da triagem e do cadastro de ambientes, vindas das decisões 65 a 73.
+
+| Código | Regra                                                                                                                   | Tipo                 | Arquivo                                                                                     | Prioridade | Fase | Situação              |
+| ------ | ----------------------------------------------------------------------------------------------------------------------- | -------------------- | ------------------------------------------------------------------------------------------- | ---------- | ---- | --------------------- |
+| ONB-01 | O questionário segue a ordem da decisão 65, com o consentimento antes da triagem, e mostra o passo atual de quantos     | Unitário             | `fe/src/domain/onboarding/steps.test.ts`                                                    | P1         | 5    | coberto               |
+| ONB-02 | O rascunho fica só no aparelho, fora da fila, e reabrir retoma no passo onde parou; ilegível recomeça                   | Unitário, Integração | `fe/src/domain/onboarding/steps.test.ts`, `fe/tests/integration/onboarding-draft.test.ts`   | P1         | 5    | coberto               |
+| ONB-03 | Sem o questionário concluído, só ele abre; concluído aqui ou em outro aparelho, as abas abrem e ele não volta           | Integração           | `fe/tests/integration/routes.test.tsx`, `fe/tests/integration/local-data-provider.test.tsx` | P0         | 5    | coberto               |
+| ONB-04 | Menor de 18 anos fica no passo dos dados, com mensagem, e corrigir a data libera (decisão 67)                           | Componente           | `fe/src/features/onboarding/ProfileStep.test.tsx`                                           | P0         | 5    | aguarda implementação |
+| ONB-05 | O resumo do ambiente aparece no cadastro e muda a cada item marcado ou desmarcado                                       | Componente           | `fe/src/features/environments/EnvironmentForm.test.tsx`                                     | P1         | 5    | aguarda implementação |
+| ONB-06 | Marcar objeto improvisado pede a confirmação de segurança; sem ela, ele não conta                                       | Componente           | `fe/src/features/environments/EnvironmentForm.test.tsx`                                     | P0         | 5    | aguarda implementação |
+| USR-11 | Limitações: uma linha por área, "nenhuma" é a lista vazia e repetir a lista não põe nada na fila                        | Integração           | `fe/tests/integration/limitations.test.ts`                                                  | P1         | 5    | coberto               |
+| UI-09  | Escolha única: opções com papel `radio`, nome, dica, estado marcado e desabilitado, e marca além da cor                 | Componente           | `fe/src/ui/components/Choice.test.tsx`                                                      | P1         | 5    | coberto               |
+| UI-10  | Escolha múltipla: papel `checkbox`, marca além da cor e, no limite, as não marcadas desabilitadas com o motivo em texto | Componente           | `fe/src/ui/components/Choice.test.tsx`                                                      | P1         | 5    | coberto               |
+| UI-11  | Progresso do passo em texto e numa barra com valor para o leitor de tela                                                | Componente           | `fe/src/ui/components/StepProgress.test.tsx`                                                | P2         | 5    | coberto               |
 
 ## 3. Jornadas ponta a ponta (`fe/.maestro/`)
 

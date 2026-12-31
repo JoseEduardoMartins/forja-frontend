@@ -1,4 +1,4 @@
-import { generationGate, CLEARANCE_MESSAGE } from '../profile/screening';
+import { GATE_MESSAGES, generationGate } from '../profile/screening';
 import { createRandom, type Random } from '../random/seeded';
 import type { Catalog, Exercise, MuscleSlug } from '../types';
 import { generatorConfig, type DaysPerWeek } from './config';
@@ -21,8 +21,6 @@ import type {
   PlannedExercise,
   PlanWarning,
 } from './types';
-
-const SCREENING_MISSING_MESSAGE = 'Responda à triagem de saúde antes de gerar um treino.';
 
 type Placed = PlannedExercise & { exercise: Exercise };
 
@@ -166,7 +164,7 @@ export function generateWorkoutPlan(
     return {
       ok: false,
       reason: gate.reason,
-      message: gate.reason === 'clearance_required' ? CLEARANCE_MESSAGE : SCREENING_MISSING_MESSAGE,
+      message: GATE_MESSAGES[gate.reason],
     };
   }
   if (input.dayEnvironments.length === 0) throw new Error('O gerador precisa de um ambiente.');

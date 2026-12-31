@@ -1,3 +1,4 @@
+import { CONSENT_VERSION } from '../../src/domain/profile/consent';
 import { generateWorkoutPlan } from '../../src/domain/generator/generate';
 import type { GeneratedPlan, GeneratorInput } from '../../src/domain/generator/types';
 import type { Catalog, Environment } from '../../src/domain/types';
@@ -16,7 +17,11 @@ export function buildGeneratorInput(overrides: Partial<GeneratorInput> = {}): Ge
     age: 30,
     weightKg: 70,
     heightCm: 175,
-    screening: { needsClearance: false, clearanceConfirmedAt: null },
+    screening: {
+      needsClearance: false,
+      clearanceConfirmedAt: null,
+      consentVersion: CONSENT_VERSION,
+    },
     favoriteExerciseIds: [],
     blockedExerciseIds: [],
     previousPlanExerciseIds: [],

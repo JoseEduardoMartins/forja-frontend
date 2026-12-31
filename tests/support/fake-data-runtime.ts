@@ -1,5 +1,6 @@
 import { applyEmbeddedCatalog, type LocalDb } from '../../src/data/local/catalog';
 import type { LocalContext } from '../../src/data/local/context';
+import { profiles } from '../../src/data/local/schema';
 import { SyncTransportError } from '../../src/data/sync/transport';
 import type { DataRuntime } from '../../src/features/sync/runtime';
 import { fakeTimers } from './fake-timers';
@@ -13,7 +14,34 @@ import { applyAll, emptyPage, scriptedTransport } from './scripted-transport';
 /** 10/03/2027 12:00 UTC: o relógio dos testes de tela. */
 export const SCREEN_START = Date.UTC(2027, 2, 10, 12, 0, 0);
 
-export function fakeDataRuntime() {
+/**
+ * O perfil de quem já concluiu o questionário, como se tivesse vindo do servidor: entra direto no
+ * banco, sem ir para a fila.
+ */
+function seedCompletedProfile(db: LocalDb, userId: string) {
+  applyEmbeddedCatalog(db);
+  const at = new Date(SCREEN_START).toISOString();
+  db.insert(profiles)
+    .values({
+      userId,
+      name: 'Ana',
+      birthDate: '1990-05-20',
+      heightCm: 165,
+      sex: null,
+      experienceLevel: 'beginner',
+      onboardingCompletedAt: at,
+      createdAt: at,
+      updatedAt: at,
+      deletedAt: null,
+    })
+    .run();
+}
+
+/**
+ * `onboarded` (padrão `true`): a conta já concluiu o questionário, então o app abre nas abas. Com
+ * `false`, o banco começa vazio e o app abre no questionário (decisão 69).
+ */
+export function fakeDataRuntime({ onboarded = true }: { onboarded?: boolean } = {}) {
   const files = new Map<string, { db: LocalDb; open: boolean }>();
   const deleted: string[] = [];
   const net = { online: true };
@@ -40,6 +68,7 @@ export function fakeDataRuntime() {
       let file = files.get(userId);
       if (!file) {
         file = { db: createLocalDb().db, open: false };
+        if (onboarded) seedCompletedProfile(file.db, userId);
         files.set(userId, file);
       }
       file.open = true;
@@ -71,6 +100,7 @@ export function fakeDataRuntime() {
     let file = files.get(userId);
     if (!file) {
       file = { db: createLocalDb().db, open: false };
+      if (onboarded) seedCompletedProfile(file.db, userId);
       files.set(userId, file);
     }
     applyEmbeddedCatalog(file.db);

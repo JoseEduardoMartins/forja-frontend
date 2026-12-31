@@ -8,6 +8,7 @@ import {
   LocalDataGate,
   LocalDataProvider,
   useLocalData,
+  useOnboardingGate,
   type LocalData,
 } from '../../src/features/sync/LocalDataProvider';
 import { ANA, fakeAuthRuntime } from '../support/fake-auth-runtime';
@@ -33,13 +34,18 @@ async function settle() {
   for (let i = 0; i < 20; i++) await act(async () => Promise.resolve());
 }
 
-async function mount() {
+function GateProbe() {
+  return <Text testID="gate">{useOnboardingGate()}</Text>;
+}
+
+async function mount({ onboarded = true }: { onboarded?: boolean } = {}) {
   const auth = await fakeAuthRuntime({ signedIn: true });
   auth.server.addUser(BRUNO);
-  const data = fakeDataRuntime();
+  const data = fakeDataRuntime({ onboarded });
   await render(
     <AuthProvider runtime={auth.runtime}>
       <LocalDataProvider runtime={data.runtime}>
+        <GateProbe />
         <LocalDataGate>
           <Probe onData={keep} />
         </LocalDataGate>
@@ -51,7 +57,51 @@ async function mount() {
   return { auth, data, local: () => current! };
 }
 
+const completedProfile = (at: string) => ({
+  name: 'Ana',
+  birthDate: '1990-05-20',
+  heightCm: 165,
+  experienceLevel: 'beginner' as const,
+  onboardingCompletedAt: at,
+});
+
 describe('dados do aparelho no app', () => {
+  it('ONB-03: concluir o questionário neste aparelho libera as abas na hora', async () => {
+    const { local } = await mount({ onboarded: false });
+    expect(screen.getByTestId('gate')).toHaveTextContent('pending');
+    await act(async () => {
+      local().repositories.profile.save(completedProfile('2027-03-10T12:00:00.000Z'));
+    });
+    expect(screen.getByTestId('gate')).toHaveTextContent('done');
+  });
+
+  it('ONB-03: questionário concluído em outro aparelho libera as abas ao sincronizar', async () => {
+    const { data, local } = await mount({ onboarded: false });
+    expect(screen.getByTestId('gate')).toHaveTextContent('pending');
+    const at = '2027-03-09T10:00:00.000Z';
+    const row = {
+      user_id: ANA.id,
+      name: 'Ana',
+      birth_date: '1990-05-20',
+      height_cm: 165,
+      sex: null,
+      experience_level: 'beginner',
+      onboarding_completed_at: at,
+      created_at: at,
+      updated_at: at,
+      deleted_at: null,
+    };
+    data.scripted.handlers.pull = (table) =>
+      table === 'profiles'
+        ? { rows: [row], has_more: false, next: { updated_at: at, key: [ANA.id] } }
+        : { rows: [], has_more: false, next: null };
+    await act(async () => {
+      await local().syncNow();
+    });
+    await settle();
+    expect(screen.getByTestId('gate')).toHaveTextContent('done');
+  });
+
   it('SIN-20: gravar pela tela envia poucos segundos depois, juntando as gravações', async () => {
     const { data, local } = await mount();
     await act(async () => {
