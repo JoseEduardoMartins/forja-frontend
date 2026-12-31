@@ -3,6 +3,8 @@ import { randomUUID } from 'node:crypto';
 import { applyEmbeddedCatalog } from '../../src/data/local/catalog';
 import { write, type LocalContext } from '../../src/data/local/context';
 import { createBodyMeasurementsRepository } from '../../src/data/repositories/body-measurements';
+import { createCatalogRepository } from '../../src/data/repositories/catalog';
+import { createCustomExercisesRepository } from '../../src/data/repositories/custom-exercises';
 import { createEnvironmentsRepository } from '../../src/data/repositories/environments';
 import { createProfileRepository } from '../../src/data/repositories/profile';
 import { createSyncEngine } from '../../src/data/sync/engine';
@@ -65,6 +67,8 @@ export async function openSyncDevice(
     profile: createProfileRepository(ctx),
     measurements: createBodyMeasurementsRepository(ctx),
     environments: createEnvironmentsRepository(ctx),
+    customExercises: createCustomExercisesRepository(ctx),
+    catalog: createCatalogRepository(db),
     /** "Sincronizar agora". */
     sync: () => engine.sync({ force: true }),
     /** Grava uma linha no formato do servidor, sem passar pelas regras dos repositórios. */
