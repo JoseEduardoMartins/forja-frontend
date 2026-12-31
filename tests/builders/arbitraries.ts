@@ -1,3 +1,4 @@
+import { CONSENT_VERSION } from '../../src/domain/profile/consent';
 import * as fc from 'fast-check';
 
 import type { GeneratorInput } from '../../src/domain/generator/types';
@@ -49,7 +50,11 @@ export const generatorInput = (
     age: fc.integer({ min: 18, max: 90 }),
     weightKg: fc.option(fc.integer({ min: 40, max: 160 }), { nil: null }),
     heightCm: fc.option(fc.integer({ min: 140, max: 205 }), { nil: null }),
-    screening: fc.constant({ needsClearance: false, clearanceConfirmedAt: null }),
+    screening: fc.constant({
+      needsClearance: false,
+      clearanceConfirmedAt: null,
+      consentVersion: CONSENT_VERSION,
+    }),
     favoriteExerciseIds: subset(ids, 10),
     blockedExerciseIds: subset(ids, 10),
     previousPlanExerciseIds: subset(ids, 20),

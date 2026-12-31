@@ -1,5 +1,5 @@
 import type { TrainingPreferences } from '../profile/preferences';
-import type { ScreeningStatus } from '../profile/screening';
+import type { GateReason, ScreeningStatus } from '../profile/screening';
 import type { Environment, Prescription } from '../types';
 import type { DayKind } from './config';
 import type { MuscleCoverage } from './coverage';
@@ -71,5 +71,4 @@ export type GeneratedPlan = {
 };
 
 export type GenerationResult =
-  | { ok: true; plan: GeneratedPlan }
-  | { ok: false; reason: 'screening_missing' | 'clearance_required'; message: string };
+  { ok: true; plan: GeneratedPlan } | { ok: false; reason: GateReason; message: string };
