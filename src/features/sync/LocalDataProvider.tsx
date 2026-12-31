@@ -5,10 +5,16 @@ import type { LocalContext } from '@/data/local/context';
 import { createBodyMeasurementsRepository } from '@/data/repositories/body-measurements';
 import { createCatalogRepository } from '@/data/repositories/catalog';
 import { createEnvironmentsRepository } from '@/data/repositories/environments';
+import { createExercisePreferencesRepository } from '@/data/repositories/exercise-preferences';
+import {
+  buildGenerationInput,
+  type GenerationInputResult,
+} from '@/data/repositories/generation-input';
 import { createHealthScreeningsRepository } from '@/data/repositories/health-screenings';
 import { createLimitationsRepository } from '@/data/repositories/limitations';
 import { completeOnboarding } from '@/data/repositories/onboarding';
 import { createOnboardingDraftStore } from '@/data/repositories/onboarding-draft';
+import { createPlansRepository } from '@/data/repositories/plans';
 import { createPreferencesRepository, createProfileRepository } from '@/data/repositories/profile';
 import {
   createSyncEngine,
@@ -44,6 +50,13 @@ export type LocalData = {
     healthScreenings: ReturnType<typeof createHealthScreeningsRepository>;
     limitations: ReturnType<typeof createLimitationsRepository>;
     catalog: ReturnType<typeof createCatalogRepository>;
+    plans: ReturnType<typeof createPlansRepository>;
+    exercisePreferences: ReturnType<typeof createExercisePreferencesRepository>;
+    /**
+     * A entrada do gerador com o que está no aparelho, no dia de hoje, e uma semente nova a cada
+     * geração ("Gerar outro", GER-27).
+     */
+    generation: { input(): GenerationInputResult; newSeed(): string };
     /** Só neste aparelho, sem sincronizar (decisão 66). */
     onboardingDraft: ReturnType<typeof createOnboardingDraftStore>;
     /** Conclui o questionário numa transação só (decisão 66). */
@@ -168,6 +181,12 @@ export function LocalDataProvider({
         healthScreenings: createHealthScreeningsRepository(session.ctx),
         limitations: createLimitationsRepository(session.ctx),
         catalog: createCatalogRepository(session.ctx.db),
+        plans: createPlansRepository(session.ctx),
+        exercisePreferences: createExercisePreferencesRepository(session.ctx),
+        generation: {
+          input: () => buildGenerationInput(session.ctx, localDate(session.ctx.now())),
+          newSeed: () => session.ctx.newId(),
+        },
         onboardingDraft: createOnboardingDraftStore(session.ctx.db),
         onboarding: {
           complete: (answers: OnboardingAnswers) => void completeOnboarding(session.ctx, answers),
