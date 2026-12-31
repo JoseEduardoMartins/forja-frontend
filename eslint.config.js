@@ -38,6 +38,8 @@ module.exports = defineConfig([
   globalIgnores([
     'dist/*',
     'coverage/*',
+    '.stryker-tmp/**',
+    'reports/**',
     '.expo/*',
     'expo-env.d.ts',
     'src/data/local/migrations/**',

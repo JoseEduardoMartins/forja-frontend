@@ -7,6 +7,8 @@ module.exports = {
   preset: 'jest-expo',
   setupFilesAfterEnv: ['<rootDir>/jest/setup.ts'],
   testPathIgnorePatterns: ['/node_modules/', '/.expo/', '<rootDir>/tests/sync/'],
+  // Cópias temporárias do Stryker (testes de mutação).
+  modulePathIgnorePatterns: ['<rootDir>/.stryker-tmp/', '<rootDir>/reports/'],
   transformIgnorePatterns: [
     'node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|standard-navigation|nativewind|react-native-css-interop|fast-check|pure-rand)',
   ],

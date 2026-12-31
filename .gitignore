@@ -49,3 +49,7 @@ coverage/
 .agents/skills/expo-sqlite
 .claude/skills/expo-sqlite
 # @generated expo skills end
+
+# Testes de mutação (Stryker)
+reports/
+.stryker-tmp/
