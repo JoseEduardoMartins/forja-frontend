@@ -167,12 +167,15 @@ Além das pastas previstas no documento do produto, há `features/auth` (acesso)
 
 ### Repositórios e fila de envio
 
-- As telas só falam com os repositórios de `src/data/repositories/` (perfil, preferências, medidas e
-  ambientes). Cada gravação roda em uma transação que grava a linha **e** põe o item em
+- As telas só falam com os repositórios de `src/data/repositories/` (perfil, preferências, medidas,
+  ambientes, triagem, limitações, plano e treinos, favoritos e bloqueios). Cada gravação roda em uma transação que grava a linha **e** põe o item em
   `sync_outbox`: os dois entram juntos ou nenhum entra (`write` em `src/data/local/context.ts`).
 - O repositório confere as mesmas regras do Postgres antes de gravar, para nada ficar bloqueado na
   fila por uma regra conhecida. Um ambiente padrão só: marcar outro desmarca o anterior na mesma
   transação, e excluir o padrão passa o padrão para o primeiro que sobra, pelo nome.
+- `plans.ts` grava o plano aceito arquivando o anterior e edita os exercícios do treino (adicionar,
+  trocar, remover e desfazer com novo id, duplicar, reordenar), recalculando o tempo do dia.
+  `generation-input.ts` monta a entrada do gerador com o que está no aparelho.
 - `catalog.domainCatalog()` lê do SQLite o catálogo global no formato do domínio, para o resumo do
   ambiente e o gerador; `environmentTemplates()` traz os cinco modelos.
 - Excluir preenche `deleted_at` e põe `delete` na fila; a linha só some quando o servidor confirmar.
