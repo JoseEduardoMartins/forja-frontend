@@ -14,7 +14,7 @@ const normalized = (x: (typeof domainCatalog.exercises)[number]) => ({
 });
 
 describe('catálogo lido do aparelho', () => {
-  it('CAT-09: depois do catálogo embutido, o domínio recebe o mesmo catálogo do arquivo-fonte', () => {
+  it('CAT-11: depois do catálogo embutido, o domínio recebe o mesmo catálogo do arquivo-fonte', () => {
     const { db } = buildLocalContext();
     const loaded = createCatalogRepository(db).domainCatalog();
     expect(bySlug(loaded.exercises).map(normalized)).toEqual(
@@ -24,7 +24,7 @@ describe('catálogo lido do aparelho', () => {
     expect(bySlug(loaded.muscleGroups)).toEqual(bySlug(domainCatalog.muscleGroups));
   });
 
-  it('CAT-09: os cinco modelos de ambiente, na ordem do arquivo-fonte', () => {
+  it('CAT-11: os cinco modelos de ambiente, na ordem do arquivo-fonte', () => {
     const { db } = buildLocalContext();
     expect(
       createCatalogRepository(db)
