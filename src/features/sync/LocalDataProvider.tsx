@@ -8,6 +8,7 @@ import { createEnvironmentsRepository } from '@/data/repositories/environments';
 import { createExercisePreferencesRepository } from '@/data/repositories/exercise-preferences';
 import {
   buildGenerationInput,
+  environmentOf,
   type GenerationInputResult,
 } from '@/data/repositories/generation-input';
 import { createHealthScreeningsRepository } from '@/data/repositories/health-screenings';
@@ -23,6 +24,7 @@ import {
   type SyncState,
 } from '@/data/sync/engine';
 import { retryBlocked } from '@/data/sync/outbox';
+import type { DayEnvironment } from '@/domain/generator/types';
 import type { OnboardingAnswers } from '@/domain/onboarding/steps';
 import { localDate } from '@/domain/time/dates';
 import { createSyncScheduler, type SyncScheduler } from '@/data/sync/scheduler';
@@ -56,7 +58,12 @@ export type LocalData = {
      * A entrada do gerador com o que está no aparelho, no dia de hoje, e uma semente nova a cada
      * geração ("Gerar outro", GER-27).
      */
-    generation: { input(): GenerationInputResult; newSeed(): string };
+    generation: {
+      input(): GenerationInputResult;
+      newSeed(): string;
+      /** O ambiente de um dia no formato do domínio; dia sem ambiente usa o padrão (decisão 96). */
+      environment(environmentId: string | null): DayEnvironment | null;
+    };
     /** Só neste aparelho, sem sincronizar (decisão 66). */
     onboardingDraft: ReturnType<typeof createOnboardingDraftStore>;
     /** Conclui o questionário numa transação só (decisão 66). */
@@ -64,6 +71,8 @@ export type LocalData = {
   };
   /** Agora, em ISO 8601 (UTC), pelo relógio do runtime. */
   now(): string;
+  /** Temporizadores do runtime ("Desfazer" por 10 s, decisão 87). */
+  timers: Pick<DataRuntime['timers'], 'setTimeout' | 'clearTimeout'>;
   /** A data local de hoje ('AAAA-MM-DD'), no fuso do app, pelo relógio do runtime. */
   today(): string;
   sync: SyncState;
@@ -186,6 +195,12 @@ export function LocalDataProvider({
         generation: {
           input: () => buildGenerationInput(session.ctx, localDate(session.ctx.now())),
           newSeed: () => session.ctx.newId(),
+          environment: (environmentId: string | null) => {
+            const environments = createEnvironmentsRepository(session.ctx);
+            const env =
+              (environmentId ? environments.get(environmentId) : null) ?? environments.getDefault();
+            return env ? environmentOf(session.ctx, env) : null;
+          },
         },
         onboardingDraft: createOnboardingDraftStore(session.ctx.db),
         onboarding: {
@@ -217,6 +232,7 @@ export function LocalDataProvider({
         onboarded,
         now: () => ctx.now(),
         today: () => localDate(ctx.now()),
+        timers: runtime.timers,
         syncNow: () => scheduler.manual(),
         retryBlocked: () => {
           retryBlocked(ctx.db);
