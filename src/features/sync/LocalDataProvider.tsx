@@ -7,6 +7,7 @@ import { createCatalogRepository } from '@/data/repositories/catalog';
 import { createEnvironmentsRepository } from '@/data/repositories/environments';
 import { createHealthScreeningsRepository } from '@/data/repositories/health-screenings';
 import { createLimitationsRepository } from '@/data/repositories/limitations';
+import { completeOnboarding } from '@/data/repositories/onboarding';
 import { createOnboardingDraftStore } from '@/data/repositories/onboarding-draft';
 import { createPreferencesRepository, createProfileRepository } from '@/data/repositories/profile';
 import {
@@ -16,6 +17,7 @@ import {
   type SyncState,
 } from '@/data/sync/engine';
 import { retryBlocked } from '@/data/sync/outbox';
+import type { OnboardingAnswers } from '@/domain/onboarding/steps';
 import { localDate } from '@/domain/time/dates';
 import { createSyncScheduler, type SyncScheduler } from '@/data/sync/scheduler';
 import { useAuth } from '@/features/auth/AuthProvider';
@@ -44,7 +46,11 @@ export type LocalData = {
     catalog: ReturnType<typeof createCatalogRepository>;
     /** Só neste aparelho, sem sincronizar (decisão 66). */
     onboardingDraft: ReturnType<typeof createOnboardingDraftStore>;
+    /** Conclui o questionário numa transação só (decisão 66). */
+    onboarding: { complete(answers: OnboardingAnswers): void };
   };
+  /** Agora, em ISO 8601 (UTC), pelo relógio do runtime. */
+  now(): string;
   /** A data local de hoje ('AAAA-MM-DD'), no fuso do app, pelo relógio do runtime. */
   today(): string;
   sync: SyncState;
@@ -163,6 +169,9 @@ export function LocalDataProvider({
         limitations: createLimitationsRepository(session.ctx),
         catalog: createCatalogRepository(session.ctx.db),
         onboardingDraft: createOnboardingDraftStore(session.ctx.db),
+        onboarding: {
+          complete: (answers: OnboardingAnswers) => void completeOnboarding(session.ctx, answers),
+        },
       },
     [session],
   );
@@ -187,6 +196,7 @@ export function LocalDataProvider({
         repositories,
         sync,
         onboarded,
+        now: () => ctx.now(),
         today: () => localDate(ctx.now()),
         syncNow: () => scheduler.manual(),
         retryBlocked: () => {

@@ -16,6 +16,10 @@ type Props = {
   /** Continuar fica desabilitado até o passo ter resposta. */
   canContinue?: boolean;
   nextLabel?: string;
+  /** Segunda ação, ao lado de Continuar (como "Não aceito"). */
+  secondary?: { label: string; onPress: () => void; testID?: string };
+  /** Mensagem de erro acima dos botões, anunciada ao leitor de tela. */
+  error?: string | null;
 };
 
 /** Progresso, título como cabeçalho, o conteúdo do passo e os botões Voltar e Continuar. */
@@ -26,6 +30,8 @@ export function StepLayout({
   onNext,
   canContinue = true,
   nextLabel = 'Continuar',
+  secondary,
+  error,
 }: Props) {
   const text = STEP_TEXT[step];
   const { current, total } = stepProgress(step);
@@ -37,6 +43,19 @@ export function StepLayout({
         {text.subtitle ? <Text variant="muted">{text.subtitle}</Text> : null}
       </View>
       <View className="gap-4">{children}</View>
+      {error ? (
+        <Text accessibilityRole="alert" accessibilityLiveRegion="polite" className="text-danger">
+          {error}
+        </Text>
+      ) : null}
+      {secondary ? (
+        <Button
+          label={secondary.label}
+          variant="secondary"
+          onPress={secondary.onPress}
+          testID={secondary.testID}
+        />
+      ) : null}
       <View className="mt-auto flex-row gap-3 pt-4">
         {onBack ? (
           <Button
