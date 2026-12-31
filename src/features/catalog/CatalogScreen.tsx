@@ -149,7 +149,7 @@ export function CatalogScreen() {
           })}
         </View>
       )}
-      <Button label="Fechar" variant="ghost" onPress={close} />
+      <Button label="Fechar" variant="ghost" onPress={close} testID="catalog-close" />
     </Screen>
   );
 }

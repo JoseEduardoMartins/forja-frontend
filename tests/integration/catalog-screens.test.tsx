@@ -284,8 +284,7 @@ describe('catálogo: exercícios próprios (decisões 92 e 101)', () => {
     await tap('exercise-delete-confirm');
     expect(app.mine().map((e) => e.id)).not.toContain(app.ownId);
     expect(screen.queryByTestId(`catalog-${app.ownId}`)).toBeNull();
-    await act(async () => router.navigate('/workout'));
-    await settle();
+    await tap('catalog-close');
     expect(screen.getByTestId('workout-day-0-exercise-1')).toHaveTextContent(/^Ponte no sofá/);
     expect(screen.queryByText('Exercício removido do catálogo')).toBeNull();
   });
@@ -300,8 +299,8 @@ describe('catálogo: exercícios próprios (decisões 92 e 101)', () => {
     await tap('custom-impact-low');
     await tap(`custom-primary-${muscleId('back')}`);
     await tap('custom-save');
-    await act(async () => router.navigate('/workout'));
-    await settle();
+    await tap('catalog-close');
+    expect(screen.getByRole('header', { name: 'Meu treino' })).toBeTruthy();
     await tap('workout-day-0-add');
     const button = screen.getByRole('button', { name: 'Adicionar Remada na porta' });
     await fireEvent.press(button);
