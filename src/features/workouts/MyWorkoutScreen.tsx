@@ -1,27 +1,53 @@
-import { router } from 'expo-router';
-import { useMemo } from 'react';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback, useMemo, useRef, useState } from 'react';
+import { View } from 'react-native';
 
-import { rowPrescription } from '@/data/repositories/plans';
+import { rowPrescription, type WorkoutExercise } from '@/data/repositories/plans';
+import type { SwapResult } from '@/domain/generator/swap';
 import { generationGate } from '@/domain/profile/screening';
+import { formatDuration, formatPrescription } from '@/domain/tracking/format';
+import { improvisedInUse, improvisedWarning } from '@/domain/workout/items';
 import { useLocalData } from '@/features/sync/LocalDataProvider';
 import { Button, Screen, Text } from '@/ui';
 
 import { environmentNames } from './actions';
-import { DayCard } from './DayCard';
+import { ExerciseCard } from './ExerciseCard';
 import { StartPlanCard } from './StartPlanCard';
+import { proposeSwap } from './swap';
+
+/** Quanto tempo "Desfazer" fica na tela depois de remover (decisão 87). */
+export const UNDO_MS = 10_000;
+
+type Removed = { row: WorkoutExercise; name: string };
+type Swap = { rowId: string; dayIndex: number; position: number; result: SwapResult };
 
 /**
- * O plano ativo, dia a dia, com o texto dos controles de cada exercício. Sem plano, as mesmas
- * opções de Hoje. "Gerar outro plano" abre a prévia; o plano atual só muda se a prévia for usada
- * (GER-27).
+ * O plano ativo, dia a dia, para editar: cada exercício com o texto dos controles e as ações
+ * (editar, subir, descer, trocar, duplicar, remover), "Adicionar exercício" por dia e "Gerar outro
+ * plano". Cada mudança grava na hora; remover deixa "Desfazer" por 10 s ou até sair da tela.
  */
 export function MyWorkoutScreen() {
-  const { repositories, userId } = useLocalData();
+  const { repositories, userId, timers } = useLocalData();
   // Os exercícios próprios aparecem no treino; o gerador não os usa (decisão 92).
-  const catalog = useMemo(
-    () => repositories.catalog.domainCatalog({ ownerId: userId }),
+  const catalogs = useMemo(
+    () => ({
+      global: repositories.catalog.domainCatalog(),
+      all: repositories.catalog.domainCatalog({ ownerId: userId }),
+    }),
     [repositories, userId],
   );
+  const [removed, setRemoved] = useState<Removed | null>(null);
+  const [swap, setSwap] = useState<Swap | null>(null);
+  const undoTimer = useRef<unknown>(null);
+
+  const clearUndo = useCallback(() => {
+    if (undoTimer.current !== null) timers.clearTimeout(undoTimer.current as never);
+    undoTimer.current = null;
+    setRemoved(null);
+  }, [timers]);
+  // Sair da tela encerra o "Desfazer".
+  useFocusEffect(useCallback(() => clearUndo, [clearUndo]));
+
   const active = repositories.plans.active();
   const allowed = generationGate(repositories.healthScreenings.status()).allowed;
 
@@ -35,29 +61,165 @@ export function MyWorkoutScreen() {
   }
 
   const names = environmentNames(repositories);
-  const byId = new Map(catalog.exercises.map((e) => [e.id, e]));
+  const byId = new Map(catalogs.all.exercises.map((e) => [e.id, e]));
+  const blocked = new Set(repositories.exercisePreferences.blockedIds());
+  const nameOf = (exerciseId: string) =>
+    byId.get(exerciseId)?.name ?? 'Exercício removido do catálogo';
+
+  const remove = (row: WorkoutExercise) => {
+    clearUndo();
+    setSwap(null);
+    const gone = repositories.plans.removeExercise(row.id);
+    setRemoved({ row: gone, name: nameOf(row.exerciseId) });
+    undoTimer.current = timers.setTimeout(() => {
+      undoTimer.current = null;
+      setRemoved(null);
+    }, UNDO_MS);
+  };
+  const undo = () => {
+    if (!removed) return;
+    repositories.plans.restoreExercise(removed.row);
+    clearUndo();
+  };
+
   return (
     <Screen scroll>
       <Text variant="title">Meu treino</Text>
-      {active.workouts.map((workout) => (
-        <DayCard
-          key={workout.id}
-          testID={`workout-day-${workout.position}`}
-          name={workout.name}
-          environmentName={
-            workout.environmentId ? (names.get(workout.environmentId) ?? null) : null
-          }
-          estimatedSeconds={workout.estimatedMinutes ? workout.estimatedMinutes * 60 : null}
-          exercises={workout.exercises.map((e) => {
-            const exercise = byId.get(e.exerciseId);
-            return {
-              key: e.id,
-              name: exercise?.name ?? 'Exercício removido do catálogo',
-              prescription: rowPrescription(e, exercise?.isUnilateral ?? false),
-            };
-          })}
-        />
-      ))}
+      {removed ? (
+        <View
+          className="flex-row flex-wrap items-center gap-2 rounded-xl border border-border bg-surface p-3"
+          accessibilityLiveRegion="polite"
+          testID="undo-banner"
+        >
+          <Text className="flex-1">{`${removed.name} saiu do treino.`}</Text>
+          <Button label="Desfazer" variant="secondary" onPress={undo} testID="undo-remove" />
+        </View>
+      ) : null}
+      {active.workouts.map((workout, dayIndex) => {
+        const day = repositories.generation.environment(workout.environmentId);
+        const where = workout.environmentId ? (names.get(workout.environmentId) ?? null) : null;
+        const time = workout.estimatedMinutes
+          ? ` · cerca de ${formatDuration(workout.estimatedMinutes * 60)}`
+          : '';
+        const testID = `workout-day-${workout.position}`;
+        return (
+          <View
+            key={workout.id}
+            className="gap-3 rounded-xl border border-border bg-surface p-4"
+            testID={testID}
+          >
+            <View className="gap-1">
+              <Text variant="heading">{workout.name}</Text>
+              <Text
+                variant="caption"
+                testID={`${testID}-info`}
+              >{`${where ?? 'Sem ambiente'}${time}`}</Text>
+            </View>
+            {workout.exercises.length === 0 ? (
+              <Text variant="muted">Nenhum exercício neste dia ainda.</Text>
+            ) : null}
+            {workout.exercises.map((row, position) => {
+              const exercise = byId.get(row.exerciseId);
+              const warning =
+                exercise && day
+                  ? improvisedWarning(
+                      improvisedInUse(exercise, day.environment, catalogs.all.equipment),
+                    )
+                  : null;
+              const proposal = swap?.rowId === row.id ? swap.result : null;
+              return (
+                <View key={row.id} className="gap-2" testID={`${testID}-exercise-${position}`}>
+                  <ExerciseCard
+                    id={row.id}
+                    name={nameOf(row.exerciseId)}
+                    prescription={rowPrescription(row, exercise?.isUnilateral ?? false)}
+                    notes={row.notes}
+                    isLocked={row.isLocked}
+                    isBlocked={blocked.has(row.exerciseId)}
+                    safetyWarning={warning}
+                    isFirst={position === 0}
+                    isLast={position === workout.exercises.length - 1}
+                    onEdit={() => router.push(`/workout-exercise/${row.id}`)}
+                    onMove={(direction) => repositories.plans.moveExercise(row.id, direction)}
+                    onSwap={() =>
+                      setSwap({
+                        rowId: row.id,
+                        dayIndex,
+                        position,
+                        result: proposeSwap(repositories, active, dayIndex, position, catalogs),
+                      })
+                    }
+                    onDuplicate={() => repositories.plans.duplicateExercise(row.id)}
+                    onRemove={() => remove(row)}
+                  />
+                  {proposal ? (
+                    <View
+                      className="gap-2 rounded-xl border-2 border-primary p-3"
+                      accessibilityLiveRegion="polite"
+                      testID="swap-proposal"
+                    >
+                      {proposal.ok ? (
+                        <>
+                          <Text>{`Trocar por ${nameOf(proposal.exercise.exerciseId)}?`}</Text>
+                          <Text variant="caption">
+                            {formatPrescription(proposal.exercise.prescription)}
+                          </Text>
+                          <Button
+                            label="Usar este"
+                            testID="swap-apply"
+                            onPress={() => {
+                              repositories.plans.replaceExercise(
+                                row.id,
+                                proposal.exercise.exerciseId,
+                                proposal.exercise.prescription,
+                              );
+                              setSwap(null);
+                            }}
+                          />
+                          <Button
+                            label="Sortear outro"
+                            variant="secondary"
+                            testID="swap-next"
+                            onPress={() =>
+                              setSwap({
+                                rowId: row.id,
+                                dayIndex,
+                                position,
+                                result: proposeSwap(
+                                  repositories,
+                                  active,
+                                  dayIndex,
+                                  position,
+                                  catalogs,
+                                ),
+                              })
+                            }
+                          />
+                        </>
+                      ) : (
+                        <Text>{proposal.message}</Text>
+                      )}
+                      <Button
+                        label="Cancelar"
+                        variant="ghost"
+                        testID="swap-cancel"
+                        onPress={() => setSwap(null)}
+                      />
+                    </View>
+                  ) : null}
+                </View>
+              );
+            })}
+            <Button
+              label="Adicionar exercício"
+              variant="secondary"
+              accessibilityLabel={`Adicionar exercício: ${workout.name}`}
+              testID={`${testID}-add`}
+              onPress={() => router.push(`/workout-add/${workout.id}`)}
+            />
+          </View>
+        );
+      })}
       {allowed ? (
         <Button
           label="Gerar outro plano"
