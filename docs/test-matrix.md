@@ -19,11 +19,11 @@ do teste).
 
 | Situação              |  Regras |
 | --------------------- | ------: |
-| coberto               |     249 |
+| coberto               |     252 |
 | falta teste           |       0 |
-| aguarda implementação |      37 |
+| aguarda implementação |      35 |
 | regra ambígua         |       0 |
-| **total**             | **286** |
+| **total**             | **287** |
 
 ### Parte do banco já coberta
 
@@ -80,8 +80,8 @@ quebrada; a regra passa a `coberto` quando a parte do app ou da RPC também tive
 | AMB-06 | Objeto improvisado só conta marcado **e** confirmado como seguro                                            | Tabela, Banco          | `fe/src/domain/environment/availability.test.ts`, `fe/src/domain/environment/availability.property.test.ts`, `be/supabase/tests/030_environments.test.sql`, `fe/tests/integration/environments.test.ts` | P0  | 2, 4 | coberto               |
 | AMB-07 | Espaço e impacto filtram (`allows_impact = false`: nenhum alto impacto)                                     | Propriedade            | `fe/src/domain/environment/availability.test.ts`, `fe/src/domain/environment/availability.property.test.ts`                                                                                             | P0  |  4   | coberto               |
 | AMB-08 | Apenas um ambiente padrão; definir B desmarca A na mesma transação (aparelho e RPC)                         | Banco, Integração      | `be/supabase/tests/030_environments.test.sql`, `be/supabase/tests/040_sync_push.test.sql`, `fe/tests/integration/environments.test.ts`, `fe/tests/sync/conflicts.test.ts`                               | P1  | 2, 3 | coberto               |
-| AMB-09 | Excluir ambiente preserva treino e histórico; treino pede novo ambiente                                     | Banco, Integração      | `be/supabase/tests/030_environments.test.sql`, `fe/tests/integration/environments.test.ts`                                                                                                              | P0  | 2, 6 | aguarda implementação |
-| AMB-10 | Mudar equipamentos marca exercícios indisponíveis e pede confirmação; nada muda sozinho                     | Integração, Componente | `fe/tests/integration/environment-impact.test.ts`                                                                                                                                                       | P0  |  6   | aguarda implementação |
+| AMB-09 | Excluir ambiente preserva treino e histórico; treino pede novo ambiente                                     | Banco, Integração, Componente | `be/supabase/tests/030_environments.test.sql`, `fe/tests/integration/environments.test.ts`, `fe/tests/integration/day-environment-screens.test.tsx` | P0  | 2, 6 | coberto |
+| AMB-10 | Mudar equipamentos marca exercícios indisponíveis e pede confirmação; nada muda sozinho                     | Integração, Componente | `fe/src/domain/generator/adapt.test.ts`, `fe/tests/integration/day-environment-screens.test.tsx` | P0  |  6   | coberto |
 
 ### 1.4 Gerador (`GER`)
 
@@ -250,6 +250,7 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | AMB-16 | Alerta de segurança aparece no exercício que usa objeto improvisado                                                       | Componente                       | `fe/src/domain/workout/items.test.ts`, `fe/tests/integration/workout-edit-screens.test.tsx`                                                                            | P1  |  6   | coberto  |
 | AMB-17 | Reativar um equipamento desmarcado (linha de ligação excluída)                                                            | Sincronização                    | `be/supabase/tests/070_integrity.test.sql`, `be/supabase/tests/040_sync_push.test.sql`, `fe/tests/integration/environments.test.ts`, `fe/tests/sync/conflicts.test.ts` | P1  |  3   | coberto  |
 | AMB-18 | Excluir o ambiente padrão passa o padrão para o primeiro que sobra, pelo nome, na mesma transação (decisão 84)            | Integração                       | `fe/tests/integration/environments.test.ts`, `fe/tests/integration/environment-screens.test.tsx`                                                                       | P1  |  5   | coberto  |
+| AMB-19 | Trocar o ambiente de um dia mostra o que troca e o que sai; "Aplicar trocas" grava ambiente e exercícios juntos, "Cancelar" não muda nada (decisão 95) | Unitário, Propriedade, Integração, Componente | `fe/src/domain/workout/environment-change.test.ts`, `fe/tests/integration/plans.test.ts`, `fe/tests/integration/day-environment-screens.test.tsx` | P0 | 6 | coberto |
 | CAT-01 | Catálogo com ≥ 120 exercícios, ≥ 40 só com corpo e chão                                                                   | Unitário                         | `be/catalog/catalog.test.ts`                                                                                                                                           | P0  |  2   | coberto  |
 | CAT-02 | Puxar com barra fixa, elástico e fita; máquinas, polias, barra, halteres e kettlebell presentes                           | Unitário                         | `be/catalog/catalog.test.ts`                                                                                                                                           | P1  |  2   | coberto  |
 | CAT-03 | ≥ 8 famílias com 3+ níveis (flexão, agachamento, afundo, ponte, prancha, remada, barra fixa, tríceps)                     | Unitário                         | `be/catalog/catalog.test.ts`                                                                                                                                           | P0  |  2   | coberto  |

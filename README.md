@@ -189,6 +189,11 @@ Além das pastas previstas no documento do produto, há `features/auth` (acesso)
 - Catálogo (`app/catalog/`): em Meu treino, "Ver catálogo de exercícios". Busca, filtros por
   músculo, padrão e ambiente; no detalhe, favoritar, bloquear e, nos exercícios próprios, editar e
   excluir (desativa). Criar e editar o próprio em `app/custom-exercise/[id].tsx` ('new' cria).
+- Ambiente do dia (`app/workout-environment/[workoutId].tsx`): em Meu treino, "Trocar ambiente".
+  `dayChanges` (domínio) diz o que fica, troca ou sai; `plans.changeWorkoutEnvironment` grava o
+  ambiente e os exercícios numa transação. Salvar os equipamentos de um ambiente com treinos mostra
+  a mesma revisão antes (`proposeEnvironmentImpact`).
+- Na fila, `rowId` é a chave em JSON (`["id"]`), não o id puro: compare com `rowId(tabela, linha)`.
 - Em teste de tela, volte entre telas pelos botões (Fechar, Voltar), não por `router.navigate`:
   ele pode montar a tela de novo e esconder um dado velho.
 - `catalog.domainCatalog()` lê do SQLite o catálogo global no formato do domínio, para o resumo do
