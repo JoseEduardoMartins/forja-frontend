@@ -87,6 +87,9 @@ describe('pontuação do sorteio', () => {
 
   it('GER-09: sem peso ou altura, o IMC não é calculado e não reduz nada', () => {
     expect(bodyMassIndex(null, 170)).toBeNull();
+    expect(bodyMassIndex(80, null)).toBeNull();
+    // Altura zero daria IMC infinito: nenhum valor do domínio é infinito (prompt de testes, 5).
+    expect(bodyMassIndex(80, 0)).toBeNull();
     expect(exerciseWeight(jumpSquat, context({ trainingStyle: 'balanced', weightKg: null }))).toBe(
       1,
     );
