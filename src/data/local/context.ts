@@ -26,3 +26,16 @@ export function write<T>(ctx: LocalContext, fn: (tx: Tx) => T): T {
   ctx.onWrite?.();
   return result;
 }
+
+/**
+ * Várias gravações numa transação só: os repositórios criados com o contexto `inner` gravam
+ * dentro dela (cada `write` deles vira um savepoint). Se algo falhar, nada fica, nem na fila.
+ * Avisa `onWrite` uma vez, depois do commit.
+ */
+export function writeTogether<T>(ctx: LocalContext, fn: (inner: LocalContext) => T): T {
+  const result = ctx.db.transaction((tx) =>
+    fn({ ...ctx, db: tx as unknown as LocalDb, onWrite: undefined }),
+  );
+  ctx.onWrite?.();
+  return result;
+}

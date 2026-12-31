@@ -39,8 +39,31 @@ export function stepProgress(step: OnboardingStep): { current: number; total: nu
 const screeningAnswers = screeningAnswersSchema.partial();
 
 /**
+ * O ambiente montado no passo 9: tipo, nome, espaço, impacto e os equipamentos com os detalhes.
+ * O repositório confere os limites ao gravar.
+ */
+export const environmentDraftSchema = z.object({
+  name: z.string(),
+  type: z.enum(['gym', 'home', 'condo', 'outdoor', 'other']),
+  space: z.enum(['small', 'normal']).optional(),
+  allowsImpact: z.boolean().optional(),
+  equipment: z.array(
+    z.object({
+      equipmentId: z.string(),
+      quantity: z.number().optional(),
+      availableLoadsKg: z.array(z.number()).nullable().optional(),
+      loadStepKg: z.number().nullable().optional(),
+      maxLoadKg: z.number().nullable().optional(),
+      safetyConfirmedAt: z.string().nullable().optional(),
+    }),
+  ),
+});
+
+export type EnvironmentDraft = z.infer<typeof environmentDraftSchema>;
+
+/**
  * O que já foi respondido. Tudo é opcional: o rascunho guarda o que existe até agora, e cada tela
- * valida o próprio passo antes de avançar. `environment` entra com o cadastro de ambientes.
+ * valida o próprio passo antes de avançar.
  */
 export const onboardingAnswersSchema = z.object({
   name: z.string().optional(),
@@ -55,7 +78,7 @@ export const onboardingAnswersSchema = z.object({
   trainingStyle: z.enum(TRAINING_STYLES).optional(),
   priorityMuscleIds: z.array(z.string()).optional(),
   limitations: z.array(z.enum(BODY_AREAS)).optional(),
-  environment: z.unknown().optional(),
+  environment: environmentDraftSchema.optional(),
   /** Data do aceite, ou `null` se recusou (decisão 71). */
   consentAcceptedAt: z.string().nullable().optional(),
   screening: screeningAnswers.optional(),

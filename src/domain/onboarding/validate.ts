@@ -1,6 +1,6 @@
 import { isOldEnough, MINIMUM_AGE } from '../profile/age';
 import { PREFERENCE_LIMITS } from '../profile/preferences';
-import { isLeapYear, parseDate } from '../time/dates';
+import { formatDate, isLeapYear } from '../time/dates';
 import type { OnboardingAnswers } from './steps';
 
 /** Iguais às constraints do Postgres (`profiles` e `body_measurements`). */
@@ -49,9 +49,7 @@ export function parseBirthDate(text: string): string | null {
 
 /** 'AAAA-MM-DD' → 'DD/MM/AAAA', para mostrar de novo o que foi guardado. */
 export function formatBirthDate(iso: string): string {
-  const { year, month, day } = parseDate(iso);
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${pad(day)}/${pad(month)}/${year}`;
+  return formatDate(iso);
 }
 
 /** Põe as barras enquanto a pessoa digita só os números: '2005' → '20/05'. */

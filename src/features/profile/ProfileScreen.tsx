@@ -1,5 +1,6 @@
 import { View } from 'react-native';
 
+import { HealthSection } from '@/features/health/HealthSection';
 import { SignOutSection } from '@/features/sync/SignOutSection';
 import { SyncSection } from '@/features/sync/SyncSection';
 import { Button, Screen, Text, useTheme } from '@/ui';
@@ -17,6 +18,7 @@ export function ProfileScreen() {
     <Screen scroll>
       <Text variant="title">Perfil</Text>
       <SyncSection />
+      <HealthSection />
       <ThemeSection />
       <SignOutSection />
     </Screen>

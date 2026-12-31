@@ -34,3 +34,10 @@ export function parseDate(date: string): { year: number; month: number; day: num
   if (!match) throw new Error(`data inválida: ${date}`);
   return { year: Number(match[1]), month: Number(match[2]), day: Number(match[3]) };
 }
+
+/** 'AAAA-MM-DD' → 'DD/MM/AAAA', como o app mostra as datas. */
+export function formatDate(date: string): string {
+  const { year, month, day } = parseDate(date);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${pad(day)}/${pad(month)}/${year}`;
+}

@@ -20,6 +20,7 @@ import {
   PrioritiesStep,
   StyleStep,
 } from './steps/ChoiceSteps';
+import { ConsentStep, ScreeningStep } from './steps/HealthSteps';
 import { ProfileStep } from './steps/ProfileStep';
 import type { StepProps } from './steps/types';
 
@@ -28,7 +29,7 @@ import type { StepProps } from './steps/types';
  * deste aparelho, e reabrir o app retoma no passo onde parou (decisão 66).
  */
 export function OnboardingScreen() {
-  const { repositories, today } = useLocalData();
+  const { repositories, today, now } = useLocalData();
   const store = repositories.onboardingDraft;
   const [draft, setDraft] = useState<OnboardingDraft>(() => store.get());
   // O rascunho mais recente, para os toques seguidos não trabalharem com uma cópia velha.
@@ -58,6 +59,22 @@ export function OnboardingScreen() {
       });
     },
     [persist],
+  );
+
+  const [error, setError] = useState<string | null>(null);
+  // Guarda as últimas respostas e conclui. Deu certo: as rotas trocam para as abas sozinhas.
+  const finish = useCallback(
+    (patch: Partial<OnboardingAnswers>) => {
+      const current = latest.current;
+      const answers = { ...current.answers, ...patch };
+      persist({ ...current, answers });
+      try {
+        repositories.onboarding.complete(answers);
+      } catch {
+        setError('Não foi possível concluir. Volte, confira as respostas e tente de novo.');
+      }
+    },
+    [persist, repositories],
   );
 
   const previous = previousStep(draft.step);
@@ -96,8 +113,12 @@ export function OnboardingScreen() {
       return <PrioritiesStep key="priorities" {...props} muscles={muscles} />;
     case 'limitations':
       return <LimitationsStep key="limitations" {...props} />;
+    case 'consent':
+      return <ConsentStep key="consent" {...props} finish={finish} error={error} now={now} />;
+    case 'screening':
+      return <ScreeningStep key="screening" {...props} finish={finish} error={error} now={now} />;
     default:
-      // Ambiente, consentimento e triagem chegam nas partes 5c e 5d.
+      // O ambiente chega na parte 5d.
       return (
         <StepLayout
           key={draft.step}
