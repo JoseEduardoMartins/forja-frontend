@@ -48,9 +48,10 @@ export function createCatalogRepository(db: LocalDb) {
      * O catálogo ativo no formato do domínio, para a disponibilidade, o resumo do ambiente e o
      * gerador. Exercícios em ordem de slug, como no arquivo-fonte. Por padrão só o global: o
      * gerador não usa exercício próprio (decisão 92). Com `ownerId`, entram também os dessa conta,
-     * para mostrar e adicionar ao treino.
+     * para mostrar e adicionar ao treino. Com `includeInactive`, entram os desativados, só para
+     * mostrar o nome nos treinos que já os usam (decisão 101).
      */
-    domainCatalog(options: { ownerId?: string } = {}): Catalog {
+    domainCatalog(options: { ownerId?: string; includeInactive?: boolean } = {}): Catalog {
       const live = <T extends { deletedAt: string | null }>(rows: T[]) =>
         rows.filter((r) => r.deletedAt === null);
       const muscles = byKey(live(db.select().from(exerciseMuscles).all()), (r) => r.exerciseId);
@@ -71,7 +72,7 @@ export function createCatalogRepository(db: LocalDb) {
               ? or(isNull(exercises.ownerId), eq(exercises.ownerId, options.ownerId))
               : isNull(exercises.ownerId),
             isNull(exercises.deletedAt),
-            eq(exercises.isActive, true),
+            options.includeInactive ? undefined : eq(exercises.isActive, true),
           ),
         )
         .all();
