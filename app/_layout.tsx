@@ -36,6 +36,7 @@ function Routes({ hasAccount }: { hasAccount: boolean }) {
       <Stack.Protected guard={hasAccount && onboarded} redirectTo={home}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="screening" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="environment/[id]" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={hasAccount && !onboarded} redirectTo={home}>
         <Stack.Screen name="onboarding" />
