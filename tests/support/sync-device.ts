@@ -8,6 +8,7 @@ import { createCustomExercisesRepository } from '../../src/data/repositories/cus
 import { createEnvironmentsRepository } from '../../src/data/repositories/environments';
 import { createPlansRepository } from '../../src/data/repositories/plans';
 import { createProfileRepository } from '../../src/data/repositories/profile';
+import { createSessionEnd } from '../../src/data/repositories/session-end';
 import { createSessionsRepository } from '../../src/data/repositories/sessions';
 import { createSyncEngine } from '../../src/data/sync/engine';
 import { upsertRow } from '../../src/data/sync/outbox';
@@ -72,6 +73,7 @@ export async function openSyncDevice(
     customExercises: createCustomExercisesRepository(ctx),
     plans: createPlansRepository(ctx),
     sessions: createSessionsRepository(ctx),
+    sessionEnd: createSessionEnd(ctx),
     catalog: createCatalogRepository(db),
     /** "Sincronizar agora". */
     sync: () => engine.sync({ force: true }),
