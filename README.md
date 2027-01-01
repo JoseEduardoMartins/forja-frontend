@@ -201,6 +201,11 @@ Além das pastas previstas no documento do produto, há `features/auth` (acesso)
   outro lugar hoje" (`app/session-elsewhere/[workoutId].tsx`, revisa as trocas antes). Com sessão
   em andamento, "Continuar"; com duas (vindas de dois aparelhos), concluir ou descartar até sobrar
   uma. A sessão abre em `app/session/[id].tsx`.
+- Execução (`src/features/session/`): a série atual vem preenchida e mostra só os campos dos
+  controles ligados; cada série é gravada ao concluir. Os cronômetros da série e do descanso ficam
+  num estado fora da tela (`timers.ts`, zustand, só na memória). Vibrar e o aviso do fim do
+  descanso ficam atrás de `device.ts` (expo-haptics e expo-notifications); nos testes entra
+  `tests/support/fake-session-device.ts`. O aviso tem só o texto "Descanso encerrado".
 - Cronômetros (`src/domain/tracking/timer.ts`) são calculados pelo horário: guarde o estado e leia
   com o `now` do runtime; nada conta em memória.
 - Na fila, `rowId` é a chave em JSON (`["id"]`), não o id puro: compare com `rowId(tabela, linha)`.

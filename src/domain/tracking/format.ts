@@ -1,4 +1,5 @@
 import type { LoadMode, Prescription, Range } from '../types';
+import type { SetValues } from './set-validation';
 
 const number = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
 
@@ -68,4 +69,28 @@ export function formatPrescription(p: Prescription): string {
   }
   const load = p.loadKg !== null ? `, ${formatLoad(p.loadKg, p.loadMode)}` : '';
   return `${p.sets} × ${body}${load}`;
+}
+
+/** Relógio do cronômetro: "0:45", "1:30", "1:02:03". Nada negativo. */
+export function formatClock(totalSeconds: number): string {
+  const seconds = Math.max(0, Math.ceil(totalSeconds));
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = String(seconds % 60).padStart(2, '0');
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${s}` : `${m}:${s}`;
+}
+
+/**
+ * Uma série feita, só com o que foi registrado: "10 repetições, 40 kg", "4 repetições de 20 s",
+ * "45 s" (EXE-01). Sem nenhum valor, "Sem valores".
+ */
+export function formatSet(values: SetValues, loadMode: LoadMode | null): string {
+  const { reps, durationS, loadKg } = values;
+  const repsText = reps === null ? null : `${reps} ${reps === 1 ? 'repetição' : 'repetições'}`;
+  const body =
+    repsText && durationS !== null
+      ? `${repsText} de ${formatDuration(durationS)}`
+      : (repsText ?? (durationS !== null ? formatDuration(durationS) : null));
+  const load = loadKg === null ? null : formatLoad(loadKg, loadMode);
+  return [body, load].filter(Boolean).join(', ') || 'Sem valores';
 }
