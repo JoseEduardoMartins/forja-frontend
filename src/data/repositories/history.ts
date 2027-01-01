@@ -136,9 +136,8 @@ export function createHistoryRepository(ctx: LocalContext) {
         environmentBound: isEnvironmentBound(source, catalog),
       };
     });
-    const past = exerciseHistory([...new Set(exercises.map((e) => e.exerciseId))]).filter(
-      (p) => p.sessionId !== session.id,
-    );
+    // O domínio conta só as outras sessões, concluídas antes desta.
+    const past = exerciseHistory([...new Set(exercises.map((e) => e.exerciseId))]);
     return sessionSummary(
       {
         id: session.id,
