@@ -292,11 +292,12 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
           />
           <FinishPanel
             session={session}
-            onClosed={() => {
-              // A sessão terminou: o descanso e o aviso pendente saem (decisão 114).
+            onClosed={(how) => {
+              // A sessão terminou: o descanso e o aviso pendente saem (decisão 114). Concluída, abre
+              // o resumo; descartada, volta para Hoje (decisão 136).
               timers.skipRest();
               timers.clearWork();
-              router.replace('/');
+              router.replace(how === 'completed' ? `/session-summary/${session.id}` : '/');
             }}
           />
         </>

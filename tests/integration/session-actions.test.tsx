@@ -374,8 +374,8 @@ describe('esforço e dor (decisão 116)', () => {
   });
 });
 
-describe('concluir (decisões 118 e 120)', () => {
-  it('EXE-08: sem mudanças, concluir avisa o que falta, conclui e volta para Hoje', async () => {
+describe('concluir (decisões 118 e 136)', () => {
+  it('EXE-08: sem mudanças, concluir avisa o que falta, conclui, abre o resumo e "Fechar" volta para Hoje', async () => {
     const app = await open();
     const before = app.dayA();
     await doSet();
@@ -387,6 +387,8 @@ describe('concluir (decisões 118 e 120)', () => {
     await tap('session-finish-confirm');
     expect(app.session().status).toBe('completed');
     expect(app.dayA()).toEqual(before);
+    expect(screen.getByTestId('summary-workout')).toHaveTextContent('Treino A');
+    await tap('summary-close');
     expect(screen.getByTestId('next-workout-name')).toHaveTextContent('Treino B');
   });
 
@@ -433,6 +435,7 @@ describe('concluir (decisões 118 e 120)', () => {
       [PUSH_UP.id, 2],
       [BODYWEIGHT_SQUAT.id, expect.any(Number)],
     ]);
+    await tap('summary-close');
     expect(screen.getByTestId('next-workout-name')).toHaveTextContent('Treino B');
   });
 

@@ -18,15 +18,16 @@ const missingSets = (session: SessionView) =>
 /**
  * Concluir ou descartar a sessão. Concluir mostra o que falta e o que pode ir para o treino do
  * plano; só "Atualizar o treino" grava no plano (decisão 118). Descartar pede confirmação e deixa
- * a sessão abandonada, com as séries (decisão 111). Nos dois casos volta para Hoje (decisão 120).
+ * a sessão abandonada, com as séries (decisão 111). Concluída, abre o resumo; descartada, volta
+ * para Hoje (decisão 136).
  */
 export function FinishPanel({
   session,
   onClosed,
 }: {
   session: SessionView;
-  /** A sessão terminou: encerra o descanso e volta para Hoje. */
-  onClosed(): void;
+  /** A sessão terminou: encerra o descanso e segue para o resumo ou para Hoje. */
+  onClosed(how: 'completed' | 'abandoned'): void;
 }) {
   const { repositories } = useLocalData();
   const [step, setStep] = useState<Step>({ kind: 'idle' });
@@ -36,7 +37,7 @@ export function FinishPanel({
    * Conclui ou descarta. O segundo toque de um toque duplo não repete nada: a sessão já terminou e
    * o repositório recusa, sem gravar (EXE-08, EXE-13).
    */
-  const close = (run: () => void) => {
+  const close = (how: 'completed' | 'abandoned', run: () => void) => {
     try {
       run();
     } catch (e) {
@@ -47,11 +48,11 @@ export function FinishPanel({
       );
       return;
     }
-    onClosed();
+    onClosed(how);
   };
 
   const finish = (apply: readonly string[]) =>
-    close(() => repositories.sessionEnd.finish(session.id, apply));
+    close('completed', () => repositories.sessionEnd.finish(session.id, apply));
 
   const errorText = error ? (
     <Text accessibilityRole="alert" className="text-danger" testID="session-finish-error">
@@ -69,7 +70,7 @@ export function FinishPanel({
         <Button
           label="Descartar"
           variant="danger"
-          onPress={() => close(() => repositories.sessions.abandon(session.id))}
+          onPress={() => close('abandoned', () => repositories.sessions.abandon(session.id))}
           testID="session-discard-confirm"
         />
         <Button
