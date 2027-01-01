@@ -57,18 +57,20 @@ export function startingPrescription(
 }
 
 /**
- * O que dá para adicionar a um dia (decisão 91): os exercícios possíveis no ambiente do dia, sem os
- * bloqueados, em ordem alfabética. Sem ambiente, todos os não bloqueados.
+ * O que dá para adicionar a um dia (decisões 91 e 100): os exercícios possíveis no ambiente do
+ * dia, sem os bloqueados e os contraindicados para as limitações, em ordem alfabética. Sem
+ * ambiente, todos os que não são bloqueados nem contraindicados.
  */
 export function addableExercises(
   catalog: Catalog,
   environment: Environment | null,
-  blockedIds: readonly string[],
+  person: { blockedIds: readonly string[]; limitations: readonly string[] },
 ): Exercise[] {
-  const blocked = new Set(blockedIds);
+  const blocked = new Set(person.blockedIds);
+  const limitations = new Set(person.limitations);
   const pool = environment ? availableExercises(catalog, environment) : catalog.exercises;
   return pool
-    .filter((e) => !blocked.has(e.id))
+    .filter((e) => !blocked.has(e.id) && !e.contraindications.some((c) => limitations.has(c)))
     .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
 }
 

@@ -5,6 +5,7 @@ import type { LocalContext } from '@/data/local/context';
 import { createBodyMeasurementsRepository } from '@/data/repositories/body-measurements';
 import { createCatalogRepository } from '@/data/repositories/catalog';
 import { createEnvironmentsRepository } from '@/data/repositories/environments';
+import { createCustomExercisesRepository } from '@/data/repositories/custom-exercises';
 import { createExercisePreferencesRepository } from '@/data/repositories/exercise-preferences';
 import {
   buildGenerationInput,
@@ -54,6 +55,7 @@ export type LocalData = {
     catalog: ReturnType<typeof createCatalogRepository>;
     plans: ReturnType<typeof createPlansRepository>;
     exercisePreferences: ReturnType<typeof createExercisePreferencesRepository>;
+    customExercises: ReturnType<typeof createCustomExercisesRepository>;
     /**
      * A entrada do gerador com o que está no aparelho, no dia de hoje, e uma semente nova a cada
      * geração ("Gerar outro", GER-27).
@@ -192,6 +194,7 @@ export function LocalDataProvider({
         catalog: createCatalogRepository(session.ctx.db),
         plans: createPlansRepository(session.ctx),
         exercisePreferences: createExercisePreferencesRepository(session.ctx),
+        customExercises: createCustomExercisesRepository(session.ctx),
         generation: {
           input: () => buildGenerationInput(session.ctx, localDate(session.ctx.now())),
           newSeed: () => session.ctx.newId(),

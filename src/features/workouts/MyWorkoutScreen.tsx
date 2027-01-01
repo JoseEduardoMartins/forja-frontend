@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from 'expo-router';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
 
 import { rowPrescription, type WorkoutExercise } from '@/data/repositories/plans';
@@ -18,6 +18,15 @@ import { proposeSwap } from './swap';
 /** Quanto tempo "Desfazer" fica na tela depois de remover (decisão 87). */
 export const UNDO_MS = 10_000;
 
+const openCatalog = (
+  <Button
+    label="Ver catálogo de exercícios"
+    variant="secondary"
+    testID="open-catalog"
+    onPress={() => router.push('/catalog')}
+  />
+);
+
 type Removed = { row: WorkoutExercise; name: string };
 type Swap = { rowId: string; dayIndex: number; position: number; result: SwapResult };
 
@@ -28,14 +37,13 @@ type Swap = { rowId: string; dayIndex: number; position: number; result: SwapRes
  */
 export function MyWorkoutScreen() {
   const { repositories, userId, timers } = useLocalData();
-  // Os exercícios próprios aparecem no treino; o gerador não os usa (decisão 92).
-  const catalogs = useMemo(
-    () => ({
-      global: repositories.catalog.domainCatalog(),
-      all: repositories.catalog.domainCatalog({ ownerId: userId }),
-    }),
-    [repositories, userId],
-  );
+  // Os exercícios próprios aparecem no treino; o gerador não os usa (decisão 92). Lido a cada
+  // desenho: um exercício criado no catálogo aparece aqui sem reabrir a aba.
+  const catalogs = {
+    global: repositories.catalog.domainCatalog(),
+    // Com os próprios desativados: continuam no treino com o nome (decisão 101).
+    all: repositories.catalog.domainCatalog({ ownerId: userId, includeInactive: true }),
+  };
   const [removed, setRemoved] = useState<Removed | null>(null);
   const [swap, setSwap] = useState<Swap | null>(null);
   const undoTimer = useRef<unknown>(null);
@@ -56,6 +64,7 @@ export function MyWorkoutScreen() {
       <Screen scroll>
         <Text variant="title">Meu treino</Text>
         <StartPlanCard />
+        {openCatalog}
       </Screen>
     );
   }
@@ -228,6 +237,7 @@ export function MyWorkoutScreen() {
           onPress={() => router.push('/plan-preview')}
         />
       ) : null}
+      {openCatalog}
     </Screen>
   );
 }

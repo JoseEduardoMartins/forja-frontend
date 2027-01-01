@@ -24,7 +24,10 @@ describe('adicionar exercício ao treino (decisão 91)', () => {
   it('TRN-17: só oferece o que é possível no ambiente do dia, sem os bloqueados, em ordem alfabética', () => {
     const environment = buildEnvironment([item('mat')]);
     const blocked = exerciseBySlug('push-up').id;
-    const offered = addableExercises(domainCatalog, environment, [blocked]);
+    const offered = addableExercises(domainCatalog, environment, {
+      blockedIds: [blocked],
+      limitations: [],
+    });
     const possible = availableExercises(domainCatalog, environment).map((e) => e.id);
     expect(offered.map((e) => e.id).sort()).toEqual(possible.filter((id) => id !== blocked).sort());
     expect(offered.map((e) => e.id)).not.toContain(exerciseBySlug('barbell-back-squat').id);
@@ -33,8 +36,25 @@ describe('adicionar exercício ao treino (decisão 91)', () => {
   });
 
   it('TRN-17: dia sem ambiente oferece todos os não bloqueados', () => {
-    const offered = addableExercises(domainCatalog, null, []);
+    const offered = addableExercises(domainCatalog, null, { blockedIds: [], limitations: [] });
     expect(offered).toHaveLength(domainCatalog.exercises.length);
+  });
+
+  it('TRN-20: esconde os contraindicados para as limitações da pessoa (decisão 100)', () => {
+    const environment = buildEnvironment([item('mat')]);
+    const offered = addableExercises(domainCatalog, environment, {
+      blockedIds: [],
+      limitations: ['wrist'],
+    });
+    const possible = availableExercises(domainCatalog, environment);
+    expect(offered.map((e) => e.id)).not.toContain(exerciseBySlug('push-up').id);
+    expect(offered.some((e) => e.contraindications.includes('wrist'))).toBe(false);
+    expect(offered.map((e) => e.id).sort()).toEqual(
+      possible
+        .filter((e) => !e.contraindications.includes('wrist'))
+        .map((e) => e.id)
+        .sort(),
+    );
   });
 
   it('TRN-18: o exercício adicionado recebe a prescrição do gerador para o perfil e o papel', () => {

@@ -12,8 +12,8 @@ import { environmentNames } from './actions';
 const close = () => (router.canGoBack() ? router.back() : router.replace('/workout'));
 
 /**
- * Adicionar um exercício a um dia (decisão 91): só os possíveis no ambiente do dia, sem os
- * bloqueados, com os exercícios próprios da conta. O escolhido entra no fim do dia com a
+ * Adicionar um exercício a um dia (decisões 91 e 100): só os possíveis no ambiente do dia, sem os
+ * bloqueados e os contraindicados, com os exercícios próprios da conta. O escolhido entra no fim do dia com a
  * prescrição do perfil.
  */
 export function AddExerciseScreen({ workoutId }: { workoutId: string }) {
@@ -24,11 +24,10 @@ export function AddExerciseScreen({ workoutId }: { workoutId: string }) {
     if (!workout) return null;
     const catalog = repositories.catalog.domainCatalog({ ownerId: userId });
     const day = repositories.generation.environment(workout.environmentId);
-    const offered = addableExercises(
-      catalog,
-      day?.environment ?? null,
-      repositories.exercisePreferences.blockedIds(),
-    );
+    const offered = addableExercises(catalog, day?.environment ?? null, {
+      blockedIds: repositories.exercisePreferences.blockedIds(),
+      limitations: repositories.limitations.areas(),
+    });
     return { workout, catalog, day, offered };
   }, [repositories, userId, workoutId]);
 
