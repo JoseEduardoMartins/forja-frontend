@@ -6,6 +6,7 @@ import { validateSet, type SetValues } from '@/domain/tracking/set-validation';
 import {
   environmentSnapshot,
   fromSnapshot,
+  skippedOf,
   toSnapshot,
   type SessionOrigin,
   type SessionPrescription,
@@ -35,6 +36,8 @@ export type Effort = 'easy' | 'right' | 'hard';
 
 export type SessionExercise = SessionExerciseRow & {
   prescription: SessionPrescription;
+  /** Pulado na sessão: sai da vez e não vai para o plano (EXE-14, decisão 118). */
+  skipped: boolean;
   /** Séries da sessão, na ordem em que foram feitas; aquecimento incluído (decisão 117). */
   sets: SessionSet[];
 };
@@ -176,6 +179,7 @@ export function createSessionsRepository(ctx: LocalContext) {
       exercises: rows.map((row) => ({
         ...row,
         prescription: fromSnapshot(row.prescriptionSnapshot),
+        skipped: skippedOf(row.prescriptionSnapshot),
         sets: sets.filter((s) => s.sessionExerciseId === row.id),
       })),
     };
@@ -484,7 +488,26 @@ export function createSessionsRepository(ctx: LocalContext) {
         }
         upsertRow(tx, ctx, 'session_exercises', {
           ...row,
-          prescriptionSnapshot: toSnapshot({ ...prescription, ...next.data }),
+          prescriptionSnapshot: toSnapshot(
+            { ...prescription, ...next.data },
+            skippedOf(row.prescriptionSnapshot),
+          ),
+          updatedAt: ctx.now(),
+        });
+      });
+    },
+
+    /**
+     * Pula o exercício, ou volta a ele (EXE-14). As séries já feitas ficam; pulado, ele sai da vez
+     * e não vai para o plano ao concluir (decisão 118).
+     */
+    skipExercise(sessionExerciseId: string, skipped: boolean): void {
+      write(ctx, (tx) => {
+        const { row, prescription } = requireExercise(tx, sessionExerciseId);
+        if (skippedOf(row.prescriptionSnapshot) === skipped) return;
+        upsertRow(tx, ctx, 'session_exercises', {
+          ...row,
+          prescriptionSnapshot: toSnapshot(prescription, skipped),
           updatedAt: ctx.now(),
         });
       });

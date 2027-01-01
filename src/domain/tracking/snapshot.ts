@@ -18,9 +18,10 @@ export type SessionPrescription = WorkoutControls & {
 
 /**
  * `prescription_snapshot` no formato que o banco confere (`private.is_valid_prescription`). As
- * chaves a mais (`is_unilateral`, `origin`) o banco guarda sem conferir.
+ * chaves a mais (`is_unilateral`, `origin`, `skipped`) o banco guarda sem conferir. `skipped` só
+ * entra quando o exercício foi pulado (EXE-14), para a cópia dos outros ficar como sempre foi.
  */
-export function toSnapshot(p: SessionPrescription): Record<string, unknown> {
+export function toSnapshot(p: SessionPrescription, skipped = false): Record<string, unknown> {
   return {
     sets: p.sets,
     rest_s: p.restSeconds,
@@ -35,7 +36,13 @@ export function toSnapshot(p: SessionPrescription): Record<string, unknown> {
     target_load_kg: p.targetLoadKg,
     is_unilateral: p.isUnilateral,
     origin: p.origin,
+    ...(skipped ? { skipped: true } : {}),
   };
+}
+
+/** Se o exercício foi pulado na sessão (EXE-14). Sem a chave, não foi. */
+export function skippedOf(raw: unknown): boolean {
+  return z.object({ skipped: z.boolean().optional() }).safeParse(raw).data?.skipped ?? false;
 }
 
 const nullable = <T extends z.ZodType>(schema: T) => schema.nullable().optional().default(null);
