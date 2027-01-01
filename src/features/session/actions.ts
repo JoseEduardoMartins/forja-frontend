@@ -7,8 +7,8 @@ type Repositories = LocalData['repositories'];
 export type StartResult = { ok: true; sessionId: string } | { ok: false; message: string };
 
 /**
- * Começa o treino do dia e devolve a sessão. Já havendo uma em andamento (outro toque no botão,
- * EXE-05), devolve essa, sem começar outra.
+ * Começa o treino do dia e devolve a sessão. Já havendo uma em andamento (de outro aparelho, ou um
+ * segundo toque no botão), não começa outra e avisa (EXE-05).
  */
 export function startSession(
   repositories: Repositories,
@@ -18,8 +18,10 @@ export function startSession(
     return { ok: true, sessionId: repositories.sessions.start(input).id };
   } catch (error) {
     if (error instanceof SessionError && error.code === 'in_progress') {
-      const open = repositories.sessions.inProgress()[0];
-      if (open) return { ok: true, sessionId: open.id };
+      return {
+        ok: false,
+        message: 'Já há um treino em andamento. Continue ou conclua esse em Hoje.',
+      };
     }
     if (error instanceof SessionError && error.code === 'invalid') {
       return { ok: false, message: 'O treino mudou. Confira de novo antes de começar.' };

@@ -101,6 +101,8 @@ async function open(
     ids,
     db,
     sessions: () => createSessionsRepository(ctx()),
+    /** Grava direto, como a sincronização faria, uma sessão de B começada no outro aparelho. */
+    openFromOtherDevice: () => insertOtherDeviceSession(db(), ids),
     plan: () => createPlansRepository(ctx()).active(),
   };
 }
@@ -115,8 +117,11 @@ const OTHER_DEVICE = '0c0c0c0c-0000-4000-8000-00000000000c';
 /** Uma sessão de A começada aqui e uma de B que chegou de outro aparelho pela sincronização. */
 function twoOpen(ctx: LocalContext, ids: Ids) {
   createSessionsRepository(ctx).start({ workoutId: ids.a });
-  ctx.db
-    .insert(workoutSessions)
+  insertOtherDeviceSession(ctx.db, ids);
+}
+
+function insertOtherDeviceSession(db: LocalContext['db'], ids: Ids) {
+  db.insert(workoutSessions)
     .values({
       id: OTHER_DEVICE,
       userId: ANA.id,
@@ -178,6 +183,9 @@ describe('Hoje: próximo treino (decisão 109)', () => {
     expect(app.sessions().inProgress()).toHaveLength(1);
     const sent = pendingItems(app.db(), 1000).slice(queued);
     expect(sent.filter((i) => i.tableName === 'workout_sessions')).toHaveLength(1);
+    // O segundo toque leva à mesma sessão, sem erro.
+    expect(screen.getByRole('header', { name: 'Treino A' })).toBeTruthy();
+    expect(screen.queryByTestId('session-start-error')).toBeNull();
   });
 
   it('decisão 109: dá para fazer outro dia hoje', async () => {
@@ -254,6 +262,24 @@ describe('Treinar em outro lugar hoje', () => {
     expect(exercises.every((e) => e.prescription.origin === 'adapted')).toBe(true);
     expect(screen.getByTestId('session-environment')).toHaveTextContent('Em Casa');
     expect(app.plan()).toEqual(plan);
+  });
+
+  it('EXE-05: com um treino em andamento (de outro aparelho), avisa e não começa outro', async () => {
+    const app = await open();
+    // A revisão está aberta quando chega, pela sincronização, uma sessão do outro aparelho.
+    await tap('session-elsewhere');
+    await tap(`elsewhere-env-${app.ids.home}`);
+    app.openFromOtherDevice();
+    await tap('elsewhere-start');
+    expect(screen.getByTestId('elsewhere-error')).toHaveTextContent(
+      'Já há um treino em andamento. Continue ou conclua esse em Hoje.',
+    );
+    expect(
+      app
+        .sessions()
+        .inProgress()
+        .map((s) => s.id),
+    ).toEqual([OTHER_DEVICE]);
   });
 
   it('EXE-06: "Cancelar" não começa nada', async () => {
