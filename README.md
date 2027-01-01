@@ -81,17 +81,17 @@ Cada regra de negócio tem um código (`CTL-01`, `PRO-12`...) e está na matriz
 [`docs/test-matrix.md`](docs/test-matrix.md), com o tipo de teste, o arquivo e a situação. Todo teste
 traz o código da regra no nome, então `npx jest -t PRO-12` roda só os testes daquela regra.
 
-| Comando                    | O que roda                                                                                                                    |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `npm run test:unit`        | Unitários e de componente, junto do código em `src/`                                                                          |
-| `npm run test:integration` | Integração em `tests/integration/`: rotas e SQLite real (better-sqlite3, mesmas migrações)                                    |
-| `npm run test:contract`    | Contratos em `tests/contract/`: camadas, chave de serviço, catálogo, controles e sync                                         |
-| `npm run test:sync`        | Acesso e sincronização em `tests/sync/`, contra o Supabase local (veja abaixo)                                                |
-| `npm run test:perf`        | Desempenho do gerador (PERF-01): 500 exercícios em até 500 ms; medido 17 ms nesta máquina                                     |
-| `npm run test:mutation`    | Mutação em `src/domain` com o Stryker (MUT-01); relatório em `reports/mutation/` e nota com `node scripts/mutation-score.mjs` |
-| `npm run test:nightly`     | O que roda à noite, menos a mutação: propriedades com 500 casos e desempenho                                                  |
-| `npm run test:e2e`         | Jornadas do Maestro em `.maestro/` (a partir da Fase 9; precisa do Maestro e de um emulador)                                  |
-| `npm run test:all`         | Todo o Jest e as jornadas                                                                                                     |
+| Comando                    | O que roda                                                                                                                                             |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `npm run test:unit`        | Unitários e de componente, junto do código em `src/`                                                                                                   |
+| `npm run test:integration` | Integração em `tests/integration/`: rotas e SQLite real (better-sqlite3, mesmas migrações)                                                             |
+| `npm run test:contract`    | Contratos em `tests/contract/`: camadas, chave de serviço, catálogo, controles e sync                                                                  |
+| `npm run test:sync`        | Acesso e sincronização em `tests/sync/`, contra o Supabase local (veja abaixo)                                                                         |
+| `npm run test:perf`        | Desempenho do gerador (PERF-01): 500 exercícios em até 500 ms, medido 17 ms; histórico (PERF-02): página com 1.000 sessões em até 50 ms, medido 1,8 ms |
+| `npm run test:mutation`    | Mutação em `src/domain` com o Stryker (MUT-01); relatório em `reports/mutation/` e nota com `node scripts/mutation-score.mjs`                          |
+| `npm run test:nightly`     | O que roda à noite, menos a mutação: propriedades com 500 casos e desempenho                                                                           |
+| `npm run test:e2e`         | Jornadas do Maestro em `.maestro/` (a partir da Fase 9; precisa do Maestro e de um emulador)                                                           |
+| `npm run test:all`         | Todo o Jest e as jornadas                                                                                                                              |
 
 Os testes de banco (pgTAP) ficam no `forja-backend` (`npm run test:db`).
 
@@ -213,6 +213,16 @@ Além das pastas previstas no documento do produto, há `features/auth` (acesso)
 - Concluir (`src/data/repositories/session-end.ts`): `preview` lista o que pode ir para o treino
   (regra em `src/domain/tracking/plan-changes.ts`) e `finish` grava no plano só o confirmado, junto
   com a sessão concluída, numa transação (`writeTogether`).
+- Sugestões (`src/data/repositories/suggestions.ts`): `finish` cria as sugestões na mesma transação
+  (`createSessionSuggestions`), comparando com o treino já atualizado. `pending` é o que vai para
+  Hoje (sem "manter"), `forSession` o resumo. `accept` (com valor, "Ajustar valor") grava o treino e
+  a situação juntos; treino mudado recusa com `STALE_MESSAGE` e marca como ignorada. A troca por dor
+  vai por `acceptSwap`. O texto do motivo fica guardado na coluna `message`.
+- Histórico (`src/data/repositories/history.ts`): `page` em páginas de 20 pelo cursor
+  (`startedAt`, `id`) e pelo índice `workout_sessions_user_started`; `trainedDays` no fuso de São
+  Paulo; `detail` com o resumo e os recordes; `series` para o gráfico.
+- Migrações locais: `npm run db:generate` cria a próxima a partir do schema. Coluna obrigatória nova
+  precisa de valor padrão no SQL (o SQLite não aceita sem), como na `0001_evolution.sql`.
 - Cronômetros (`src/domain/tracking/timer.ts`) são calculados pelo horário: guarde o estado e leia
   com o `now` do runtime; nada conta em memória.
 - Na fila, `rowId` é a chave em JSON (`["id"]`), não o id puro: compare com `rowId(tabela, linha)`.
