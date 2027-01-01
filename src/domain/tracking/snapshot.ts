@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 import { workoutControlsSchema, type WorkoutControls } from '../controls/schema';
+import type { Prescription } from '../types';
 
 /**
  * De onde veio o exercício da sessão, para saber, no fim, o que pode ir para o plano (decisão 118):
@@ -99,5 +100,19 @@ export function environmentSnapshot(
       max_load_kg: e.maxLoadKg,
       safety_confirmed_at: e.safetyConfirmedAt,
     })),
+  };
+}
+
+/** A cópia no formato da prescrição do domínio, para mostrar e estimar. */
+export function prescriptionOf(p: SessionPrescription): Prescription {
+  return {
+    sets: p.sets,
+    reps: p.tracksReps ? { min: p.repsMin!, max: p.repsMax! } : null,
+    seconds: p.tracksTime ? { min: p.durationMinS!, max: p.durationMaxS! } : null,
+    // Carga desligada já é vazia na cópia (workoutControlsSchema).
+    loadKg: p.targetLoadKg,
+    loadMode: p.loadMode,
+    restSeconds: p.restSeconds,
+    isUnilateral: p.isUnilateral,
   };
 }

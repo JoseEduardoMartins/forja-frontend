@@ -5,6 +5,7 @@ import { workoutControlsSchema, type WorkoutControls } from '../controls/schema'
 import {
   environmentSnapshot,
   fromSnapshot,
+  prescriptionOf,
   toSnapshot,
   type SessionPrescription,
 } from './snapshot';
@@ -153,6 +154,24 @@ describe('cópia da prescrição ao iniciar (decisão 110)', () => {
           safety_confirmed_at: null,
         },
       ],
+    });
+  });
+
+  it('EXE-10: a cópia vira a prescrição para mostrar ("3 × 8–12, 40 kg"), só com os controles ligados', () => {
+    expect(prescriptionOf({ ...session(benchPress), isUnilateral: true })).toEqual({
+      sets: 3,
+      reps: { min: 8, max: 12 },
+      seconds: null,
+      loadKg: 40,
+      loadMode: 'total',
+      restSeconds: 90,
+      isUnilateral: true,
+    });
+    expect(prescriptionOf(session(plank))).toMatchObject({
+      reps: { min: 4, max: 6 },
+      seconds: { min: 20, max: 30 },
+      loadKg: null,
+      loadMode: null,
     });
   });
 });
