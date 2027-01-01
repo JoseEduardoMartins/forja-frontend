@@ -13,6 +13,7 @@ import { createEnvironmentsRepository } from './environments';
 import { environmentOf } from './generation-input';
 import { createPlansRepository, rowPrescription } from './plans';
 import { createSessionsRepository, SessionError } from './sessions';
+import { createSessionSuggestions } from './suggestions';
 
 /** Uma linha da confirmação de "Atualizar o treino" (decisão 118). */
 export type SessionEndItem = { sessionExerciseId: string; text: string };
@@ -99,8 +100,9 @@ export function createSessionEnd(ctx: LocalContext) {
 
     /**
      * Conclui a sessão (SIN-09). Com `apply`, grava no treino as mudanças confirmadas que ainda
-     * valem, conferidas de novo aqui dentro (EXE-08). Tudo numa transação: se a sessão já tinha
-     * terminado, nada vai para o plano, e concluir de novo não repete nada.
+     * valem, conferidas de novo aqui dentro (EXE-08), e cria as sugestões de progressão (decisão
+     * 128). Tudo numa transação: se a sessão já tinha terminado, nada vai para o plano, e concluir
+     * de novo não repete nada.
      */
     finish(sessionId: string, apply: readonly string[] = []): void {
       writeTogether(ctx, (inner) => {
@@ -109,7 +111,13 @@ export function createSessionEnd(ctx: LocalContext) {
         const confirmed = new Set(apply);
         const chosen = result.changes.filter((c) => confirmed.has(c.sessionExerciseId));
         for (const change of chosen) applyChange(plans, workout!.id, change);
-        createSessionsRepository(inner).finish(sessionId);
+        const sessions = createSessionsRepository(inner);
+        sessions.finish(sessionId);
+        // As sugestões comparam com o treino como ficou (decisão 128).
+        const updated = workout
+          ? (plans.active()?.workouts.find((w) => w.id === workout.id) ?? null)
+          : null;
+        createSessionSuggestions(inner, sessions.get(sessionId)!, updated);
       });
     },
   };
