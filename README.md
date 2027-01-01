@@ -289,6 +289,12 @@ sincronização, esvazie as promessas (veja `settle()` em `tests/integration/syn
   mesmos controles e a mesma carga. Carga pelos pesos do ambiente, sem passar do máximo; sem carga,
   repetições, tempo e variações da família. Toda sugestão traz o motivo em texto.
   `applySuggestion` aplica a sugestão aceita com valores absolutos. Versão em `progression/config.ts`.
+  `progression/adjust.ts`: os valores que "Ajustar valor" aceita (pesos do ambiente até o máximo,
+  ou o passo; inteiros nos limites) e `suggestionFit`, que diz se a sugestão ainda cabe no treino,
+  já foi aplicada ou ficou velha.
+- `tracking/metrics.ts`: a métrica de cada exercício (maior carga, menor ajuda, melhor série, maior
+  tempo, tempo total no cardio) e os pontos do gráfico. `tracking/summary.ts`: duração, séries e
+  recordes da sessão.
 - `controls/schema.ts`: as regras dos controles em Zod, conferidas com a mesma tabela de casos do
   Postgres e do SQLite. `profile/`: preferências (Zod), IMC, triagem e idade.
 - `profile/age.ts` e `time/dates.ts`: idade em anos completos e datas no fuso de São Paulo.
