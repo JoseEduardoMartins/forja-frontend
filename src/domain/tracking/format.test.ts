@@ -1,5 +1,5 @@
 import { buildPrescription } from '../../../tests/builders/domain';
-import { formatDuration, formatKg, formatPrescription } from './format';
+import { formatClock, formatDuration, formatKg, formatPrescription, formatSet } from './format';
 
 const range = (min: number, max = min) => ({ min, max });
 
@@ -79,5 +79,31 @@ describe('unidades em pt-BR', () => {
     [3605, '1 h 5 s'],
   ])('DAT-03: %s s → %s', (seconds, text) => {
     expect(formatDuration(seconds)).toBe(text);
+  });
+});
+
+describe('séries e cronômetros na execução', () => {
+  it.each([
+    [0, '0:00'],
+    [45, '0:45'],
+    [90, '1:30'],
+    [44.2, '0:45'],
+    [725, '12:05'],
+    [3723, '1:02:03'],
+    [-3, '0:00'],
+  ])('EXE-12: %p s no relógio do descanso é "%s"', (seconds, text) => {
+    expect(formatClock(seconds)).toBe(text);
+  });
+
+  it.each([
+    [{ reps: 10, durationS: null, loadKg: 40 }, 'total', '10 repetições, 40 kg'],
+    [{ reps: 1, durationS: null, loadKg: null }, null, '1 repetição'],
+    [{ reps: 4, durationS: 20, loadKg: null }, null, '4 repetições de 20 s'],
+    [{ reps: null, durationS: 45, loadKg: null }, null, '45 s'],
+    [{ reps: null, durationS: 60, loadKg: 10 }, 'added', '1 min, +10 kg'],
+    [{ reps: 8, durationS: null, loadKg: 12.5 }, 'per_side', '8 repetições, 12,5 kg de cada lado'],
+    [{ reps: null, durationS: null, loadKg: null }, null, 'Sem valores'],
+  ] as const)('EXE-01: a série %j aparece como "%s"', (values, mode, text) => {
+    expect(formatSet(values, mode)).toBe(text);
   });
 });
