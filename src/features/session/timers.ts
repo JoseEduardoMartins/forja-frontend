@@ -196,13 +196,16 @@ export function workReading(work: WorkTimer, nowMs: number) {
   if (work.kind === 'countdown') {
     const doneMs = elapsedMs(work.timer.watch, nowMs);
     return {
+      kind: 'countdown' as const,
       running: isRunning(work.timer.watch),
       finished: isFinished(work.timer, nowMs),
+      remainingMs: remainingMs(work.timer, nowMs),
       remainingS: Math.ceil(remainingMs(work.timer, nowMs) / 1000),
       doneS: Math.min(Math.floor(doneMs / 1000), Math.round(work.timer.durationMs / 1000)),
     };
   }
   return {
+    kind: 'reps' as const,
     running: isRunning(work.watch),
     finished: false,
     reps: repsCounted(work.watch, work.secondsPerRep, nowMs),
