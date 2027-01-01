@@ -69,6 +69,11 @@ describe('métrica de cada exercício (decisão 138)', () => {
     },
   );
 
+  it('EXE-18: série com valores mas não concluída fica de fora', () => {
+    const open = { isWarmup: false, reps: 8, durationS: null, loadKg: 100, completedAt: null };
+    expect(sessionValue('load', [...setsOf(benchPlan, [{ reps: 8, kg: 40 }]), open])).toBe(40);
+  });
+
   it('EXE-18: sessão sem série concluída não tem valor', () => {
     expect(sessionValue('reps', setsOf(pushUps, [null, null]))).toBeNull();
     expect(sessionValue('load', setsOf(benchPlan, [{ kg: 40, reps: 8, warmup: true }]))).toBeNull();

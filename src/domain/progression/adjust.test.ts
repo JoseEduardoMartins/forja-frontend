@@ -86,6 +86,7 @@ describe('"Ajustar valor" (decisão 134)', () => {
 
   it.each([
     ['manter', suggestion({ action: 'maintain', variable: null, suggestedValue: null })],
+    ['manter, mesmo com variável e valores', suggestion({ action: 'maintain' })],
     ['trocar por dor', suggestion({ action: 'swap', variable: null, suggestedValue: null })],
     [
       'variação',
