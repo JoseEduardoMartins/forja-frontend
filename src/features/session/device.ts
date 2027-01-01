@@ -29,6 +29,8 @@ export function getSessionDevice(): SessionDevice {
       Platform.OS === 'android'
         ? (channel ??= Notifications.setNotificationChannelAsync(CHANNEL, {
             name: 'Descanso',
+            // O tipo confirma; o plugin de import não segue o `export *` do pacote até o enum.
+            // eslint-disable-next-line import/namespace
             importance: Notifications.AndroidImportance.HIGH,
           }))
         : Promise.resolve();
