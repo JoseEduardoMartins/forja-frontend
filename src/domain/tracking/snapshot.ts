@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { workoutControlsSchema, type WorkoutControls } from '../controls/schema';
-import type { Prescription } from '../types';
+import type { EnvironmentEquipment, Prescription } from '../types';
 
 /**
  * De onde veio o exercício da sessão, para saber, no fim, o que pode ir para o plano (decisão 118):
@@ -106,6 +106,42 @@ export function environmentSnapshot(
       load_step_kg: e.loadStepKg,
       max_load_kg: e.maxLoadKg,
       safety_confirmed_at: e.safetyConfirmedAt,
+    })),
+  };
+}
+
+const rawEnvironment = z.object({
+  name: z.string(),
+  equipment: z.array(
+    z.object({
+      equipment_id: z.string(),
+      quantity: z.number(),
+      available_loads_kg: nullable(z.array(z.number())),
+      load_step_kg: nullable(z.number()),
+      max_load_kg: nullable(z.number()),
+      safety_confirmed_at: nullable(z.string()),
+    }),
+  ),
+});
+
+/**
+ * O ambiente copiado ao iniciar, no formato do domínio, para trocar e adicionar exercícios no
+ * ambiente da sessão (decisão 119). Sem cópia, ou com uma cópia que não se lê, `null`.
+ */
+export function environmentFromSnapshot(
+  raw: unknown,
+): { name: string; equipment: EnvironmentEquipment[] } | null {
+  const parsed = rawEnvironment.safeParse(raw);
+  if (!parsed.success) return null;
+  return {
+    name: parsed.data.name,
+    equipment: parsed.data.equipment.map((e) => ({
+      equipmentId: e.equipment_id,
+      quantity: e.quantity,
+      availableLoadsKg: e.available_loads_kg,
+      loadStepKg: e.load_step_kg,
+      maxLoadKg: e.max_load_kg,
+      safetyConfirmed: e.safety_confirmed_at !== null,
     })),
   };
 }
