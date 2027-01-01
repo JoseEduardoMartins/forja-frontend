@@ -278,6 +278,16 @@ describe('registrar a série', () => {
       'Série 1: 8 repetições, 40 kg',
     );
   });
+
+  it('EXE-22: o aquecimento não encerra o exercício antes de todas as séries', async () => {
+    const app = await open('b');
+    await tap('set-warmup');
+    await tap('session-rest-skip');
+    await tap('set-done');
+    expect(screen.queryByTestId('session-all-done')).toBeNull();
+    expect(screen.getByTestId('session-current-set')).toHaveTextContent('Série 2 de 2');
+    expect(sets(app).filter((s) => !s.isWarmup)).toHaveLength(1);
+  });
 });
 
 describe('descanso (decisão 114)', () => {
