@@ -207,7 +207,7 @@ Documentos de produto, em ordem de precedência (o mais novo vence):
 | 102 | Catálogo                      | Abre em Meu treino ("Ver catálogo de exercícios"). Busca pelo nome, sem acentos nem maiúsculas; filtros por músculo (principal ou secundário), padrão de movimento e "Disponível em" um dos ambientes; em ordem alfabética. Cada exercício mostra em texto se é meu, favorito ou bloqueado. |
 | 103 | Campos que o próprio não pede | O exercício próprio grava `is_compound` e `is_unilateral` como falso, espaço pequeno e sem preferência por colchonete; os equipamentos marcados formam uma combinação só, com 1 de cada.                                                                                                    |
 
-## Parte 6e (propostas em 2026-12-31, aguardam aprovação)
+## Parte 6e (aprovadas em 2026-12-31)
 
 | #   | Assunto                         | Decisão                                                                                                                                                                                                                                               |
 | --- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
