@@ -1,0 +1,103 @@
+import { z } from 'zod';
+
+import { workoutControlsSchema, type WorkoutControls } from '../controls/schema';
+
+/**
+ * De onde veio o exercício da sessão, para saber, no fim, o que pode ir para o plano (decisão 118):
+ * do plano, da adaptação a outro lugar (nunca vai), trocado ou adicionado durante a sessão.
+ */
+export const SESSION_ORIGINS = ['plan', 'adapted', 'swapped', 'added'] as const;
+export type SessionOrigin = (typeof SESSION_ORIGINS)[number];
+
+/** A prescrição copiada para a sessão ao iniciar (decisão 110). */
+export type SessionPrescription = WorkoutControls & {
+  isUnilateral: boolean;
+  origin: SessionOrigin;
+};
+
+/**
+ * `prescription_snapshot` no formato que o banco confere (`private.is_valid_prescription`). As
+ * chaves a mais (`is_unilateral`, `origin`) o banco guarda sem conferir.
+ */
+export function toSnapshot(p: SessionPrescription): Record<string, unknown> {
+  return {
+    sets: p.sets,
+    rest_s: p.restSeconds,
+    tracks_reps: p.tracksReps,
+    tracks_time: p.tracksTime,
+    tracks_load: p.tracksLoad,
+    load_mode: p.loadMode,
+    reps_min: p.repsMin,
+    reps_max: p.repsMax,
+    duration_min_s: p.durationMinS,
+    duration_max_s: p.durationMaxS,
+    target_load_kg: p.targetLoadKg,
+    is_unilateral: p.isUnilateral,
+    origin: p.origin,
+  };
+}
+
+const nullable = <T extends z.ZodType>(schema: T) => schema.nullable().optional().default(null);
+
+const rawSnapshot = z.object({
+  sets: z.number(),
+  rest_s: nullable(z.number()),
+  tracks_reps: z.boolean(),
+  tracks_time: z.boolean(),
+  tracks_load: z.boolean(),
+  load_mode: nullable(z.string()),
+  reps_min: nullable(z.number()),
+  reps_max: nullable(z.number()),
+  duration_min_s: nullable(z.number()),
+  duration_max_s: nullable(z.number()),
+  target_load_kg: nullable(z.number()),
+  // Cópia de um aparelho que não gravava estes campos vale como do plano, sem ser unilateral.
+  is_unilateral: z.boolean().optional().default(false),
+  origin: z.enum(SESSION_ORIGINS).optional().default('plan'),
+});
+
+/** Lê a cópia; inválida (como o banco a recusaria) lança erro. */
+export function fromSnapshot(raw: unknown): SessionPrescription {
+  const s = rawSnapshot.parse(raw);
+  const controls = workoutControlsSchema.parse({
+    sets: s.sets,
+    restSeconds: s.rest_s ?? 0,
+    tracksReps: s.tracks_reps,
+    tracksTime: s.tracks_time,
+    tracksLoad: s.tracks_load,
+    loadMode: s.load_mode,
+    repsMin: s.reps_min,
+    repsMax: s.reps_max,
+    durationMinS: s.duration_min_s,
+    durationMaxS: s.duration_max_s,
+    targetLoadKg: s.target_load_kg,
+  });
+  return { ...controls, isUnilateral: s.is_unilateral, origin: s.origin };
+}
+
+export type SnapshotEquipment = {
+  equipmentId: string;
+  quantity: number;
+  availableLoadsKg: number[] | null;
+  loadStepKg: number | null;
+  maxLoadKg: number | null;
+  safetyConfirmedAt: string | null;
+};
+
+/** `environment_snapshot`: o nome e os equipamentos do ambiente ao iniciar (decisão 110). */
+export function environmentSnapshot(
+  name: string,
+  equipment: readonly SnapshotEquipment[],
+): Record<string, unknown> {
+  return {
+    name,
+    equipment: equipment.map((e) => ({
+      equipment_id: e.equipmentId,
+      quantity: e.quantity,
+      available_loads_kg: e.availableLoadsKg,
+      load_step_kg: e.loadStepKg,
+      max_load_kg: e.maxLoadKg,
+      safety_confirmed_at: e.safetyConfirmedAt,
+    })),
+  };
+}

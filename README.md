@@ -193,6 +193,12 @@ Além das pastas previstas no documento do produto, há `features/auth` (acesso)
   `dayChanges` (domínio) diz o que fica, troca ou sai; `plans.changeWorkoutEnvironment` grava o
   ambiente e os exercícios numa transação. Salvar os equipamentos de um ambiente com treinos mostra
   a mesma revisão antes (`proposeEnvironmentImpact`).
+- Sessões (`src/data/repositories/sessions.ts`): `start` copia o treino e o ambiente (e aceita as
+  trocas de "Treinar em outro lugar hoje", sem mudar o plano); `recordSet` grava cada série na hora
+  e recebe o número da série, para o toque duplo não duplicar. A cópia da prescrição fica no formato
+  que o banco confere (`src/domain/tracking/snapshot.ts`), com a origem do exercício.
+- Cronômetros (`src/domain/tracking/timer.ts`) são calculados pelo horário: guarde o estado e leia
+  com o `now` do runtime; nada conta em memória.
 - Na fila, `rowId` é a chave em JSON (`["id"]`), não o id puro: compare com `rowId(tabela, linha)`.
 - Em teste de tela, volte entre telas pelos botões (Fechar, Voltar), não por `router.navigate`:
   ele pode montar a tela de novo e esconder um dado velho.
