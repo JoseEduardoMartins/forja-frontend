@@ -197,6 +197,10 @@ Além das pastas previstas no documento do produto, há `features/auth` (acesso)
   trocas de "Treinar em outro lugar hoje", sem mudar o plano); `recordSet` grava cada série na hora
   e recebe o número da série, para o toque duplo não duplicar. A cópia da prescrição fica no formato
   que o banco confere (`src/domain/tracking/snapshot.ts`), com a origem do exercício.
+- Hoje (`src/features/today/`): o próximo treino com "Começar", outro dia à escolha e "Treinar em
+  outro lugar hoje" (`app/session-elsewhere/[workoutId].tsx`, revisa as trocas antes). Com sessão
+  em andamento, "Continuar"; com duas (vindas de dois aparelhos), concluir ou descartar até sobrar
+  uma. A sessão abre em `app/session/[id].tsx`.
 - Cronômetros (`src/domain/tracking/timer.ts`) são calculados pelo horário: guarde o estado e leia
   com o `now` do runtime; nada conta em memória.
 - Na fila, `rowId` é a chave em JSON (`["id"]`), não o id puro: compare com `rowId(tabela, linha)`.
