@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 
 import type { SessionEndPreview } from '@/data/repositories/session-end';
@@ -31,16 +31,15 @@ export function FinishPanel({
   const { repositories } = useLocalData();
   const [step, setStep] = useState<Step>({ kind: 'idle' });
   const [error, setError] = useState<string | null>(null);
-  /** O segundo toque de um toque duplo não conclui de novo. */
-  const closing = useRef(false);
 
+  /**
+   * Conclui ou descarta. O segundo toque de um toque duplo não repete nada: a sessão já terminou e
+   * o repositório recusa, sem gravar (EXE-08, EXE-13).
+   */
   const close = (run: () => void) => {
-    if (closing.current) return;
-    closing.current = true;
     try {
       run();
     } catch (e) {
-      closing.current = false;
       setError(
         e instanceof SessionError && e.code === 'finished'
           ? 'Este treino já terminou em outro aparelho. Volte para Hoje.'
