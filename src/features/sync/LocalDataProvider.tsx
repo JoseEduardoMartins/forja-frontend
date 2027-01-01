@@ -17,6 +17,7 @@ import { createLimitationsRepository } from '@/data/repositories/limitations';
 import { completeOnboarding } from '@/data/repositories/onboarding';
 import { createOnboardingDraftStore } from '@/data/repositories/onboarding-draft';
 import { createPlansRepository } from '@/data/repositories/plans';
+import { createSessionEnd } from '@/data/repositories/session-end';
 import { createSessionsRepository } from '@/data/repositories/sessions';
 import { createPreferencesRepository, createProfileRepository } from '@/data/repositories/profile';
 import {
@@ -59,6 +60,8 @@ export type LocalData = {
     customExercises: ReturnType<typeof createCustomExercisesRepository>;
     /** Sessões de treino: cada série gravada na hora (Fase 7). */
     sessions: ReturnType<typeof createSessionsRepository>;
+    /** Concluir a sessão e levar ao treino o que a pessoa confirmar (decisão 118). */
+    sessionEnd: ReturnType<typeof createSessionEnd>;
     /**
      * A entrada do gerador com o que está no aparelho, no dia de hoje, e uma semente nova a cada
      * geração ("Gerar outro", GER-27).
@@ -199,6 +202,7 @@ export function LocalDataProvider({
         exercisePreferences: createExercisePreferencesRepository(session.ctx),
         customExercises: createCustomExercisesRepository(session.ctx),
         sessions: createSessionsRepository(session.ctx),
+        sessionEnd: createSessionEnd(session.ctx),
         generation: {
           input: () => buildGenerationInput(session.ctx, localDate(session.ctx.now())),
           newSeed: () => session.ctx.newId(),

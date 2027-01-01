@@ -46,6 +46,8 @@ function Routes({ hasAccount }: { hasAccount: boolean }) {
         <Stack.Screen name="custom-exercise/[id]" options={{ presentation: 'modal' }} />
         <Stack.Screen name="session/[id]" />
         <Stack.Screen name="session-elsewhere/[workoutId]" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="session-add/[id]" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="session-exercise/[id]" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={hasAccount && !onboarded} redirectTo={home}>
         <Stack.Screen name="onboarding" />

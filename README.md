@@ -206,6 +206,13 @@ Além das pastas previstas no documento do produto, há `features/auth` (acesso)
   num estado fora da tela (`timers.ts`, zustand, só na memória). Vibrar e o aviso do fim do
   descanso ficam atrás de `device.ts` (expo-haptics e expo-notifications); nos testes entra
   `tests/support/fake-session-device.ts`. O aviso tem só o texto "Descanso encerrado".
+- Durante a sessão: "Pular" (a marca fica na cópia da prescrição, chave `skipped`), "Trocar" (só
+  sem série feita, no ambiente copiado ao começar, `exercises.ts`), "Ajustar"
+  (`app/session-exercise/[id].tsx`, sem mudar os controles), "Adicionar exercício"
+  (`app/session-add/[id].tsx`) e "Corrigir" nas séries feitas; esforço e dor ao terminar as séries.
+- Concluir (`src/data/repositories/session-end.ts`): `preview` lista o que pode ir para o treino
+  (regra em `src/domain/tracking/plan-changes.ts`) e `finish` grava no plano só o confirmado, junto
+  com a sessão concluída, numa transação (`writeTogether`).
 - Cronômetros (`src/domain/tracking/timer.ts`) são calculados pelo horário: guarde o estado e leia
   com o `now` do runtime; nada conta em memória.
 - Na fila, `rowId` é a chave em JSON (`["id"]`), não o id puro: compare com `rowId(tabela, linha)`.

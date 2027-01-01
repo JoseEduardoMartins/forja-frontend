@@ -3,9 +3,11 @@ import * as fc from 'fast-check';
 import { propertyRuns } from '../../../tests/support/property-runs';
 import { workoutControlsSchema, type WorkoutControls } from '../controls/schema';
 import {
+  environmentFromSnapshot,
   environmentSnapshot,
   fromSnapshot,
   prescriptionOf,
+  skippedOf,
   toSnapshot,
   type SessionPrescription,
 } from './snapshot';
@@ -155,6 +157,59 @@ describe('cópia da prescrição ao iniciar (decisão 110)', () => {
         },
       ],
     });
+  });
+
+  it('decisão 119: o ambiente copiado volta no formato do domínio, com o objeto confirmado', () => {
+    const raw = environmentSnapshot('Casa', [
+      {
+        equipmentId: 'e1',
+        quantity: 2,
+        availableLoadsKg: [4, 6],
+        loadStepKg: null,
+        maxLoadKg: null,
+        safetyConfirmedAt: null,
+      },
+      {
+        equipmentId: 'e2',
+        quantity: 1,
+        availableLoadsKg: null,
+        loadStepKg: 2.5,
+        maxLoadKg: 50,
+        safetyConfirmedAt: '2027-03-01T10:00:00.000Z',
+      },
+    ]);
+    expect(environmentFromSnapshot(raw)).toEqual({
+      name: 'Casa',
+      equipment: [
+        {
+          equipmentId: 'e1',
+          quantity: 2,
+          availableLoadsKg: [4, 6],
+          loadStepKg: null,
+          maxLoadKg: null,
+          safetyConfirmed: false,
+        },
+        {
+          equipmentId: 'e2',
+          quantity: 1,
+          availableLoadsKg: null,
+          loadStepKg: 2.5,
+          maxLoadKg: 50,
+          safetyConfirmed: true,
+        },
+      ],
+    });
+    expect(environmentFromSnapshot(null)).toBeNull();
+    expect(environmentFromSnapshot({ name: 'Casa' })).toBeNull();
+  });
+
+  it('EXE-14: o pulo só entra na cópia de quem foi pulado e volta ao ler', () => {
+    expect(toSnapshot(session(plank))).not.toHaveProperty('skipped');
+    expect(skippedOf(toSnapshot(session(plank)))).toBe(false);
+    expect(skippedOf(toSnapshot(session(plank), true))).toBe(true);
+    expect(fromSnapshot(toSnapshot(session(plank), true))).toEqual(session(plank));
+    expect(skippedOf({ skipped: 'sim' })).toBe(false);
+    expect(skippedOf(null)).toBe(false);
   });
 
   it('EXE-10: a cópia vira a prescrição para mostrar ("3 × 8–12, 40 kg"), só com os controles ligados', () => {
