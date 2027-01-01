@@ -65,6 +65,20 @@ describe('campos preenchidos (decisão 112)', () => {
     ).toEqual({ reps: 8, durationS: null, loadKg: 40 });
   });
 
+  it('EXE-01: controle desligado fica vazio, mesmo com valor na série de origem', () => {
+    const pushUp: WorkoutControls = {
+      ...bench,
+      tracksLoad: false,
+      loadMode: null,
+      targetLoadKg: null,
+    };
+    expect(prefillSet(pushUp, { lastInSession: { reps: 10, durationS: 30, loadKg: 20 } })).toEqual({
+      reps: 10,
+      durationS: null,
+      loadKg: null,
+    });
+  });
+
   it('EXE-11: campo vazio na série de origem usa a meta; controle desligado fica vazio', () => {
     expect(prefillSet(bench, { lastInSession: { reps: 9, durationS: 30, loadKg: null } })).toEqual({
       reps: 9,

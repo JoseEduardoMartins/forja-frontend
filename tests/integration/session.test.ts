@@ -373,6 +373,17 @@ describe('fim da sessão', () => {
     });
     expect(s.sessions.previousSet(PLANK.id)).toBeNull();
   });
+
+  it('EXE-11: sessão mais recente só com aquecimento não conta; vem a série normal anterior', () => {
+    const s = setup();
+    const first = s.sessions.start({ workoutId: s.day.id });
+    s.sessions.recordSet(first.exercises[0]!.id, 1, values(10, 40));
+    s.sessions.finish(first.id);
+    const second = s.sessions.start({ workoutId: s.day.id });
+    s.sessions.recordSet(second.exercises[0]!.id, 1, values(12, 20), { warmup: true });
+    s.sessions.finish(second.id);
+    expect(s.sessions.previousSet(BENCH.id)?.values).toEqual(values(10, 40));
+  });
 });
 
 describe('isolamento', () => {
