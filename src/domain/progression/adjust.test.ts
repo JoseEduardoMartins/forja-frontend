@@ -152,9 +152,12 @@ describe('a sugestão ainda cabe no treino (decisão 133)', () => {
     ['a carga foi desligada', at(null), 'stale'],
     ['o exercício foi trocado', at(40, 'other'), 'stale'],
     ['o exercício saiu do treino', null, 'stale'],
-    ['aumento sem variável (dado inválido vindo de fora)', at(40), 'stale', { variable: null }],
-  ] as const)('decisão 133: %s', (_name, item, fit, overrides = {}) => {
-    expect(suggestionFit(suggestion(overrides), bench.id, item)).toBe(fit);
+  ] as const)('decisão 133: %s', (_name, item, fit) => {
+    expect(suggestionFit(suggestion(), bench.id, item)).toBe(fit);
+  });
+
+  it('decisão 133: aumento sem variável (dado inválido vindo de fora) fica velho', () => {
+    expect(suggestionFit(suggestion({ variable: null }), bench.id, at(40))).toBe('stale');
   });
 
   it('decisão 133: repetições e tempo comparam o máximo da faixa', () => {
