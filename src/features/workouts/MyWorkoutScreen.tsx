@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useRef, useState } from 'react';
 import { View } from 'react-native';
 
@@ -28,7 +28,14 @@ const openCatalog = (
 );
 
 type Removed = { row: WorkoutExercise; name: string };
-type Swap = { rowId: string; dayIndex: number; position: number; result: SwapResult };
+type Swap = {
+  rowId: string;
+  dayIndex: number;
+  position: number;
+  result: SwapResult;
+  /** A troca veio de uma sugestão por dor: "Usar este" também a marca como aceita (decisão 135). */
+  suggestionId?: string;
+};
 
 /**
  * O plano ativo, dia a dia, para editar: cada exercício com o texto dos controles e as ações
@@ -47,6 +54,8 @@ export function MyWorkoutScreen() {
   const [removed, setRemoved] = useState<Removed | null>(null);
   const [swap, setSwap] = useState<Swap | null>(null);
   const undoTimer = useRef<unknown>(null);
+  // "Trocar no treino" da sugestão por dor chega aqui com o exercício e a sugestão (decisão 135).
+  const params = useLocalSearchParams<{ swap?: string; suggestion?: string; at?: string }>();
 
   const clearUndo = useCallback(() => {
     if (undoTimer.current !== null) timers.clearTimeout(undoTimer.current as never);
@@ -58,6 +67,28 @@ export function MyWorkoutScreen() {
 
   const active = repositories.plans.active();
   const allowed = generationGate(repositories.healthScreenings.status()).allowed;
+
+  // Cada pedido de troca vem com um carimbo (`at`): atendido uma vez, durante o desenho.
+  const request = params.swap
+    ? `${params.swap}|${params.suggestion ?? ''}|${params.at ?? ''}`
+    : null;
+  const [handled, setHandled] = useState<string | null>(null);
+  if (request && request !== handled && active) {
+    setHandled(request);
+    const dayIndex = active.workouts.findIndex((w) =>
+      w.exercises.some((e) => e.id === params.swap),
+    );
+    if (dayIndex >= 0) {
+      const position = active.workouts[dayIndex]!.exercises.findIndex((e) => e.id === params.swap);
+      setSwap({
+        rowId: params.swap!,
+        dayIndex,
+        position,
+        result: proposeSwap(repositories, active, dayIndex, position, catalogs),
+        suggestionId: params.suggestion || undefined,
+      });
+    }
+  }
 
   if (!active) {
     return (
@@ -189,11 +220,19 @@ export function MyWorkoutScreen() {
                             label="Usar este"
                             testID="swap-apply"
                             onPress={() => {
-                              repositories.plans.replaceExercise(
-                                row.id,
-                                proposal.exercise.exerciseId,
-                                proposal.exercise.prescription,
-                              );
+                              if (swap?.suggestionId) {
+                                repositories.suggestions.acceptSwap(
+                                  swap.suggestionId,
+                                  proposal.exercise.exerciseId,
+                                  proposal.exercise.prescription,
+                                );
+                              } else {
+                                repositories.plans.replaceExercise(
+                                  row.id,
+                                  proposal.exercise.exerciseId,
+                                  proposal.exercise.prescription,
+                                );
+                              }
                               setSwap(null);
                             }}
                           />
@@ -213,6 +252,7 @@ export function MyWorkoutScreen() {
                                   position,
                                   catalogs,
                                 ),
+                                suggestionId: swap?.suggestionId,
                               })
                             }
                           />
