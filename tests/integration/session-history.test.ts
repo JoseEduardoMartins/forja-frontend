@@ -80,6 +80,14 @@ describe('lista do histórico (decisão 139)', () => {
     expect(all).toEqual([...ids].reverse());
   });
 
+  it('PERF-02: com 20 sessões exatas, a primeira página é a última', () => {
+    const s = setup();
+    Array.from({ length: 20 }, () => s.train([40]));
+    const page = s.history.page();
+    expect(page.entries).toHaveLength(20);
+    expect(page.next).toBeNull();
+  });
+
   it('decisão 139: sessões com o mesmo início não somem entre uma página e outra', () => {
     const local = buildLocalContext({ now: () => '2027-03-10T12:00:00.000Z' });
     const env = createEnvironmentsRepository(local.ctx).create({
