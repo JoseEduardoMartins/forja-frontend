@@ -1,63 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { View } from 'react-native';
 
 import type { WorkoutControls } from '@/domain/controls/schema';
-import { formatDecimal, parseDecimal } from '@/domain/onboarding/validate';
+import { parseDecimal } from '@/domain/onboarding/validate';
 import { formatClock, formatDuration } from '@/domain/tracking/format';
-import {
-  SET_LIMITS,
-  validateSet,
-  type SetField,
-  type SetValues,
-} from '@/domain/tracking/set-validation';
+import type { SetValues } from '@/domain/tracking/set-validation';
 import { useLocalData } from '@/features/sync/LocalDataProvider';
-import { Button, Text, TextField } from '@/ui';
+import { Button, Text } from '@/ui';
 
+import { MISSING, SetFieldRows, useSetFields } from './set-fields';
 import { workReading, type SessionTimers } from './timers';
-
-type Texts = Record<SetField, string>;
-
-const toTexts = (values: SetValues): Texts => ({
-  reps: values.reps === null ? '' : String(values.reps),
-  durationS: values.durationS === null ? '' : String(values.durationS),
-  loadKg: values.loadKg === null ? '' : formatDecimal(values.loadKg),
-});
-
-const TRACKS: Record<
-  SetField,
-  keyof Pick<WorkoutControls, 'tracksReps' | 'tracksTime' | 'tracksLoad'>
-> = { reps: 'tracksReps', durationS: 'tracksTime', loadKg: 'tracksLoad' };
-
-const STEP: Record<SetField, number> = { reps: 1, durationS: 5, loadKg: 1 };
-
-function fieldLabel(field: SetField, controls: WorkoutControls): string {
-  if (field === 'reps') return 'Repetições';
-  if (field === 'durationS') {
-    return controls.tracksReps ? 'Segundos por repetição' : 'Tempo (segundos)';
-  }
-  switch (controls.loadMode) {
-    case 'per_side':
-      return 'Carga de cada lado (kg)';
-    case 'added':
-      return 'Carga adicional (kg)';
-    case 'assisted':
-      return 'Assistência (kg)';
-    default:
-      return 'Carga (kg)';
-  }
-}
-
-const STEP_NAME: Record<SetField, (n: number) => string> = {
-  reps: (n) => (n === 1 ? '1 repetição' : `${n} repetições`),
-  durationS: (n) => `${n} segundos`,
-  loadKg: (n) => `${n} kg`,
-};
-
-const MISSING: Record<SetField, string> = {
-  reps: 'Preencha as repetições.',
-  durationS: 'Preencha o tempo.',
-  loadKg: 'Preencha a carga.',
-};
 
 export type SetEditorProps = {
   sessionExerciseId: string;
@@ -81,9 +33,8 @@ export function SetEditor({
   timers,
   onRecord,
 }: SetEditorProps) {
-  const [texts, setTexts] = useState<Texts>(() => toTexts(initial));
-  const [error, setError] = useState<string | null>(null);
-  const fields = (Object.keys(TRACKS) as SetField[]).filter((f) => controls[TRACKS[f]]);
+  const fieldsState = useSetFields(controls, initial);
+  const { texts, error, setError, read } = fieldsState;
   const timeOnly = controls.tracksTime && !controls.tracksReps;
   const repsAndTime = controls.tracksTime && controls.tracksReps;
   const work =
@@ -91,35 +42,6 @@ export function SetEditor({
       ? timers.work
       : null;
   const reading = work ? workReading(work, timers.nowMs) : null;
-
-  /** Os valores digitados; `null` com a mensagem do primeiro campo inválido ou vazio. */
-  const read = (override: Partial<SetValues> = {}): SetValues | null => {
-    const values: SetValues = { reps: null, durationS: null, loadKg: null };
-    for (const field of fields) {
-      if (field in override) {
-        values[field] = override[field] ?? null;
-        continue;
-      }
-      const text = texts[field];
-      if (text.trim() === '') {
-        setError(MISSING[field]);
-        return null;
-      }
-      const value = parseDecimal(text, SET_LIMITS[field].decimals);
-      if (value === null) {
-        setError(validateSet(controls, { ...values, [field]: Number.NaN })[0]!.message);
-        return null;
-      }
-      values[field] = value;
-    }
-    const issue = validateSet(controls, values)[0];
-    if (issue) {
-      setError(issue.message);
-      return null;
-    }
-    setError(null);
-    return values;
-  };
 
   const record = (warmup: boolean, override?: Partial<SetValues>) => {
     const values = read(override);
@@ -141,53 +63,16 @@ export function SetEditor({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- remarca só quando o cronômetro muda
   }, [work]);
 
-  const step = (field: SetField, direction: 1 | -1) => {
-    const current = parseDecimal(texts[field], SET_LIMITS[field].decimals) ?? 0;
-    const next = Math.min(SET_LIMITS[field].max, Math.max(0, current + direction * STEP[field]));
-    setTexts({ ...texts, [field]: formatDecimal(Math.round(next * 100) / 100) });
-    setError(null);
-  };
-
   const filledSeconds = parseDecimal(texts.durationS, 0);
 
   return (
     <View className="gap-3" testID="set-editor">
-      {fields.map((field) => {
-        const label = fieldLabel(field, controls);
-        return (
-          <View key={field} className="flex-row items-end gap-2">
-            <Button
-              label="−"
-              variant="secondary"
-              accessibilityLabel={`Menos ${STEP_NAME[field](STEP[field])}`}
-              onPress={() => step(field, -1)}
-              disabled={work !== null}
-              testID={`set-${field}-minus`}
-            />
-            <View className="flex-1">
-              <TextField
-                label={label}
-                value={texts[field]}
-                onChangeText={(text) => {
-                  setTexts({ ...texts, [field]: text });
-                  setError(null);
-                }}
-                keyboardType={field === 'loadKg' ? 'decimal-pad' : 'number-pad'}
-                editable={work === null}
-                testID={`set-${field}`}
-              />
-            </View>
-            <Button
-              label="+"
-              variant="secondary"
-              accessibilityLabel={`Mais ${STEP_NAME[field](STEP[field])}`}
-              onPress={() => step(field, 1)}
-              disabled={work !== null}
-              testID={`set-${field}-plus`}
-            />
-          </View>
-        );
-      })}
+      <SetFieldRows
+        state={fieldsState}
+        controls={controls}
+        disabled={work !== null}
+        testIDPrefix="set"
+      />
 
       {work && reading && work.kind === 'countdown' && reading.kind === 'countdown' ? (
         <View className="items-center gap-2" testID="set-timer">
