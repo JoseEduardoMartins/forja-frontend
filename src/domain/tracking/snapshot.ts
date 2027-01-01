@@ -109,8 +109,9 @@ export function prescriptionOf(p: SessionPrescription): Prescription {
     sets: p.sets,
     reps: p.tracksReps ? { min: p.repsMin!, max: p.repsMax! } : null,
     seconds: p.tracksTime ? { min: p.durationMinS!, max: p.durationMaxS! } : null,
-    loadKg: p.tracksLoad ? p.targetLoadKg : null,
-    loadMode: p.tracksLoad ? p.loadMode : null,
+    // Carga desligada já é vazia na cópia (workoutControlsSchema).
+    loadKg: p.targetLoadKg,
+    loadMode: p.loadMode,
     restSeconds: p.restSeconds,
     isUnilateral: p.isUnilateral,
   };
