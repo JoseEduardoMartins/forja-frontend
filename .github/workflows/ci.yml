@@ -31,3 +31,18 @@ jobs:
         run: npm run db:check
       - name: Testes
         run: npm test -- --ci --coverage
+
+  bundle:
+    name: Bundle de produção
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Android e iOS com um Supabase fictício: o endereço entra e nada de chave de serviço ou local.
+      - name: expo export e conferência do que foi embutido
+        run: npm run check:bundle

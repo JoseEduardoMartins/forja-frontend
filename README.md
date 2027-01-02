@@ -7,8 +7,9 @@ aumentar, manter ou reduzir a carga.
 Este repositório tem o app (React Native + Expo). O banco, as migrações, a RLS e o seed ficam em
 [`forja-backend`](https://github.com/JoseEduardoMartins/forja-backend).
 
-> **Estado:** Fase 1 (base) concluída — projeto, tema, navegação, qualidade e CI. As telas ainda são
-> esqueletos. Fases seguintes conforme `docs/02-prompt-continuacao.md`.
+> **Estado:** Fases 1 a 8 concluídas (base, banco, offline e sincronização, domínio, entrada,
+> treino, execução e evolução). Fase 9 (finalização) em andamento. Decisões em
+> [`docs/decisoes.md`](docs/decisoes.md); publicação em [`docs/publicacao.md`](docs/publicacao.md).
 
 ## Stack
 
@@ -17,9 +18,9 @@ Este repositório tem o app (React Native + Expo). O banco, as migrações, a RL
 | App            | Expo SDK 58, React Native 0.88, TypeScript 6 (`strict`)    |
 | Navegação      | Expo Router (rotas por arquivos em `app/`)                 |
 | Dados remotos  | Supabase (Postgres, Auth, RLS) + TanStack Query            |
-| Banco local    | `expo-sqlite` + Drizzle ORM (schema e migrações na Fase 2) |
-| Estado de tela | Zustand (a partir da Fase 7)                               |
-| Formulários    | React Hook Form + Zod (a partir da Fase 3)                 |
+| Banco local    | `expo-sqlite` + Drizzle ORM                                |
+| Estado de tela | Zustand                                                    |
+| Formulários    | React Hook Form + Zod                                      |
 | Estilo         | NativeWind 4 (Tailwind 3) com tokens de tema claro/escuro  |
 | Testes         | Jest (`jest-expo`) + React Native Testing Library; Maestro |
 | Qualidade      | ESLint, Prettier, GitHub Actions                           |
@@ -34,15 +35,27 @@ depende dele.
 
 - Node.js 22 e npm
 - Para rodar no aparelho: o app Expo Go, ou um emulador Android / simulador iOS
-- Para o banco local: Docker (veja o `forja-backend`)
+- Para o Supabase local: Docker e o `forja-backend` clonado ao lado deste repositório
+  (`../forja-backend`)
+- Só para as jornadas fora do CI: Android SDK com emulador, Java 17 e o Maestro
 
 ## Instalação
 
+Com o Supabase local (dados fictícios, nada de produção):
+
+```bash
+(cd ../forja-backend && npm install && npm run db:start && npm run db:status)
+```
+
 ```bash
 npm install
-cp .env.example .env.local   # preencha as variáveis
+cp .env.example .env.local   # cole a chave pública (PUBLISHABLE_KEY) mostrada pelo db:status
 npm start                    # abre o Metro; leia o QR code com o Expo Go
 ```
+
+No celular, `127.0.0.1` é o próprio celular: troque o endereço em `.env.local` pelo IP do
+computador na rede (`http://192.168.x.x:54321`). No emulador Android, use `http://10.0.2.2:54321`.
+Depois do primeiro login, o app funciona sem internet.
 
 ## Variáveis de ambiente
 
@@ -70,8 +83,11 @@ pode lê-las.
 | `npm run db:check`        | Falha se o schema mudou sem migração gerada                                                 |
 | `npm run contracts:copy`  | Copia os contratos do `forja-backend`                                                       |
 | `npm run contracts:check` | Confere se a cópia está igual à do backend                                                  |
+| `npm run check:bundle`    | Gera o bundle de produção (Android e iOS) e confere o que foi embutido (SEG-07)             |
 
-O CI (`.github/workflows/ci.yml`) roda lint, tipos, formatação e testes a cada PR. A rodada noturna
+O CI (`.github/workflows/ci.yml`) roda lint, tipos, formatação e testes a cada PR, e o bundle de
+produção com um Supabase fictício: o endereço dado precisa estar lá e não pode haver chave de
+serviço, endereço do Supabase local nem a liberação de http das jornadas. A rodada noturna
 (`nightly.yml`, 03:00 em São Paulo, ou à mão em Actions) roda as propriedades com 500 casos, o
 desempenho e a mutação do domínio; a nota de mutação abaixo de 80% vira um aviso, sem quebrar.
 
@@ -374,13 +390,27 @@ sincronização, esvazie as promessas (veja `settle()` em `tests/integration/syn
 
 ## Build
 
-Os builds usam o EAS Build (`eas.json`): `preview` gera um APK para distribuição interna e
-`production` gera os pacotes das lojas.
+Os builds usam o EAS Build (`eas.json`), na conta Expo do dono do projeto (decisão 157):
+
+| Perfil       | Ambiente do EAS | Gera                                     |
+| ------------ | --------------- | ---------------------------------------- |
+| `preview`    | `preview`       | APK para distribuição interna            |
+| `production` | `production`    | Pacotes das lojas, com versão automática |
+
+Cada ambiente do EAS guarda `EXPO_PUBLIC_SUPABASE_URL` e `EXPO_PUBLIC_SUPABASE_ANON_KEY` do
+projeto Supabase real (a chave **pública**). Nada disso fica no repositório. Numa build do EAS, o
+`app.config.js` confere as variáveis antes de começar (SEG-13, `plugins/release-env.js`): exige
+https, recusa endereço local ou de teste, a chave de serviço, variável `EXPO_PUBLIC_` de serviço ou
+segredo e `FORJA_E2E=1`.
 
 ```bash
 npx eas-cli@latest login
+```
+
+```bash
 npx eas-cli@latest build --profile preview --platform android
 ```
 
-O identificador do app (`app.forja.mobile` em `app.json`) é provisório e deve ser trocado antes
-da primeira publicação.
+O passo a passo completo (projeto Supabase, Auth, variáveis, migrações, testes manuais e lojas)
+está em [`docs/publicacao.md`](docs/publicacao.md). O identificador do app (`app.forja.mobile` em
+`app.json`) é provisório e deve ser trocado antes da primeira publicação.
