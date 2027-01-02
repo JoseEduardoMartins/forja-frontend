@@ -172,7 +172,7 @@ describe('resumo ao concluir (EXE-19, decisão 136)', () => {
     );
   });
 
-  it('decisão 130: o resumo mostra também "manter", com o motivo e sem botões', async () => {
+  it('PRO-49: o resumo mostra também "manter", com o motivo e sem botões (decisão 130)', async () => {
     const app = await open('/session-summary/{last}', { sessions: [AT_MAX] });
     const maintain = app
       .suggestions()
@@ -188,7 +188,7 @@ describe('resumo ao concluir (EXE-19, decisão 136)', () => {
     expect(within(card).queryAllByRole('button')).toEqual([]);
   });
 
-  it('decisão 136: "Fechar" volta para Hoje', async () => {
+  it('EXE-19: "Fechar" volta para Hoje (decisão 136)', async () => {
     await open('/session-summary/{last}', { sessions: [AT_MAX] });
     await tap('summary-close');
     expect(screen.getByTestId('next-workout-name')).toBeTruthy();
@@ -196,7 +196,7 @@ describe('resumo ao concluir (EXE-19, decisão 136)', () => {
 });
 
 describe('sugestões em Hoje (decisões 130 a 135)', () => {
-  it('PRO-49: Hoje mostra só as que mudam algo, com a ação em palavra e o motivo', async () => {
+  it('PRO-49, A11Y-02: Hoje mostra só as que mudam algo, com a ação em palavra e o motivo', async () => {
     const app = await open('/', { sessions: [AT_MAX] });
     const list = screen.getByTestId('today-suggestions');
     const id = benchCard(app);
@@ -207,7 +207,7 @@ describe('sugestões em Hoje (decisões 130 a 135)', () => {
     );
   });
 
-  it('decisão 132: Aceitar atualiza o treino e avisa', async () => {
+  it('PRO-55: Aceitar atualiza o treino e avisa (decisão 132)', async () => {
     const app = await open('/', { sessions: [AT_MAX] });
     await tap(`${benchCard(app)}-accept`);
     expect(app.bench().targetLoadKg).toBe(42.5);
@@ -216,7 +216,7 @@ describe('sugestões em Hoje (decisões 130 a 135)', () => {
     );
   });
 
-  it('decisão 132: toque duplo em Aceitar aplica uma vez só', async () => {
+  it('PRO-55: toque duplo em Aceitar aplica uma vez só (decisão 132)', async () => {
     const app = await open('/', { sessions: [AT_MAX] });
     await pressTwiceAtOnce(screen.getByTestId(`${benchCard(app)}-accept`));
     await settle();
@@ -252,7 +252,7 @@ describe('sugestões em Hoje (decisões 130 a 135)', () => {
     );
   });
 
-  it('decisão 134: com os pesos do ambiente informados, "Ajustar valor" mostra só esses', async () => {
+  it('PRO-56: com os pesos do ambiente informados, "Ajustar valor" mostra só esses (decisão 134)', async () => {
     const app = await open('/', { sessions: [AT_MAX], loads: [20, 40, 42.5, 45] });
     const id = benchCard(app);
     await tap(`${id}-adjust-open`);
@@ -265,7 +265,7 @@ describe('sugestões em Hoje (decisões 130 a 135)', () => {
     expect(app.bench().targetLoadKg).toBe(45);
   });
 
-  it('decisão 133: com o treino mudado, Aceitar avisa e não muda nada', async () => {
+  it('PRO-52: com o treino mudado, Aceitar avisa e não muda nada (decisão 133)', async () => {
     const app = await open('/', { sessions: [AT_MAX] });
     const id = benchCard(app);
     app.plans().updateExercise(app.ids.bench, {
@@ -292,7 +292,7 @@ describe('sugestões em Hoje (decisões 130 a 135)', () => {
     expect(app.plan().find((e) => e.id === app.ids.pushUp)!.exerciseId).toBe(FEET_UP.id);
   });
 
-  it('decisão 145: cancelar a troca em Meu treino deixa a sugestão de dor pendente', async () => {
+  it('PRO-57: cancelar a troca em Meu treino deixa a sugestão de dor pendente (decisão 145)', async () => {
     const app = await open('/', {
       sessions: [{ ...AT_MAX, bench: { reps: [12, 12, 12], loadKg: 40, pain: true } }],
     });

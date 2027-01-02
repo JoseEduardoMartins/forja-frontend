@@ -338,7 +338,7 @@ describe('descanso (decisão 114)', () => {
     expect(screen.queryByTestId('session-rest-ended')).toBeNull();
   });
 
-  it('decisão 114: a permissão do aviso é pedida no primeiro descanso, uma vez', async () => {
+  it('EXE-12: a permissão do aviso é pedida no primeiro descanso, uma vez (decisão 114)', async () => {
     const app = await open('a');
     expect(app.calls.permissionRequests).toBe(0);
     await tap('set-done');
@@ -347,7 +347,7 @@ describe('descanso (decisão 114)', () => {
     expect(app.calls.permissionRequests).toBe(1);
   });
 
-  it('decisão 114: sem permissão, não agenda aviso, mas o descanso corre e vibra', async () => {
+  it('EXE-12: sem permissão, não agenda aviso, mas o descanso corre e vibra (decisão 114)', async () => {
     const app = await open('a', { permission: 'denied' });
     await tap('set-done');
     expect(app.calls.scheduled.size).toBe(0);
@@ -356,7 +356,7 @@ describe('descanso (decisão 114)', () => {
     expect(screen.getByTestId('session-rest-ended')).toBeTruthy();
   });
 
-  it('decisão 114: a última série do treino não tem descanso', async () => {
+  it('EXE-12: a última série do treino não tem descanso (decisão 114)', async () => {
     const app = await open('b');
     await tap('set-done');
     await tap('session-rest-skip');
@@ -367,7 +367,7 @@ describe('descanso (decisão 114)', () => {
     expect(app.calls.scheduled.size).toBe(0);
   });
 
-  it('decisão 114: o descanso entre exercícios usa o descanso do exercício que terminou', async () => {
+  it('EXE-12: o descanso entre exercícios usa o descanso do exercício que terminou (decisão 114)', async () => {
     const app = await open('a');
     for (let i = 0; i < 3; i++) {
       await tap('set-done');
@@ -400,7 +400,7 @@ describe('cronômetros (decisão 113)', () => {
     expect(screen.getByTestId('set-timer-remaining')).toHaveTextContent('0:15');
   });
 
-  it('decisão 113: concluir antes grava o tempo feito', async () => {
+  it('EXE-04: concluir antes grava o tempo feito (decisão 113)', async () => {
     const app = await open('b');
     await tap('set-timer-start');
     await app.wait(12);
@@ -410,7 +410,7 @@ describe('cronômetros (decisão 113)', () => {
     expect(screen.getByTestId('session-rest-remaining')).toHaveTextContent('1:00');
   });
 
-  it('decisão 113: ao zerar, vibra e grava a meta preenchida', async () => {
+  it('EXE-04: ao zerar, vibra e grava a meta preenchida (decisão 113)', async () => {
     const app = await open('b');
     await type('set-durationS', '40');
     await tap('set-timer-start');
@@ -423,7 +423,7 @@ describe('cronômetros (decisão 113)', () => {
     expect(screen.queryByTestId('set-timer')).toBeNull();
   });
 
-  it('decisão 113: o contador sobe uma repetição a cada intervalo e grava o tempo por repetição', async () => {
+  it('EXE-04: o contador sobe uma repetição a cada intervalo e grava o tempo por repetição (decisão 113)', async () => {
     const app = await open('c');
     expect(value('set-durationS')).toBe('20');
     await tap('set-counter-start');
@@ -439,7 +439,7 @@ describe('cronômetros (decisão 113)', () => {
     );
   });
 
-  it('decisão 113: cronômetro sem tempo preenchido não começa', async () => {
+  it('EXE-04: cronômetro sem tempo preenchido não começa (decisão 113)', async () => {
     await open('b');
     await type('set-durationS', '');
     await tap('set-timer-start');
@@ -458,7 +458,7 @@ describe('sair e voltar (decisão 115)', () => {
     expect(screen.getByTestId('session-rest-remaining')).toHaveTextContent('1:10');
   });
 
-  it('decisão 115: com o app fechado de vez, volta na próxima série, sem o descanso', async () => {
+  it('EXE-02: com o app fechado de vez, volta na próxima série, sem o descanso (decisão 115)', async () => {
     const app = await open('a');
     await tap('set-done');
     expect(screen.getByTestId('session-rest')).toBeTruthy();

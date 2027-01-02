@@ -117,7 +117,7 @@ describe('pontuação do sorteio', () => {
     expect(exerciseWeight(goblet, ctx)).toBe(1);
   });
 
-  it('decisão 41: exercício já usado em outro dia da semana × 0,25', () => {
+  it('GER-30: exercício já usado em outro dia da semana × 0,25 (decisão 41)', () => {
     const ctx = context({ trainingStyle: 'balanced' }, withMat, {
       usedThisWeek: new Set([squat.id]),
     });

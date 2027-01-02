@@ -93,7 +93,7 @@ describe('app.config.js', () => {
     expect(withEnv({ EAS_BUILD_PROFILE: 'preview', ...GOOD })).toBe(base);
   });
 
-  it('decisão 161: fora do EAS, só FORJA_E2E=1 acrescenta a liberação de http', () => {
+  it('SEG-13: fora do EAS, só FORJA_E2E=1 acrescenta a liberação de http (decisão 161)', () => {
     expect(withEnv({ EXPO_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:54321' })).toBe(base);
     expect(withEnv({ FORJA_E2E: '1' }).plugins).toEqual([
       'expo-router',

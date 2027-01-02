@@ -231,7 +231,7 @@ describe('o que muda primeiro (tabela da seção 7)', () => {
     });
   });
 
-  it('decisão 43: prancha em 5 × 30 s: variação mais difícil da família', () => {
+  it('PRO-37: prancha em 5 × 30 s: variação mais difícil da família (decisão 43)', () => {
     const plan = plankPlan(5, 30);
     expect(suggest(plank, plan, [session(plan, [5, 5, 5])])).toMatchObject({
       action: 'harder_variation',
@@ -533,7 +533,7 @@ describe('sessões que contam', () => {
     ).toBeNull();
   });
 
-  it('sessão abandonada ou em andamento não conta', () => {
+  it('PRO-48: sessão abandonada ou em andamento não conta', () => {
     const abandoned = session(benchPlan(), [12, 12, 12], { status: 'abandoned' });
     expect(onBench([abandoned])).toMatchObject({
       action: 'maintain',

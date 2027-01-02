@@ -14,7 +14,7 @@ const normalized = (x: (typeof domainCatalog.exercises)[number]) => ({
 });
 
 describe('catálogo lido do aparelho', () => {
-  it('CAT-11: depois do catálogo embutido, o domínio recebe o mesmo catálogo do arquivo-fonte', () => {
+  it('CAT-11, ARQ-05: depois do catálogo embutido, o domínio recebe o mesmo catálogo do arquivo-fonte', () => {
     const { db } = buildLocalContext();
     const loaded = createCatalogRepository(db).domainCatalog();
     expect(bySlug(loaded.exercises).map(normalized)).toEqual(

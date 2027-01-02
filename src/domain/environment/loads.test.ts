@@ -46,7 +46,7 @@ describe('origem da carga', () => {
     expect(source).toMatchObject({ availableLoadsKg: [10, 12, 16, 20], stepKg: 1, maxKg: 20 });
   });
 
-  it('decisão 46: exercício sem carga não tem origem de carga', () => {
+  it('GER-32: exercício sem carga não tem origem de carga (decisão 46)', () => {
     expect(
       loadSource(
         exerciseBySlug('inverted-row'),
@@ -56,11 +56,11 @@ describe('origem da carga', () => {
     ).toBeNull();
   });
 
-  it('decisão 46: sem combinação atendida, não há origem de carga', () => {
+  it('GER-32: sem combinação atendida, não há origem de carga (decisão 46)', () => {
     expect(loadSource(press, buildEnvironment([item('flat-bench')]), domainCatalog)).toBeNull();
   });
 
-  it('decisão 46: a carga vem do equipamento com carga da combinação, não do banco', () => {
+  it('GER-32: a carga vem do equipamento com carga da combinação, não do banco (decisão 46)', () => {
     expect(loadSource(press, withBench({}), domainCatalog)?.equipmentId).not.toBe(
       equipmentBySlug('flat-bench').id,
     );

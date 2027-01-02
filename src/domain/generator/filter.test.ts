@@ -6,7 +6,7 @@ const base = { level: 'advanced' as const, limitations: [], blockedExerciseIds: 
 const ids = (list: { id: string }[]) => list.map((e) => e.id);
 
 describe('filtro obrigatório', () => {
-  it('decisão 45: exercício com contraindicação para uma limitação declarada sai do sorteio', () => {
+  it('GER-02: exercício com contraindicação para uma limitação declarada sai do sorteio (decisão 45)', () => {
     const squat = exerciseBySlug('barbell-back-squat'); // contraindicado para joelho e lombar
     expect(ids(eligibleExercises(domainCatalog, gym, base))).toContain(squat.id);
     const knee = eligibleExercises(domainCatalog, gym, { ...base, limitations: ['knee'] });
@@ -15,7 +15,7 @@ describe('filtro obrigatório', () => {
     expect(knee.length).toBeGreaterThan(0);
   });
 
-  it('decisão 39: iniciante só recebe dificuldade 1; intermediário até 2; avançado até 3', () => {
+  it('GER-02: iniciante só recebe dificuldade 1; intermediário até 2; avançado até 3 (decisão 39)', () => {
     for (const [level, max] of [
       ['beginner', 1],
       ['intermediate', 2],

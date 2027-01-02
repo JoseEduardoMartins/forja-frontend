@@ -237,7 +237,7 @@ describe('séries', () => {
     });
   });
 
-  it('decisão 117: série de aquecimento fica marcada', () => {
+  it('EXE-22: série de aquecimento fica marcada (decisão 117)', () => {
     const s = setup();
     const session = s.sessions.start({ workoutId: s.day.id });
     const set = s.sessions.recordSet(session.exercises[0]!.id, 1, values(12, 20), { warmup: true });
@@ -300,7 +300,7 @@ describe('mudanças durante a sessão', () => {
     expect(added.position).toBe(2);
   });
 
-  it('decisão 116: esforço e dor são gravados e podem mudar; repetir não vai à fila', () => {
+  it('EXE-21: esforço e dor são gravados e podem mudar; repetir não vai à fila (decisão 116)', () => {
     const s = setup();
     const session = s.sessions.start({ workoutId: s.day.id });
     const id = session.exercises[0]!.id;
@@ -336,7 +336,7 @@ describe('fim da sessão', () => {
     expect(() => s.sessions.setEffort(id, 'easy', false)).toThrow(SessionError);
   });
 
-  it('decisão 111: descartar deixa a sessão abandonada, com as séries', () => {
+  it('EXE-23: descartar deixa a sessão abandonada, com as séries (decisão 111)', () => {
     const s = setup();
     const session = s.sessions.start({ workoutId: s.day.id });
     s.sessions.recordSet(session.exercises[0]!.id, 1, values(10, 40));

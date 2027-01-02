@@ -188,7 +188,7 @@ describe('Hoje: próximo treino (decisão 109)', () => {
     expect(screen.queryByTestId('session-start-error')).toBeNull();
   });
 
-  it('decisão 109: dá para fazer outro dia hoje', async () => {
+  it('EXE-20: dá para fazer outro dia hoje (decisão 109)', async () => {
     const app = await open();
     await tap(`today-day-${app.ids.b}`);
     expect(screen.getByTestId('next-workout-name')).toHaveTextContent('Treino B');
@@ -196,7 +196,7 @@ describe('Hoje: próximo treino (decisão 109)', () => {
     expect(app.sessions().inProgress()[0]!.workoutId).toBe(app.ids.b);
   });
 
-  it('decisão 109: dia sem exercícios não tem "Começar"', async () => {
+  it('EXE-20: dia sem exercícios não tem "Começar" (decisão 109)', async () => {
     const app = await open();
     await tap(`today-day-${app.ids.c}`);
     expect(screen.getByTestId('next-workout-empty')).toBeTruthy();

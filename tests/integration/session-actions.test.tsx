@@ -192,7 +192,7 @@ describe('pular exercício (EXE-14)', () => {
 });
 
 describe('trocar exercício (decisão 119)', () => {
-  it('decisão 119: "Trocar" só aparece em exercício ainda sem série feita', async () => {
+  it('EXE-14: "Trocar" só aparece em exercício ainda sem série feita (decisão 119)', async () => {
     await open();
     expect(screen.getByTestId('session-exercise-0-swap')).toBeTruthy();
     await tap('set-warmup');
@@ -200,7 +200,7 @@ describe('trocar exercício (decisão 119)', () => {
     expect(screen.getByTestId('session-exercise-1-swap')).toBeTruthy();
   });
 
-  it('decisão 119: a sugestão só troca com "Usar este"; o plano não muda', async () => {
+  it('EXE-14: a sugestão só troca com "Usar este"; o plano não muda (decisão 119)', async () => {
     const app = await open();
     const before = app.dayA();
     await tap('session-exercise-1-swap');
@@ -222,7 +222,7 @@ describe('trocar exercício (decisão 119)', () => {
     expect(app.dayA()).toEqual(before);
   });
 
-  it('decisão 119: as sugestões vêm do ambiente copiado para a sessão, do mesmo padrão', async () => {
+  it('EXE-14: as sugestões vêm do ambiente copiado para a sessão, do mesmo padrão (decisão 119)', async () => {
     const app = await open({ elsewhere: true });
     const copy = environmentFromSnapshot(app.session().environmentSnapshot)!;
     const home = app.environments().get(app.ids.home)!;
@@ -475,7 +475,7 @@ describe('concluir (decisões 118 e 136)', () => {
     expect(app.dayA().map((e) => e.exerciseId)).toEqual([SQUAT.id, PUSH_UP.id]);
   });
 
-  it('decisão 114: concluir durante o descanso cancela o aviso pendente', async () => {
+  it('EXE-12: concluir durante o descanso cancela o aviso pendente (decisão 114)', async () => {
     const app = await open();
     await tap('set-done');
     const [scheduled] = [...app.calls.scheduled.keys()];

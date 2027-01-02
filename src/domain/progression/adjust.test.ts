@@ -156,11 +156,11 @@ describe('a sugestão ainda cabe no treino (decisão 133)', () => {
     expect(suggestionFit(suggestion(), bench.id, item)).toBe(fit);
   });
 
-  it('decisão 133: aumento sem variável (dado inválido vindo de fora) fica velho', () => {
+  it('PRO-52: aumento sem variável (dado inválido vindo de fora) fica velho (decisão 133)', () => {
     expect(suggestionFit(suggestion({ variable: null }), bench.id, at(40))).toBe('stale');
   });
 
-  it('decisão 133: repetições e tempo comparam o máximo da faixa', () => {
+  it('PRO-52: repetições e tempo comparam o máximo da faixa (decisão 133)', () => {
     const reps = suggestion({ variable: 'reps', currentValue: 12, suggestedValue: 14 });
     const withReps = (max: number): PlanItem => ({
       exerciseId: bench.id,
@@ -178,7 +178,7 @@ describe('a sugestão ainda cabe no treino (decisão 133)', () => {
     expect(suggestionFit(time, bench.id, withReps(45))).toBe('stale');
   });
 
-  it('decisão 133: variação já aplicada, ainda aplicável ou com outro exercício no lugar', () => {
+  it('PRO-52: variação já aplicada, ainda aplicável ou com outro exercício no lugar (decisão 133)', () => {
     const variation = suggestion({
       action: 'harder_variation',
       variable: null,
@@ -191,7 +191,7 @@ describe('a sugestão ainda cabe no treino (decisão 133)', () => {
     expect(suggestionFit(variation, bench.id, at(40, 'other'))).toBe('stale');
   });
 
-  it('decisão 133: manter e trocar por dor só conferem o exercício', () => {
+  it('PRO-52: manter e trocar por dor só conferem o exercício (decisão 133)', () => {
     const keep = suggestion({ action: 'maintain', variable: null, suggestedValue: null });
     expect(suggestionFit(keep, bench.id, at(41))).toBe('applies');
     expect(suggestionFit(keep, bench.id, at(41, 'other'))).toBe('stale');

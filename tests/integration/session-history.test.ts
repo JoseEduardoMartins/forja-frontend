@@ -88,7 +88,7 @@ describe('lista do histórico (decisão 139)', () => {
     expect(page.next).toBeNull();
   });
 
-  it('decisão 139: sessões com o mesmo início não somem entre uma página e outra', () => {
+  it('EXE-24: sessões com o mesmo início não somem entre uma página e outra (decisão 139)', () => {
     const local = buildLocalContext({ now: () => '2027-03-10T12:00:00.000Z' });
     const env = createEnvironmentsRepository(local.ctx).create({
       name: 'Casa',
@@ -110,7 +110,7 @@ describe('lista do histórico (decisão 139)', () => {
     expect([...first.entries, ...second.entries].map((e) => e.id).sort()).toEqual([...ids].sort());
   });
 
-  it('decisão 139: descartadas aparecem marcadas; a sessão em andamento fica de fora', () => {
+  it('EXE-24: descartadas aparecem marcadas; a sessão em andamento fica de fora (decisão 139)', () => {
     const s = setup();
     const done = s.train([40]);
     const discarded = s.train([40], 'abandon');
@@ -121,7 +121,7 @@ describe('lista do histórico (decisão 139)', () => {
     ]);
   });
 
-  it('decisão 139: cada item traz o nome copiado, o ambiente, os exercícios e as séries feitas', () => {
+  it('EXE-24: cada item traz o nome copiado, o ambiente, os exercícios e as séries feitas (decisão 139)', () => {
     const s = setup();
     const session = s.sessions.start({ workoutId: s.day.id });
     const benchEntry = session.exercises[0]!.id;
@@ -147,7 +147,7 @@ describe('lista do histórico (decisão 139)', () => {
 });
 
 describe('calendário (decisão 139)', () => {
-  it('decisão 139: marca os dias com sessão concluída pela data de São Paulo', () => {
+  it('EXE-25: marca os dias com sessão concluída pela data de São Paulo (decisão 139)', () => {
     const s = setup();
     s.at('2027-03-01T02:30:00.000Z'); // 28/02, 23h30 em São Paulo
     s.train([40]);

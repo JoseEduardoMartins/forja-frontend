@@ -3,14 +3,14 @@ import { pendingItems } from '../../src/data/sync/outbox';
 import { buildLocalContext } from '../builders/local-context';
 
 describe('limitações', () => {
-  it('USR-11: "nenhuma" é a lista vazia e não grava nada', () => {
+  it('USR-15: "nenhuma" é a lista vazia e não grava nada', () => {
     const { ctx, db } = buildLocalContext();
     const repo = createLimitationsRepository(ctx);
     expect(repo.replace([])).toEqual([]);
     expect(pendingItems(db)).toEqual([]);
   });
 
-  it('USR-11: trocar a lista exclui a área tirada, mantém a que ficou e inclui a nova', () => {
+  it('USR-15: trocar a lista exclui a área tirada, mantém a que ficou e inclui a nova', () => {
     const { ctx, db } = buildLocalContext();
     const repo = createLimitationsRepository(ctx);
     const first = repo.replace([{ bodyArea: 'knee' }, { bodyArea: 'shoulder', notes: 'Bursite' }]);
@@ -27,7 +27,7 @@ describe('limitações', () => {
     ]);
   });
 
-  it('USR-11: repetir a mesma lista não põe nada na fila; mudar só a nota atualiza', () => {
+  it('USR-15: repetir a mesma lista não põe nada na fila; mudar só a nota atualiza', () => {
     const { ctx, db } = buildLocalContext();
     const repo = createLimitationsRepository(ctx);
     repo.replace([{ bodyArea: 'wrist', notes: 'Tendinite' }]);
