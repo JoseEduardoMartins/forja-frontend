@@ -2,6 +2,12 @@ import type { AuthFailure } from '@/data/auth/auth-service';
 
 export const NEEDS_INTERNET = 'Entrar, criar conta e recuperar a senha precisam de internet.';
 
+/** Sem conexão agora: o botão fica desativado e a tela diz o motivo (decisão 153). */
+export const OFFLINE_NOW = {
+  signUp: 'Sem internet. Criar conta precisa de conexão; conecte-se para continuar.',
+  reset: 'Sem internet. Recuperar a senha precisa de conexão; conecte-se para continuar.',
+} as const;
+
 /** Mensagens de erro do acesso, em português. */
 export const authFailureMessages: Record<AuthFailure, string> = {
   offline: 'Sem internet. Conecte-se e tente de novo.',

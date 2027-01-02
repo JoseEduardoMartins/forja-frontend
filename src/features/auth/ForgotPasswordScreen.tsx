@@ -7,7 +7,8 @@ import { FormTextField } from '@/features/forms/FormTextField';
 import { Button, Screen, Text } from '@/ui';
 
 import { useAuth } from './AuthProvider';
-import { authFailureMessages, NEEDS_INTERNET } from './messages';
+import { authFailureMessages, NEEDS_INTERNET, OFFLINE_NOW } from './messages';
+import { OfflineHint } from './OfflineHint';
 import {
   PASSWORD_MIN_LENGTH,
   resetPasswordSchema,
@@ -21,7 +22,7 @@ import {
  * nova. Ao concluir, a pessoa já entra no app.
  */
 export function ForgotPasswordScreen() {
-  const { service } = useAuth();
+  const { service, online } = useAuth();
   const [email, setEmail] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [resent, setResent] = useState(false);
@@ -70,9 +71,11 @@ export function ForgotPasswordScreen() {
           testID="reset-email"
         />
         <FormError message={failure} />
+        <OfflineHint online={online} message={OFFLINE_NOW.reset} />
         <Button
           label="Enviar código"
           loading={requestForm.formState.isSubmitting}
+          disabled={!online}
           onPress={() => void submitRequest()}
           testID="reset-request-submit"
         />
@@ -118,16 +121,19 @@ export function ForgotPasswordScreen() {
         testID="reset-confirm"
       />
       <FormError message={failure} />
+      <OfflineHint online={online} message={OFFLINE_NOW.reset} />
       <Button
         label="Salvar senha nova"
         loading={resetForm.formState.isSubmitting}
+        disabled={!online}
         onPress={() => void submitReset()}
         testID="reset-submit"
       />
       <Button
         label={resent ? 'Código reenviado' : 'Reenviar código'}
         variant="ghost"
-        disabled={resent}
+        disabled={resent || !online}
+        testID="reset-resend"
         onPress={async () => setResent(await request(email))}
       />
     </Screen>

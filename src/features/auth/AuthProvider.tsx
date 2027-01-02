@@ -8,6 +8,8 @@ type AuthContextValue = {
   /** `null` enquanto a conta guardada ainda está sendo lida. */
   state: AccountState | null;
   service: AuthService;
+  /** Há conexão agora: criar conta e recuperar a senha desativam o botão sem ela (decisão 153). */
+  online: boolean;
 };
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -19,6 +21,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ runtime, children }: { runtime: AuthRuntime; children: ReactNode }) {
   const { service } = runtime;
   const [state, setState] = useState<AccountState | null>(null);
+  const [online, setOnline] = useState(true);
 
   useEffect(() => {
     let active = true;
@@ -39,13 +42,14 @@ export function AuthProvider({ runtime, children }: { runtime: AuthRuntime; chil
 
   useEffect(
     () =>
-      runtime.watchConnectivity((online) => {
-        if (online) void service.renew();
+      runtime.watchConnectivity((isOnline) => {
+        setOnline(isOnline);
+        if (isOnline) void service.renew();
       }),
     [runtime, service],
   );
 
-  return <AuthContext.Provider value={{ state, service }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ state, service, online }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextValue {

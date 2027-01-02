@@ -8,11 +8,12 @@ import { FormTextField } from '@/features/forms/FormTextField';
 import { Button, Screen, Text } from '@/ui';
 
 import { useAuth } from './AuthProvider';
-import { authFailureMessages, NEEDS_INTERNET } from './messages';
+import { authFailureMessages, NEEDS_INTERNET, OFFLINE_NOW } from './messages';
+import { OfflineHint } from './OfflineHint';
 import { PASSWORD_MIN_LENGTH, signUpSchema, type SignUpValues } from './schemas';
 
 export function SignUpScreen() {
-  const { service } = useAuth();
+  const { service, online } = useAuth();
   const [failure, setFailure] = useState<string | null>(null);
   const form = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
@@ -60,9 +61,11 @@ export function SignUpScreen() {
         testID="sign-up-confirm"
       />
       <FormError message={failure} />
+      <OfflineHint online={online} message={OFFLINE_NOW.signUp} />
       <Button
         label="Criar conta"
         loading={form.formState.isSubmitting}
+        disabled={!online}
         onPress={() => void submit()}
         testID="sign-up-submit"
       />
