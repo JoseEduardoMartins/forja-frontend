@@ -231,6 +231,16 @@ Além das pastas previstas no documento do produto, há `features/auth` (acesso)
   `app/history-session/[id].tsx` e a evolução de um exercício em `app/history-exercise/[id].tsx`.
   O gráfico (`ExerciseChart`, com `react-native-svg`) é uma imagem só para o leitor de tela, com a
   descrição de `src/features/history/chart.ts`; os valores vêm também em lista de texto.
+- Perfil e privacidade: "Editar dados" (`app/profile-data.tsx`) e "Editar preferências"
+  (`app/preferences.tsx`) gravam pelo `profileEditor` (`src/data/repositories/profile-edit.ts`):
+  peso novo vira medida nova e, sem mudança, nada vai para a fila. "Exportar meus dados" monta o
+  JSON em `src/data/repositories/export.ts` (toda tabela do contrato de sincronização com dono, sem
+  o catálogo global nem a fila) e compartilha por `expo-sharing`; o arquivo fica em
+  `cache/exportacoes/` e é apagado ao sair ou excluir a conta. "Excluir conta"
+  (`app/delete-account.tsx`) chama a RPC `delete_my_account`, só com internet.
+- Registros (`src/data/logger.ts`): a única saída para o console; cada evento tem nome fixo e só
+  campos curtos da lista (`code`, `table`, `kind`, `count`, `attempt`). Nada pessoal, de saúde ou
+  token; nada sai do aparelho. Um teste de contrato recusa `console` em outro arquivo.
 - Rota nova precisa do tipo gerado pelo Expo Router (`.expo/types/router.d.ts`, fora do git):
   rode `npx expo start` uma vez, ou o `tsc` recusa o caminho.
 - Migrações locais: `npm run db:generate` cria a próxima a partir do schema. Coluna obrigatória nova
