@@ -19,11 +19,11 @@ do teste).
 
 | Situação              |  Regras |
 | --------------------- | ------: |
-| coberto               |     299 |
+| coberto               |     302 |
 | falta teste           |       0 |
-| aguarda implementação |      10 |
+| aguarda implementação |       8 |
 | regra ambígua         |       0 |
-| **total**             | **309** |
+| **total**             | **310** |
 
 ### Parte do banco já coberta
 
@@ -203,23 +203,23 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 
 ### 2.1 Base já implementada (fase 1)
 
-| Código | Regra                                                                                          | Tipo       | Arquivo                                             |  P  | Fase | Situação |
-| ------ | ---------------------------------------------------------------------------------------------- | ---------- | --------------------------------------------------- | :-: | :--: | -------- |
-| UI-01  | Pares de texto e fundo com contraste ≥ 4,5:1 nos dois temas                                    | Unitário   | `fe/src/ui/theme/tokens.test.ts`                    | P1  |  1   | coberto  |
-| UI-02  | Tokens de cor e `tailwind.config.js` em sincronia                                              | Unitário   | `fe/src/ui/theme/tokens.test.ts`                    | P2  |  1   | coberto  |
-| UI-03  | Botão com papel, rótulo e estados desabilitado e ocupado para leitor de tela                   | Componente | `fe/src/ui/components/Button.test.tsx`              | P1  |  1   | coberto  |
-| UI-04  | Área de toque de pelo menos 48 dp nos botões e nas opções de escolha                           | Componente | `fe/tests/integration/touch-area.test.tsx`          | P1  |  1   | coberto  |
-| UI-05  | Estados de carregamento, vazio e erro com papel acessível e "Tentar de novo"                   | Componente | `fe/src/ui/components/StateViews.test.tsx`          | P1  |  1   | coberto  |
-| UI-06  | Tema segue o sistema; Perfil fixa claro ou escuro e mostra a escolha sem depender só de cor    | Componente | `fe/src/features/profile/ProfileScreen.test.tsx`    | P2  |  1   | coberto  |
-| NAV-01 | Rotas abrem as telas certas (abas, acesso, questionário)                                       | Integração | `fe/tests/integration/routes.test.tsx`              | P2  |  1   | coberto  |
-| NAV-02 | Rota inexistente mostra "Página não encontrada"                                                | Integração | `fe/tests/integration/routes.test.tsx`              | P2  |  1   | coberto  |
-| ENV-01 | Variáveis públicas validadas, com mensagem em português                                        | Unitário   | `fe/src/data/remote/env.test.ts`                    | P1  |  1   | coberto  |
-| ARQ-01 | `src/domain` não importa outras camadas, React, Expo, Supabase nem Drizzle                     | Contrato   | `fe/tests/contract/layers.test.ts`                  | P1  |  1   | coberto  |
-| ARQ-02 | `src/domain` não usa `Math.random`, `Date.now` nem `new Date()` sem argumento                  | Contrato   | `fe/tests/contract/layers.test.ts`                  | P1  |  1   | coberto  |
-| ARQ-03 | `data` só usa `domain`; `ui` não usa `features`, `data` nem rotas; `features` não usam rotas   | Contrato   | `fe/tests/contract/layers.test.ts`                  | P2  |  1   | coberto  |
-| ARQ-04 | Todo `fc.assert` é esperado com `await` ou `return` (no fast-check 5 ele devolve uma promessa) | Contrato   | `fe/tests/contract/property-tests.contract.test.ts` | P1  |  3   | coberto  |
-| ARQ-05 | O catálogo embutido tem exatamente os campos e valores dos tipos do domínio                    | Contrato   | `fe/tests/contract/domain-catalog.contract.test.ts` | P1  |  4   | coberto  |
-| UI-07  | Títulos têm papel de cabeçalho                                                                 | Integração | `fe/tests/integration/routes.test.tsx`              | P2  |  1   | coberto  |
+| Código | Regra                                                                                                    | Tipo                 | Arquivo                                                                                        |  P  | Fase | Situação |
+| ------ | -------------------------------------------------------------------------------------------------------- | -------------------- | ---------------------------------------------------------------------------------------------- | :-: | :--: | -------- |
+| UI-01  | Pares de texto e fundo com contraste ≥ 4,5:1 nos dois temas, inclusive toda cor de texto usada no código | Unitário, Contrato   | `fe/src/ui/theme/tokens.test.ts`, `fe/tests/contract/accessibility.contract.test.ts`           | P1  |  1   | coberto  |
+| UI-02  | Tokens de cor e `tailwind.config.js` em sincronia                                                        | Unitário             | `fe/src/ui/theme/tokens.test.ts`                                                               | P2  |  1   | coberto  |
+| UI-03  | Botão com papel, rótulo e estados desabilitado e ocupado para leitor de tela                             | Componente           | `fe/src/ui/components/Button.test.tsx`                                                         | P1  |  1   | coberto  |
+| UI-04  | Área de toque de pelo menos 48 dp nos botões, nas opções de escolha e em todo `Pressable`                | Componente, Contrato | `fe/tests/integration/touch-area.test.tsx`, `fe/tests/contract/accessibility.contract.test.ts` | P1  |  1   | coberto  |
+| UI-05  | Estados de carregamento, vazio e erro com papel acessível e "Tentar de novo"                             | Componente           | `fe/src/ui/components/StateViews.test.tsx`                                                     | P1  |  1   | coberto  |
+| UI-06  | Tema segue o sistema; Perfil fixa claro ou escuro e mostra a escolha sem depender só de cor              | Componente           | `fe/src/features/profile/ProfileScreen.test.tsx`                                               | P2  |  1   | coberto  |
+| NAV-01 | Rotas abrem as telas certas (abas, acesso, questionário)                                                 | Integração           | `fe/tests/integration/routes.test.tsx`                                                         | P2  |  1   | coberto  |
+| NAV-02 | Rota inexistente mostra "Página não encontrada"                                                          | Integração           | `fe/tests/integration/routes.test.tsx`                                                         | P2  |  1   | coberto  |
+| ENV-01 | Variáveis públicas validadas, com mensagem em português                                                  | Unitário             | `fe/src/data/remote/env.test.ts`                                                               | P1  |  1   | coberto  |
+| ARQ-01 | `src/domain` não importa outras camadas, React, Expo, Supabase nem Drizzle                               | Contrato             | `fe/tests/contract/layers.test.ts`                                                             | P1  |  1   | coberto  |
+| ARQ-02 | `src/domain` não usa `Math.random`, `Date.now` nem `new Date()` sem argumento                            | Contrato             | `fe/tests/contract/layers.test.ts`                                                             | P1  |  1   | coberto  |
+| ARQ-03 | `data` só usa `domain`; `ui` não usa `features`, `data` nem rotas; `features` não usam rotas             | Contrato             | `fe/tests/contract/layers.test.ts`                                                             | P2  |  1   | coberto  |
+| ARQ-04 | Todo `fc.assert` é esperado com `await` ou `return` (no fast-check 5 ele devolve uma promessa)           | Contrato             | `fe/tests/contract/property-tests.contract.test.ts`                                            | P1  |  3   | coberto  |
+| ARQ-05 | O catálogo embutido tem exatamente os campos e valores dos tipos do domínio                              | Contrato             | `fe/tests/contract/domain-catalog.contract.test.ts`                                            | P1  |  4   | coberto  |
+| UI-07  | Títulos têm papel de cabeçalho                                                                           | Integração           | `fe/tests/integration/routes.test.tsx`                                                         | P2  |  1   | coberto  |
 
 ### 2.2 Controles, usuário e saúde
 
@@ -382,10 +382,10 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | DAT-01  | Datas gravadas em UTC; "hoje" e calendário no fuso do usuário (testes em São Paulo, virada do dia) | Tabela                 | `fe/src/domain/time/dates.test.ts`                                                              | P1  |  4   | coberto               |
 | DAT-02  | Aniversário em 29/02 conta como 1º/03 em ano comum; anos bissextos                                 | Tabela                 | `fe/src/domain/profile/age.test.ts`, `fe/src/domain/time/dates.test.ts`                         | P1  |  4   | coberto               |
 | DAT-03  | Unidades: banco em kg, cm e s; interface formata em pt-BR ("42,5 kg", "16 min 30 s")               | Tabela                 | `fe/src/domain/tracking/format.test.ts`                                                         | P1  |  4   | coberto               |
-| A11Y-01 | Todas as telas com estados de carregamento, vazio, erro e offline                                  | Componente             | `fe/src/features/**`                                                                            | P1  | 5–8  | aguarda implementação |
+| A11Y-01 | Todas as telas com estados de carregamento, vazio, erro e offline                                  | Componente             | `fe/tests/integration/screen-states.test.tsx`                                                   | P1  | 5–8  | coberto               |
 | A11Y-02 | Aumento e redução indicados além da cor (texto ou ícone)                                           | Componente             | `fe/tests/integration/suggestion-screens.test.tsx`                                              | P1  |  8   | coberto               |
-| A11Y-03 | Fonte ampliada não esconde conteúdo nem botões                                                     | Componente, Manual     | `fe/src/features/**`, roteiro em `docs/a11y-checklist.md`                                       | P1  |  9   | aguarda implementação |
-| A11Y-04 | Roteiro manual com TalkBack e VoiceOver                                                            | Manual                 | `docs/a11y-checklist.md`                                                                        | P1  |  9   | aguarda implementação |
+| A11Y-03 | Fonte ampliada não esconde conteúdo nem botões                                                     | Contrato, Manual       | `fe/tests/contract/accessibility.contract.test.ts`, roteiro em `docs/a11y-checklist.md`         | P1  |  9   | coberto               |
+| A11Y-04 | Roteiro manual com TalkBack e VoiceOver (roteiro pronto; falta rodar nos aparelhos)                | Manual                 | `docs/a11y-checklist.md`                                                                        | P1  |  9   | aguarda implementação |
 | PERF-01 | Gerar plano com 500 exercícios em até 500 ms no CI                                                 | Desempenho             | `fe/tests/performance/generator.perf.ts` (`npm run test:perf`; medição: 17 ms)                  | P2  |  4   | coberto               |
 | PERF-02 | Histórico com 1.000 sessões carrega por páginas                                                    | Desempenho, Integração | `fe/tests/performance/history.perf.ts`                                                          | P2  |  8   | coberto               |
 | MUT-01  | Mutação em `src/domain` ≥ 80% (alerta)                                                             | Mutação                | `fe/stryker.config.mjs` (`npm run test:mutation`, noturno; medido: 82,9%, com 30 s por mutante) | P2  |  4   | coberto               |
@@ -405,6 +405,7 @@ decisões 27, 28 e 32.
 | ACE-03 | Senha com pelo menos 8 caracteres, igual no app e no servidor; confirmação precisa conferir                                                   | Componente, Contrato                  | `fe/tests/integration/auth-screens.test.tsx`, `fe/tests/sync/auth.test.ts`                                              | P1  |  3   | coberto  |
 | ACE-04 | Senha errada e e-mail já cadastrado dão mensagem em português e não criam conta local                                                         | Integração, Componente, Sincronização | `fe/tests/integration/auth-session.test.ts`, `fe/tests/integration/auth-screens.test.tsx`, `fe/tests/sync/auth.test.ts` | P1  |  3   | coberto  |
 | ACE-05 | Dois toques seguidos em "Entrar" enviam um pedido só                                                                                          | Componente                            | `fe/tests/integration/auth-screens.test.tsx`                                                                            | P1  |  3   | coberto  |
+| ACE-06 | Sem internet, criar conta e recuperar a senha dizem por quê e desativam enviar, salvar e reenviar; a conexão volta e libera (decisão 153)     | Componente                            | `fe/tests/integration/auth-screens.test.tsx`                                                                            | P1  |  9   | coberto  |
 | NAV-03 | Sem conta, só as telas de acesso; com conta (mesmo com a sessão terminada), o app; entrar ou criar conta abre Hoje                            | Integração, Componente                | `fe/tests/integration/routes.test.tsx`, `fe/tests/integration/auth-screens.test.tsx`, `fe/tests/sync/auth.test.ts`      | P1  |  3   | coberto  |
 | UI-08  | Campo de texto com rótulo visível como nome acessível, erro em texto anunciado ao leitor de tela e estado desabilitado                        | Componente                            | `fe/src/ui/components/TextField.test.tsx`                                                                               | P1  |  3   | coberto  |
 

@@ -241,6 +241,12 @@ Além das pastas previstas no documento do produto, há `features/auth` (acesso)
 - Registros (`src/data/logger.ts`): a única saída para o console; cada evento tem nome fixo e só
   campos curtos da lista (`code`, `table`, `kind`, `count`, `attempt`). Nada pessoal, de saúde ou
   token; nada sai do aparelho. Um teste de contrato recusa `console` em outro arquivo.
+- Acessibilidade e estados: toda tela usa o `Screen`, que sempre rola (decisão 159). Não use
+  `numberOfLines`, tamanho de fonte fixo nem altura fixa em caixa com texto: o teste
+  `tests/contract/accessibility.contract.test.ts` recusa, e também `Pressable` sem `min-h-12` e cor de
+  texto abaixo de 4,5:1. Abas e telas da execução começam com `<OfflineNotice />` (decisão 158); as
+  telas de acesso usam `online` do `useAuth()`. O roteiro manual com TalkBack, VoiceOver e fonte no
+  máximo está em `docs/a11y-checklist.md`.
 - Rota nova precisa do tipo gerado pelo Expo Router (`.expo/types/router.d.ts`, fora do git):
   rode `npx expo start` uma vez, ou o `tsc` recusa o caminho.
 - Migrações locais: `npm run db:generate` cria a próxima a partir do schema. Coluna obrigatória nova
