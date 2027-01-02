@@ -9,6 +9,7 @@ on:
       - 'tests/sync/**'
       - 'tests/support/**'
       - 'jest.sync.config.js'
+      - 'scripts/e2e-check.mjs'
       - 'package-lock.json'
       - '.github/workflows/sync.yml'
   workflow_dispatch:

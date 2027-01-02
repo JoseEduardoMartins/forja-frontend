@@ -1,0 +1,122 @@
+name: Jornadas ponta a ponta
+
+# Prompt de testes, seção 8: a branch principal roda a jornada 1; toda noite, todas (decisão 156).
+# Build Android de release apontando para o Supabase local da própria máquina do CI
+# (10.0.2.2 no emulador), com dados fictícios. Nunca usa o Supabase de produção.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 7 * * *' # 04:00 em São Paulo, depois da rodada noturna
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: 'main (só a jornada 1) ou all (todas)'
+        default: all
+        type: choice
+        options: [all, main]
+
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  android:
+    name: Maestro no emulador Android
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      E2E_SCOPE: ${{ github.event_name == 'push' && 'main' || inputs.scope || 'all' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Escolhe o branch do forja-backend
+        id: backend
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          if git ls-remote --exit-code --heads https://github.com/JoseEduardoMartins/forja-backend.git "$BRANCH" > /dev/null; then
+            echo "ref=$BRANCH" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        with:
+          repository: JoseEduardoMartins/forja-backend
+          ref: ${{ steps.backend.outputs.ref }}
+          path: forja-backend
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            forja-backend/package-lock.json
+      - run: npm ci
+      - run: npm ci
+        working-directory: forja-backend
+
+      - name: Sobe o Supabase local (banco, autenticação e API)
+        working-directory: forja-backend
+        run: npx supabase start -x storage-api,realtime,studio,edge-runtime,logflare,vector,postgres-meta,imgproxy
+
+      - name: Cliente do Postgres
+        run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
+
+      # Só a chave pública do Supabase local entra na build. A chave de serviço nunca.
+      - name: Endereço e chave pública para a build
+        working-directory: forja-backend
+        run: |
+          key=$(npx supabase status -o json | node -e "const s=JSON.parse(require('fs').readFileSync(0,'utf8'));process.stdout.write(s.PUBLISHABLE_KEY||s.ANON_KEY||'')")
+          test -n "$key"
+          echo "::add-mask::$key"
+          echo "EXPO_PUBLIC_SUPABASE_URL=http://10.0.2.2:54321" >> "$GITHUB_ENV"
+          echo "EXPO_PUBLIC_SUPABASE_ANON_KEY=$key" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+
+      # FORJA_E2E=1 libera http só nesta build (app.config.js); preview e produção não.
+      - name: Gera o projeto Android e a build de release
+        env:
+          FORJA_E2E: '1'
+          CI: '1'
+        run: |
+          npx expo prebuild --platform android --no-install
+          cd android && ./gradlew assembleRelease --no-daemon
+
+      - name: Instala o Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+
+      - name: Habilita o KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Jornadas e conferência no Postgres
+        uses: reactivecircus/android-emulator-runner@v2
+        env:
+          FORJA_BACKEND_DIR: forja-backend
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash scripts/e2e-android.sh
+
+      - name: Guarda o relatório e as capturas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-${{ github.run_id }}
+          path: |
+            reports/e2e.xml
+            ~/.maestro/tests
+          if-no-files-found: ignore
