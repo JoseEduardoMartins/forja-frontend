@@ -1,5 +1,6 @@
 import { NeedsLoginBanner } from '@/features/auth/NeedsLogin';
 import { HealthGateCard } from '@/features/health/HealthGateCard';
+import { SuggestionList } from '@/features/history/SuggestionCard';
 import { useLocalData } from '@/features/sync/LocalDataProvider';
 import { SyncStatusBadge } from '@/features/sync/SyncStatusBadge';
 import { StartPlanCard } from '@/features/workouts/StartPlanCard';
@@ -27,6 +28,12 @@ export function TodayScreen() {
       ) : (
         <StartPlanCard />
       )}
+      {/* Só as que mudam algo no treino; "manter" fica no resumo (decisão 130). */}
+      <SuggestionList
+        suggestions={repositories.suggestions.pending()}
+        title="Sugestões para o seu treino"
+        testID="today-suggestions"
+      />
     </Screen>
   );
 }

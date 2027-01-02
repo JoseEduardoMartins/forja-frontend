@@ -221,6 +221,13 @@ Além das pastas previstas no documento do produto, há `features/auth` (acesso)
 - Histórico (`src/data/repositories/history.ts`): `page` em páginas de 20 pelo cursor
   (`startedAt`, `id`) e pelo índice `workout_sessions_user_started`; `trainedDays` no fuso de São
   Paulo; `detail` com o resumo e os recordes; `series` para o gráfico.
+- Resumo e sugestões na tela: "Concluir" abre `app/session-summary/[id].tsx` (duração, séries,
+  recordes e as sugestões da sessão, inclusive "manter"); "Fechar" volta para Hoje. O cartão
+  (`src/features/history/SuggestionCard.tsx`) tem Aceitar, Ajustar valor e Ignorar; a troca por
+  dor abre Meu treino com `?swap=<exercício do treino>&suggestion=<id>&at=<agora>` (o `at` faz
+  cada toque abrir a proposta de novo). Hoje lista `suggestions.pending()`.
+- Rota nova precisa do tipo gerado pelo Expo Router (`.expo/types/router.d.ts`, fora do git):
+  rode `npx expo start` uma vez, ou o `tsc` recusa o caminho.
 - Migrações locais: `npm run db:generate` cria a próxima a partir do schema. Coluna obrigatória nova
   precisa de valor padrão no SQL (o SQLite não aceita sem), como na `0001_evolution.sql`.
 - Cronômetros (`src/domain/tracking/timer.ts`) são calculados pelo horário: guarde o estado e leia
