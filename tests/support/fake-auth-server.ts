@@ -21,6 +21,7 @@ export function fakeAuthServer(options: { tokenLifetimeSeconds?: number } = {}) 
   let issued = 0;
   const calls: string[] = [];
   let gate: Promise<void> | null = null;
+  let refuseDeletion = false;
 
   const json = (status: number, body: unknown) =>
     new Response(JSON.stringify(body), { status, headers: API_VERSION });
@@ -127,6 +128,21 @@ export function fakeAuthServer(options: { tokenLifetimeSeconds?: number } = {}) 
         email: user.email,
       });
     }
+    if (route === 'POST /rest/v1/rpc/delete_my_account') {
+      // Como a função do banco: apaga quem chama, pelo token.
+      const token = new Headers(init?.headers).get('authorization')?.replace('Bearer ', '') ?? '';
+      const sub = (
+        JSON.parse(Buffer.from(token.split('.')[1] ?? '', 'base64url').toString() || '{}') as {
+          sub?: string;
+        }
+      ).sub;
+      const user = [...users.values()].find((u) => u.id === sub);
+      if (!user || refuseDeletion)
+        return json(500, { code: 'XX000', message: 'erro interno', details: null, hint: null });
+      users.delete(user.email);
+      for (const [refresh, id] of refreshTokens) if (id === user.id) refreshTokens.delete(refresh);
+      return new Response(null, { status: 204 });
+    }
     if (route.startsWith('POST /auth/v1/logout')) return new Response(null, { status: 204 });
     return error(404, 'not_found', `rota sem resposta no servidor falso: ${route}`);
   };
@@ -151,6 +167,12 @@ export function fakeAuthServer(options: { tokenLifetimeSeconds?: number } = {}) 
         };
       });
       return release;
+    },
+    /** A conta ainda existe no servidor? */
+    hasUser: (email: string) => users.has(email),
+    /** A próxima exclusão de conta falha no servidor. */
+    refuseDeletion: (value = true) => {
+      refuseDeletion = value;
     },
     /** Revoga todas as renovações, como uma troca de senha em outro aparelho. */
     revokeAll: () => refreshTokens.clear(),

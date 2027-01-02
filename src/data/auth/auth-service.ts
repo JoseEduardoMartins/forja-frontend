@@ -211,6 +211,18 @@ export function createAuthService({ client, store, sessionStorage }: Deps) {
       }
     },
 
+    /**
+     * Exclui a conta no servidor (decisão 151): a função `delete_my_account` apaga o usuário e, pelas
+     * chaves estrangeiras, todos os dados dele. Só com internet; quem chama apaga o aparelho depois.
+     */
+    async deleteAccount(): Promise<{ ok: true } | { ok: false; failure: 'offline' | 'unknown' }> {
+      const { error } = await client.rpc('delete_my_account');
+      if (!error) return { ok: true };
+      // Sem conexão, o PostgREST devolve o erro do fetch, sem código.
+      const offline = !error.code && /^(TypeError|FetchError|AbortError)\b/.test(error.message);
+      return { ok: false, failure: offline ? 'offline' : 'unknown' };
+    },
+
     /** Liga a renovação automática só com o app em primeiro plano. */
     setForeground(active: boolean) {
       void (active ? client.auth.startAutoRefresh() : client.auth.stopAutoRefresh());

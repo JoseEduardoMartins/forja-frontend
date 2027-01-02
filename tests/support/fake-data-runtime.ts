@@ -62,6 +62,15 @@ export function fakeDataRuntime({ onboarded = true }: { onboarded?: boolean } = 
   const connectivity = new Set<(online: boolean) => void>();
   const foreground = new Set<(active: boolean) => void>();
   let ids = 0;
+  /** O que foi compartilhado (o último arquivo) e como a opção de compartilhar responde. */
+  const sharing = {
+    available: true,
+    fail: false,
+    removed: 0,
+    /** Quantas vezes a opção de compartilhar abriu. */
+    calls: 0,
+    files: [] as { fileName: string; text: string; mimeType: string }[],
+  };
 
   const runtime: DataRuntime = {
     async openDatabase(userId) {
@@ -93,6 +102,17 @@ export function fakeDataRuntime({ onboarded = true }: { onboarded?: boolean } = 
       foreground.add(listener);
       return () => foreground.delete(listener);
     },
+    async shareTextFile(fileName, text, mimeType) {
+      if (!sharing.available) return 'unavailable';
+      if (sharing.fail) throw new Error('falha ao gravar o arquivo');
+      sharing.calls += 1;
+      sharing.files = [{ fileName, text, mimeType }];
+      return 'shared';
+    },
+    removeSharedFiles() {
+      sharing.files = [];
+      sharing.removed += 1;
+    },
   };
 
   /** Grava no banco da conta antes de o app abrir, como se fosse um uso anterior offline. */
@@ -121,6 +141,7 @@ export function fakeDataRuntime({ onboarded = true }: { onboarded?: boolean } = 
     deleted,
     timers,
     scripted,
+    sharing,
     /** Liga ou desliga a internet do servidor simulado e avisa o app. */
     setOnline(online: boolean) {
       net.online = online;
