@@ -207,6 +207,19 @@ describe('sugestões em Hoje (decisões 130 a 135)', () => {
     );
   });
 
+  it('A11Y-02: a redução também vem em palavra, não só na cor', async () => {
+    const below: Done = { reps: [6, 6, 6], loadKg: 40 };
+    const app = await open('/', {
+      sessions: [
+        { at: '2027-03-07T18:00:00.000Z', until: '2027-03-07T18:40:00.000Z', bench: below },
+        { at: '2027-03-09T18:00:00.000Z', until: '2027-03-09T18:40:00.000Z', bench: below },
+      ],
+    });
+    expect(screen.getByTestId(`${benchCard(app)}-title`)).toHaveTextContent(
+      'Supino reto com barra: Reduzir',
+    );
+  });
+
   it('PRO-55: Aceitar atualiza o treino e avisa (decisão 132)', async () => {
     const app = await open('/', { sessions: [AT_MAX] });
     await tap(`${benchCard(app)}-accept`);
