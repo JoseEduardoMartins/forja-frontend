@@ -8,6 +8,7 @@ import { proposeDayEnvironment, type DayProposal } from '@/features/workouts/env
 import { Button, EmptyState, Screen, SingleChoice, Text } from '@/ui';
 
 import { startSession } from './actions';
+import { OfflineNotice } from '@/features/sync/OfflineNotice';
 
 const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -28,6 +29,7 @@ export function ElsewhereScreen({ workoutId }: { workoutId: string }) {
   if (!workout) {
     return (
       <Screen>
+        <OfflineNotice />
         <EmptyState title="Treino não encontrado" description="Volte para Hoje." />
         <Button label="Voltar" variant="secondary" onPress={close} />
       </Screen>
@@ -36,6 +38,7 @@ export function ElsewhereScreen({ workoutId }: { workoutId: string }) {
   if (environments.length === 0) {
     return (
       <Screen>
+        <OfflineNotice />
         <EmptyState
           title="Cadastre outro lugar"
           description="Com outro ambiente cadastrado, o treino de hoje se ajusta ao que existe nele."
@@ -77,6 +80,7 @@ export function ElsewhereScreen({ workoutId }: { workoutId: string }) {
 
   return (
     <Screen>
+      <OfflineNotice />
       <Text variant="title">Treinar em outro lugar hoje</Text>
       <Text>{`Só a sessão de hoje muda. ${workout.name} continua igual no seu plano.`}</Text>
       <SingleChoice

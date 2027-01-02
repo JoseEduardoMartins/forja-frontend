@@ -8,6 +8,7 @@ import { useLocalData } from '@/features/sync/LocalDataProvider';
 import { Button, EmptyState, Screen, Text, TextField } from '@/ui';
 
 import { sessionEnvironment, sessionInput } from './exercises';
+import { OfflineNotice } from '@/features/sync/OfflineNotice';
 
 const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -36,6 +37,7 @@ export function SessionAddScreen({ sessionId }: { sessionId: string }) {
   if (!setup) {
     return (
       <Screen>
+        <OfflineNotice />
         <EmptyState title="Treino não encontrado" description="Ele pode já ter terminado." />
         <Button label="Voltar" onPress={close} />
       </Screen>
@@ -60,6 +62,7 @@ export function SessionAddScreen({ sessionId }: { sessionId: string }) {
 
   return (
     <Screen>
+      <OfflineNotice />
       <Text variant="title">{`Adicionar a ${session.workoutNameSnapshot}`}</Text>
       <Text variant="muted" testID="session-add-where">
         {where

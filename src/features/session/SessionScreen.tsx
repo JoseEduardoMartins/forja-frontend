@@ -15,6 +15,7 @@ import { FinishPanel } from './FinishPanel';
 import { remaining, SessionExerciseCard, valuesOf, workingSets } from './SessionExerciseCard';
 import { SetEditor } from './SetEditor';
 import { useSessionTimers } from './timers';
+import { OfflineNotice } from '@/features/sync/OfflineNotice';
 
 const toToday = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -47,6 +48,7 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
   if (!session) {
     return (
       <Screen>
+        <OfflineNotice />
         <EmptyState title="Treino não encontrado" description="Volte para Hoje." />
         <Button label="Voltar para Hoje" variant="secondary" onPress={toToday} />
       </Screen>
@@ -168,6 +170,7 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
 
   return (
     <Screen>
+      <OfflineNotice />
       <Text variant="title">{session.workoutNameSnapshot}</Text>
       {where ? <Text variant="caption" testID="session-environment">{`Em ${where}`}</Text> : null}
       {!open ? (

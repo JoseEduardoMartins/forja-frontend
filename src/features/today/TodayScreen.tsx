@@ -8,6 +8,7 @@ import { Screen, Text } from '@/ui';
 
 import { InProgressCard, SessionConflictCard } from './InProgressCards';
 import { NextWorkoutCard } from './NextWorkoutCard';
+import { OfflineNotice } from '@/features/sync/OfflineNotice';
 
 export function TodayScreen() {
   const { repositories } = useLocalData();
@@ -15,6 +16,7 @@ export function TodayScreen() {
   const sessions = repositories.sessions.inProgress();
   return (
     <Screen>
+      <OfflineNotice />
       <Text variant="title">Hoje</Text>
       <SyncStatusBadge />
       <NeedsLoginBanner />

@@ -14,6 +14,7 @@ import { useLocalData } from '@/features/sync/LocalDataProvider';
 import { Button, EmptyState, Screen, Text, TextField } from '@/ui';
 
 import { sessionControls } from './exercises';
+import { OfflineNotice } from '@/features/sync/OfflineNotice';
 
 const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 
@@ -40,6 +41,7 @@ export function SessionExerciseEditScreen({ id }: { id: string }) {
   if (!found || !form) {
     return (
       <Screen>
+        <OfflineNotice />
         <EmptyState
           title="Exercício não encontrado"
           description="O treino pode já ter terminado. Volte para Hoje."
@@ -72,6 +74,7 @@ export function SessionExerciseEditScreen({ id }: { id: string }) {
 
   return (
     <Screen>
+      <OfflineNotice />
       <Text variant="title">{found.exerciseNameSnapshot}</Text>
       <Text variant="muted">
         Vale só para esta sessão. Ao concluir, você escolhe se leva para o treino.

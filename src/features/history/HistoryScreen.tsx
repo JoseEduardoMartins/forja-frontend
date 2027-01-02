@@ -9,6 +9,7 @@ import { useLocalData } from '@/features/sync/LocalDataProvider';
 import { Button, EmptyState, Screen, Text } from '@/ui';
 
 import { HistoryCalendar } from './HistoryCalendar';
+import { OfflineNotice } from '@/features/sync/OfflineNotice';
 
 const count = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
 
@@ -62,6 +63,7 @@ export function HistoryScreen() {
   const next = pages.at(-1)?.next ?? null;
   return (
     <Screen>
+      <OfflineNotice />
       <Text variant="title">Histórico</Text>
       <HistoryCalendar
         month={month}
