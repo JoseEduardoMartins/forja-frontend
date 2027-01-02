@@ -1,0 +1,19 @@
+# Em Hoje: "Gerar meu treino", confere a prévia e usa o plano.
+appId: app.forja.mobile
+---
+- scrollUntilVisible:
+    element:
+      id: plan-generate
+    direction: DOWN
+- tapOn:
+    id: plan-generate
+- extendedWaitUntil:
+    visible:
+      id: preview-day-0
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: plan-accept
+    direction: DOWN
+- tapOn:
+    id: plan-accept

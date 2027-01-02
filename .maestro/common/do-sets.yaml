@@ -1,0 +1,64 @@
+# Faz todas as séries do treino aberto com ${REPS} repetições e ${SECONDS} segundos (acima do
+# máximo das faixas), pulando os descansos. Com ${COUNTER} = "yes", usa o contador das
+# repetições com tempo quando ele aparece.
+appId: app.forja.mobile
+---
+- repeat:
+    while:
+      visible:
+        id: set-done
+    commands:
+      - runFlow:
+          when:
+            visible:
+              id: set-reps
+          commands:
+            - tapOn:
+                id: set-reps
+            - eraseText
+            - inputText: ${REPS}
+            - hideKeyboard
+      - runFlow:
+          when:
+            visible:
+              id: set-durationS
+          commands:
+            - tapOn:
+                id: set-durationS
+            - eraseText
+            - inputText: ${SECONDS}
+            - hideKeyboard
+      - runFlow:
+          when:
+            true: ${COUNTER === 'yes'}
+            visible:
+              id: set-counter-start
+          commands:
+            - tapOn:
+                id: set-counter-start
+            - extendedWaitUntil:
+                visible:
+                  id: set-counter-done
+                timeout: 10000
+            - assertVisible:
+                id: set-counter-reps
+            - tapOn:
+                id: set-counter-done
+      - runFlow:
+          when:
+            visible:
+              id: set-done
+          commands:
+            - scrollUntilVisible:
+                element:
+                  id: set-done
+                direction: DOWN
+            - tapOn:
+                id: set-done
+      - runFlow:
+          when:
+            visible:
+              id: session-rest-skip
+          commands:
+            - tapOn:
+                id: session-rest-skip

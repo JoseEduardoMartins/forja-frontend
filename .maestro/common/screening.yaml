@@ -1,0 +1,19 @@
+# Responde uma pergunta da triagem: "Sim" se for ${RISK}, senão "Não".
+appId: app.forja.mobile
+---
+- scrollUntilVisible:
+    element:
+      id: screening-${QUESTION}-no
+    direction: DOWN
+- runFlow:
+    when:
+      true: ${QUESTION === RISK}
+    commands:
+      - tapOn:
+          id: screening-${QUESTION}-yes
+- runFlow:
+    when:
+      true: ${QUESTION !== RISK}
+    commands:
+      - tapOn:
+          id: screening-${QUESTION}-no

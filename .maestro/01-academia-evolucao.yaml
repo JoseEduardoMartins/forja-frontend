@@ -1,0 +1,68 @@
+# E2E-01: cadastro → questionário → academia parcial → gerar → concluir o treino → aceitar o
+# aumento → o próximo treino já vem com ele. O CI confere no Postgres (scripts/e2e-check.mjs).
+appId: app.forja.mobile
+name: E2E-01 academia parcial até aceitar o aumento
+tags:
+  - main
+env:
+  EMAIL: e2e-01-${RUN_ID}@exemplo.test
+  PASSWORD: senha-e2e-forja
+---
+- runFlow:
+    file: common/sign-up.yaml
+- runFlow:
+    file: common/questionnaire.yaml
+    env:
+      TYPE: gym
+      TEMPLATE: partial-gym
+      RISK: none
+- runFlow:
+    file: common/generate-plan.yaml
+- tapOn: Hoje
+- scrollUntilVisible:
+    element:
+      id: session-start
+    direction: DOWN
+- tapOn:
+    id: session-start
+- runFlow:
+    file: common/do-sets.yaml
+    env:
+      REPS: '30'
+      SECONDS: '120'
+      COUNTER: 'no'
+- runFlow:
+    file: common/finish-session.yaml
+# Todas as séries acima do máximo: pelo menos um exercício sobe.
+- scrollUntilVisible:
+    element:
+      text: .*Aumentar.*
+    direction: DOWN
+- tapOn:
+    text: Aceitar
+    below:
+      text: .*Aumentar.*
+- extendedWaitUntil:
+    visible: Aceita
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: summary-close
+    direction: DOWN
+- tapOn:
+    id: summary-close
+# O próximo treino é o mesmo dia (1 por semana); Meu treino abre sem erro e sem pendência.
+- extendedWaitUntil:
+    visible:
+      id: next-workout-name
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: open-workout
+    direction: DOWN
+- tapOn:
+    id: open-workout
+- assertVisible: Meu treino
+- extendedWaitUntil:
+    visible: Sincronizado
+    timeout: 60000

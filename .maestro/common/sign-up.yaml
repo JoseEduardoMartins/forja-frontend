@@ -1,0 +1,26 @@
+# Abre o app do zero e cria a conta ${EMAIL} no Supabase local.
+appId: app.forja.mobile
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: sign-in-email
+    timeout: 30000
+- tapOn: Criar conta
+- tapOn:
+    id: sign-up-email
+- inputText: ${EMAIL}
+- tapOn:
+    id: sign-up-password
+- inputText: ${PASSWORD}
+- tapOn:
+    id: sign-up-confirm
+- inputText: ${PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: sign-up-submit
+- extendedWaitUntil:
+    visible:
+      id: profile-name
+    timeout: 30000

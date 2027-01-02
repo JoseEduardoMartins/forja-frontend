@@ -1,0 +1,27 @@
+# Conclui o treino aberto e espera o resumo.
+appId: app.forja.mobile
+---
+- scrollUntilVisible:
+    element:
+      id: session-finish
+    direction: DOWN
+- tapOn:
+    id: session-finish
+- runFlow:
+    when:
+      visible:
+        id: session-finish-confirm
+    commands:
+      - tapOn:
+          id: session-finish-confirm
+- runFlow:
+    when:
+      visible:
+        id: session-finish-only
+    commands:
+      - tapOn:
+          id: session-finish-only
+- extendedWaitUntil:
+    visible:
+      id: summary-workout
+    timeout: 30000

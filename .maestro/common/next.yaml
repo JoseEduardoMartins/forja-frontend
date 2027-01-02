@@ -1,0 +1,9 @@
+# "Continuar" do passo (também "Aceito" e "Concluir"), que pode estar abaixo da dobra.
+appId: app.forja.mobile
+---
+- scrollUntilVisible:
+    element:
+      id: onboarding-next
+    direction: DOWN
+- tapOn:
+    id: onboarding-next
