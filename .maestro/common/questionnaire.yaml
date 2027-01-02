@@ -1,0 +1,90 @@
+# O questionário inteiro: 1 dia por semana de 30 minutos, iniciante, sem limitações, no ambiente
+# do tipo ${TYPE} (gym ou home) com o modelo ${TEMPLATE}. A triagem responde "Não" a tudo,
+# menos ${RISK} ("none" para nenhum).
+appId: app.forja.mobile
+---
+- tapOn:
+    id: profile-name
+- inputText: Ana E2E
+- tapOn:
+    id: profile-birth-date
+- inputText: 20/05/1990
+- tapOn:
+    id: profile-height
+- inputText: '165'
+- tapOn:
+    id: profile-weight
+- inputText: 62,5
+- hideKeyboard
+- runFlow:
+    file: next.yaml
+- tapOn:
+    id: goal-hypertrophy
+- runFlow:
+    file: next.yaml
+- tapOn:
+    id: level-beginner
+- runFlow:
+    file: next.yaml
+- tapOn:
+    id: days-1
+- runFlow:
+    file: next.yaml
+- tapOn:
+    id: duration-30
+- runFlow:
+    file: next.yaml
+- tapOn:
+    id: style-balanced
+- runFlow:
+    file: next.yaml
+# Prioridades são opcionais.
+- runFlow:
+    file: next.yaml
+- tapOn:
+    id: limitation-none
+- runFlow:
+    file: next.yaml
+- tapOn:
+    id: environment-type-${TYPE}
+- scrollUntilVisible:
+    element:
+      id: environment-template-${TEMPLATE}
+    direction: DOWN
+- tapOn:
+    id: environment-template-${TEMPLATE}
+- runFlow:
+    file: next.yaml
+# Consentimento: "Aceito".
+- runFlow:
+    file: next.yaml
+- runFlow:
+    file: screening.yaml
+    env:
+      QUESTION: heart_condition
+- runFlow:
+    file: screening.yaml
+    env:
+      QUESTION: chest_pain
+- runFlow:
+    file: screening.yaml
+    env:
+      QUESTION: dizziness_or_fainting
+- runFlow:
+    file: screening.yaml
+    env:
+      QUESTION: pregnancy_or_recent_postpartum
+- runFlow:
+    file: screening.yaml
+    env:
+      QUESTION: recent_surgery_or_injury
+- runFlow:
+    file: screening.yaml
+    env:
+      QUESTION: medical_advice_against_exercise
+# "Concluir".
+- runFlow:
+    file: next.yaml
+- extendedWaitUntil:
+    visible: Hoje
+    timeout: 30000

@@ -1,7 +1,7 @@
 name: Rodada noturna
 
 # Prompt de testes, seção 8: 500 sementes por ambiente, mutação e desempenho, toda noite.
-# As jornadas de ponta a ponta (Maestro) entram quando existirem telas (Fases 5 a 9).
+# As jornadas ponta a ponta (Maestro) ficam em e2e.yml, logo depois desta rodada.
 on:
   schedule:
     - cron: '0 6 * * *' # 03:00 em São Paulo

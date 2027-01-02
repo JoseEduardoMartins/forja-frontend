@@ -46,7 +46,9 @@ export function ExerciseCard(props: ExerciseCardProps) {
       className="gap-2 rounded-xl border border-border bg-surface-muted p-3"
       testID={`exercise-${id}`}
     >
-      <Text className="text-base font-semibold text-foreground">{name}</Text>
+      <Text className="text-base font-semibold text-foreground" testID={`exercise-${id}-name`}>
+        {name}
+      </Text>
       <Text variant="caption" testID={`exercise-${id}-controls`}>
         {formatPrescription(props.prescription)}
       </Text>

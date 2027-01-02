@@ -1,0 +1,24 @@
+# E2E-05: resposta de risco na triagem → a geração fica bloqueada.
+appId: app.forja.mobile
+name: E2E-05 triagem de risco bloqueia a geração
+env:
+  EMAIL: e2e-05-${RUN_ID}@exemplo.test
+  PASSWORD: senha-e2e-forja
+---
+- runFlow:
+    file: common/sign-up.yaml
+- runFlow:
+    file: common/questionnaire.yaml
+    env:
+      TYPE: home
+      TEMPLATE: body-only
+      RISK: chest_pain
+- assertVisible: Liberação médica pendente
+- scrollUntilVisible:
+    element:
+      id: start-plan
+    direction: DOWN
+- assertNotVisible:
+    id: plan-generate
+- assertVisible:
+    id: plan-manual

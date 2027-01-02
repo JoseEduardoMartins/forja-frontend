@@ -1,0 +1,69 @@
+# E2E-02: só colchonete → gerar → aviso de cobertura → prancha com repetições e tempo.
+appId: app.forja.mobile
+name: E2E-02 só colchonete com aviso de cobertura
+env:
+  EMAIL: e2e-02-${RUN_ID}@exemplo.test
+  PASSWORD: senha-e2e-forja
+---
+- runFlow:
+    file: common/sign-up.yaml
+- runFlow:
+    file: common/questionnaire.yaml
+    env:
+      TYPE: home
+      TEMPLATE: body-and-mat
+      RISK: none
+- scrollUntilVisible:
+    element:
+      id: plan-generate
+    direction: DOWN
+- tapOn:
+    id: plan-generate
+- extendedWaitUntil:
+    visible:
+      id: plan-coverage
+    timeout: 30000
+# Com o corpo e o colchonete, algum músculo fica limitado ou sem opção, e a prévia diz.
+- assertNotVisible:
+    id: coverage-good
+- scrollUntilVisible:
+    element:
+      id: plan-accept
+    direction: DOWN
+- tapOn:
+    id: plan-accept
+# A prancha entra no treino, pelo gerador ou adicionada aqui.
+- tapOn: Meu treino
+- runFlow:
+    when:
+      notVisible: Prancha
+    commands:
+      - scrollUntilVisible:
+          element:
+            id: workout-day-0-add
+          direction: DOWN
+      - tapOn:
+          id: workout-day-0-add
+      - tapOn:
+          id: add-search
+      - inputText: Prancha
+      - hideKeyboard
+      - tapOn:
+          text: Prancha
+          index: 1
+- tapOn: Hoje
+- scrollUntilVisible:
+    element:
+      id: session-start
+    direction: DOWN
+- tapOn:
+    id: session-start
+- runFlow:
+    file: common/do-sets.yaml
+    env:
+      REPS: '12'
+      SECONDS: '2'
+      COUNTER: 'yes'
+- runFlow:
+    file: common/finish-session.yaml
+- assertVisible: Prancha

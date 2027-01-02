@@ -1,0 +1,82 @@
+# E2E-03 (e SIN-23): já conectado → modo avião → editar o plano e concluir o treino → fechar e
+# abrir → reconectar → sincronizado. O CI confere a sessão no Postgres (scripts/e2e-check.mjs).
+appId: app.forja.mobile
+name: E2E-03 treino inteiro no modo avião
+env:
+  EMAIL: e2e-03-${RUN_ID}@exemplo.test
+  PASSWORD: senha-e2e-forja
+---
+- runFlow:
+    file: common/sign-up.yaml
+- runFlow:
+    file: common/questionnaire.yaml
+    env:
+      TYPE: home
+      TEMPLATE: body-only
+      RISK: none
+- runFlow:
+    file: common/generate-plan.yaml
+- tapOn: Hoje
+- extendedWaitUntil:
+    visible: Sincronizado
+    timeout: 60000
+- setAirplaneMode: enabled
+- extendedWaitUntil:
+    visible:
+      id: offline-notice
+    timeout: 20000
+# Edita o plano sem internet: tira o primeiro exercício.
+- tapOn: Meu treino
+- scrollUntilVisible:
+    element:
+      id: exercise-.*-remove
+    direction: DOWN
+- tapOn:
+    id: exercise-.*-remove
+    index: 0
+- assertVisible:
+    id: undo-banner
+- tapOn: Hoje
+- scrollUntilVisible:
+    element:
+      id: session-start
+    direction: DOWN
+- tapOn:
+    id: session-start
+- assertVisible:
+    id: offline-notice
+- runFlow:
+    file: common/do-sets.yaml
+    env:
+      REPS: '10'
+      SECONDS: '30'
+      COUNTER: 'no'
+- runFlow:
+    file: common/finish-session.yaml
+- scrollUntilVisible:
+    element:
+      id: summary-close
+    direction: DOWN
+- tapOn:
+    id: summary-close
+# Fechar e abrir sem internet: tudo continua no aparelho.
+- stopApp
+- launchApp
+- extendedWaitUntil:
+    visible: Hoje
+    timeout: 30000
+- assertVisible:
+    id: offline-notice
+- assertVisible: Salvo neste aparelho
+- tapOn: Histórico
+- assertVisible:
+    id: history-entry-.*
+- tapOn: Hoje
+- setAirplaneMode: disabled
+- extendedWaitUntil:
+    notVisible:
+      id: offline-notice
+    timeout: 30000
+- extendedWaitUntil:
+    visible: Sincronizado
+    timeout: 90000

@@ -1,0 +1,6 @@
+# Jornadas ponta a ponta (prompt de testes, seção 6). Cada arquivo na raiz é uma jornada; as
+# partes repetidas ficam em common/. Rodam no GitHub Actions (decisão 156): `npm run test:e2e`.
+flows:
+  - '*'
+executionOrder:
+  continueOnFailure: true

@@ -364,7 +364,7 @@ Arquivo de todos, salvo indicação: `fe/src/domain/progression/progression.test
 | SIN-20 | Gatilhos: abrir, voltar ao primeiro plano, reconectar, após alteração e manual                                                                     | Unitário      | `fe/tests/integration/sync-scheduler.test.ts`, `fe/tests/integration/local-data-provider.test.tsx`, `fe/tests/integration/sync-screens.test.tsx`               | P1  |  3   | coberto               |
 | SIN-21 | Indicador: Sincronizado, Salvo neste aparelho, Sincronizando, Precisa de atenção                                                                   | Componente    | `fe/src/features/sync/status.test.ts`, `fe/tests/integration/sync-screens.test.tsx`                                                                            | P1  |  3   | coberto               |
 | SIN-22 | Perfil mostra última sincronização, pendências e "Sincronizar agora"                                                                               | Componente    | `fe/src/features/sync/status.test.ts`, `fe/tests/integration/sync-screens.test.tsx`                                                                            | P1  |  3   | coberto               |
-| SIN-23 | Falta de internet nunca bloqueia nem interrompe um treino                                                                                          | E2E           | `fe/.maestro/03-offline.yaml`                                                                                                                                  | P0  |  7   | aguarda implementação |
+| SIN-23 | Falta de internet nunca bloqueia nem interrompe um treino                                                                                          | E2E           | `fe/.maestro/03-modo-aviao.yaml`, `fe/tests/sync/e2e-check.test.ts`                                                                                            | P0  |  7   | aguarda implementação |
 | SIN-24 | Sair com pendências: avisa, oferece sincronizar e só apaga com confirmação                                                                         | Componente    | `fe/tests/integration/sync-screens.test.tsx`, `fe/tests/integration/local-data-provider.test.tsx`                                                              | P0  |  3   | coberto               |
 | SIN-25 | Atualização do catálogo global chega pela sincronização                                                                                            | Sincronização | `fe/tests/integration/local-catalog.test.ts` (o embutido não sobrescreve o recebido), `fe/tests/sync/pull.test.ts`, `fe/tests/integration/sync-engine.test.ts` | P1  |  3   | coberto               |
 | SIN-26 | Ativar plano arquiva os demais na mesma transação da RPC                                                                                           | Banco         | `be/supabase/tests/040_sync_push.test.sql`                                                                                                                     | P0  |  2   | coberto               |
@@ -475,15 +475,18 @@ Regras do plano, da edição e da entrada do gerador no aparelho, vindas das dec
 
 ## 3. Jornadas ponta a ponta (`fe/.maestro/`)
 
-| Código | Jornada                                                                                          |  P  | Fase | Situação              |
-| ------ | ------------------------------------------------------------------------------------------------ | :-: | :--: | --------------------- |
-| E2E-01 | Cadastro → questionário → academia parcial → gerar → concluir → aceitar aumento → próximo treino | P0  |  9   | aguarda implementação |
-| E2E-02 | Só colchonete → gerar → aviso de cobertura → prancha com repetições e tempo                      | P0  |  9   | aguarda implementação |
-| E2E-03 | Conectado → modo avião → editar e concluir → fechar e abrir → reconectar → sincronizado          | P0  |  9   | aguarda implementação |
-| E2E-04 | Academia → "Treinar em outro lugar hoje" → casa → plano inalterado                               | P1  |  9   | aguarda implementação |
-| E2E-05 | Resposta de risco na triagem → geração bloqueada                                                 | P0  |  9   | aguarda implementação |
+| Código | Jornada                                                                                          | Arquivo                                 |  P  | Fase | Situação              |
+| ------ | ------------------------------------------------------------------------------------------------ | --------------------------------------- | :-: | :--: | --------------------- |
+| E2E-01 | Cadastro → questionário → academia parcial → gerar → concluir → aceitar aumento → próximo treino | `fe/.maestro/01-academia-evolucao.yaml` | P0  |  9   | aguarda implementação |
+| E2E-02 | Só colchonete → gerar → aviso de cobertura → prancha com repetições e tempo                      | `fe/.maestro/02-so-colchonete.yaml`     | P0  |  9   | aguarda implementação |
+| E2E-03 | Conectado → modo avião → editar e concluir → fechar e abrir → reconectar → sincronizado          | `fe/.maestro/03-modo-aviao.yaml`        | P0  |  9   | aguarda implementação |
+| E2E-04 | Academia → "Treinar em outro lugar hoje" → casa → plano inalterado                               | `fe/.maestro/04-outro-lugar.yaml`       | P1  |  9   | aguarda implementação |
+| E2E-05 | Resposta de risco na triagem → geração bloqueada                                                 | `fe/.maestro/05-triagem-de-risco.yaml`  | P0  |  9   | aguarda implementação |
 
-As jornadas são executadas na fase 9, mas cada uma nasce na fase da funcionalidade final que ela usa.
+As jornadas estão escritas desde a parte 9c e o contrato (`fe/tests/contract/maestro.contract.test.ts`)
+confere em todo PR que os subfluxos, os `id`s e os textos existem. Elas só rodam no GitHub Actions
+(decisão 156), então seguem `aguarda implementação` até a primeira execução verde lá: nenhuma foi
+executada nesta máquina. As jornadas 1 e 3 terminam com `fe/scripts/e2e-check.mjs` no Postgres local.
 
 ---
 

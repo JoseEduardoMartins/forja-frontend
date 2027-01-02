@@ -1,0 +1,87 @@
+# E2E-04: treino da academia → "Treinar em outro lugar hoje" → casa → o plano não muda.
+appId: app.forja.mobile
+name: E2E-04 treinar em outro lugar hoje
+env:
+  EMAIL: e2e-04-${RUN_ID}@exemplo.test
+  PASSWORD: senha-e2e-forja
+---
+- runFlow:
+    file: common/sign-up.yaml
+- runFlow:
+    file: common/questionnaire.yaml
+    env:
+      TYPE: gym
+      TEMPLATE: full-gym
+      RISK: none
+- runFlow:
+    file: common/generate-plan.yaml
+# Guarda o primeiro exercício do plano para conferir depois.
+- tapOn: Meu treino
+- copyTextFrom:
+    id: exercise-.*-name
+    index: 0
+- evalScript: ${output.first = maestro.copiedText}
+- assertVisible:
+    id: workout-day-0-environment
+    text: .*Academia.*
+# Cadastra a casa, só com o corpo.
+- tapOn: Hoje
+- scrollUntilVisible:
+    element:
+      id: session-elsewhere
+    direction: DOWN
+- tapOn:
+    id: session-elsewhere
+- tapOn:
+    id: elsewhere-create
+- tapOn:
+    id: environment-type-home
+- scrollUntilVisible:
+    element:
+      id: environment-template-body-only
+    direction: DOWN
+- tapOn:
+    id: environment-template-body-only
+- scrollUntilVisible:
+    element:
+      id: environment-save
+    direction: DOWN
+- tapOn:
+    id: environment-save
+# De novo em Hoje: treinar hoje na casa.
+- tapOn: Hoje
+- scrollUntilVisible:
+    element:
+      id: session-elsewhere
+    direction: DOWN
+- tapOn:
+    id: session-elsewhere
+- tapOn: Casa
+- extendedWaitUntil:
+    visible:
+      id: elsewhere-review
+    timeout: 10000
+- scrollUntilVisible:
+    element:
+      id: elsewhere-start
+    direction: DOWN
+- tapOn:
+    id: elsewhere-start
+- extendedWaitUntil:
+    visible:
+      id: session-environment
+    timeout: 10000
+- assertVisible:
+    id: session-environment
+    text: .*Casa.*
+# O plano continua o da academia.
+- tapOn:
+    id: session-back
+- tapOn: Meu treino
+- assertVisible:
+    id: exercise-.*-name
+    index: 0
+    text: ${output.first}
+- assertVisible:
+    id: workout-day-0-environment
+    text: .*Academia.*

@@ -90,7 +90,7 @@ traz o código da regra no nome, então `npx jest -t PRO-12` roda só os testes 
 | `npm run test:perf`        | Desempenho do gerador (PERF-01): 500 exercícios em até 500 ms, medido 17 ms; histórico (PERF-02): página com 1.000 sessões em até 50 ms, medido 1,8 ms |
 | `npm run test:mutation`    | Mutação em `src/domain` com o Stryker (MUT-01); relatório em `reports/mutation/` e nota com `node scripts/mutation-score.mjs`                          |
 | `npm run test:nightly`     | O que roda à noite, menos a mutação: propriedades com 500 casos e desempenho                                                                           |
-| `npm run test:e2e`         | Jornadas do Maestro em `.maestro/` (a partir da Fase 9; precisa do Maestro e de um emulador)                                                           |
+| `npm run test:e2e`         | Jornadas E2E-01 a E2E-05 do Maestro em `.maestro/` (`--main` só a 1); precisa do Maestro, de um emulador e do Supabase local                           |
 | `npm run test:all`         | Todo o Jest e as jornadas                                                                                                                              |
 
 Os testes de banco (pgTAP) ficam no `forja-backend` (`npm run test:db`).
@@ -105,6 +105,30 @@ npx supabase start -x storage-api,realtime,studio,edge-runtime,logflare,vector,p
 O endereço e a chave pública vêm de `npx supabase status` (ou de `SUPABASE_URL`,
 `SUPABASE_PUBLISHABLE_KEY` e `MAILPIT_URL`); os usuários são fictícios, criados pelo cadastro normal.
 No CI, o workflow `sync.yml` faz o mesmo em PRs que mexem em dados, acesso ou sincronização.
+
+### Jornadas ponta a ponta
+
+As cinco jornadas ficam em `.maestro/` (uma por arquivo; as partes repetidas em `.maestro/common/`)
+e rodam no GitHub Actions (`e2e.yml`): a jornada 1 a cada push na `main` e todas toda noite, num
+emulador Android com uma build de release que fala com o Supabase local do próprio CI. Depois,
+`scripts/e2e-check.mjs` confere no Postgres local o que as jornadas 1 e 3 deixaram.
+
+Nada disso roda no `npm test`, mas `tests/contract/maestro.contract.test.ts` confere em todo PR que
+os subfluxos existem e que todo `id` e texto usado nas jornadas existe no app. E
+`tests/sync/e2e-check.test.ts` confere a conferência do Postgres com dados de verdade.
+
+Para rodar numa máquina com Android SDK, emulador e Maestro (com o Supabase local no ar):
+
+```bash
+FORJA_E2E=1 EXPO_PUBLIC_SUPABASE_URL=http://10.0.2.2:54321 EXPO_PUBLIC_SUPABASE_ANON_KEY=<chave pública de npx supabase status> npx expo prebuild --platform android --no-install
+```
+
+```bash
+(cd android && ./gradlew assembleRelease) && bash scripts/e2e-android.sh
+```
+
+`FORJA_E2E=1` libera http no Android só nessa build (`app.config.js`); as builds do EAS não ligam
+isso.
 
 Regras para escrever testes:
 
