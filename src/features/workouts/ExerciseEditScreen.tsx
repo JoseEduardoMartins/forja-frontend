@@ -111,7 +111,7 @@ export function ExerciseEditScreen({ id }: { id: string }) {
     ...(form.load ? ['load' as const] : []),
   ];
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">{exercise?.name ?? 'Exercício'}</Text>
       <Text variant="muted">As mudanças valem só para este treino.</Text>
       <TextField

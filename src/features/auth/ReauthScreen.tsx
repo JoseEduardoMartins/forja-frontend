@@ -9,7 +9,7 @@ const close = () => (router.canGoBack() ? router.back() : router.replace('/'));
 /** A sessão terminou no servidor: entrar de novo volta a sincronizar; nada local foi apagado. */
 export function ReauthScreen() {
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">Entre de novo</Text>
       <Text variant="muted">
         Sua sessão terminou. Seus treinos continuam salvos neste aparelho; entre de novo para voltar

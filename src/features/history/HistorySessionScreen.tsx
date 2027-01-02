@@ -79,7 +79,7 @@ export function HistorySessionScreen({ sessionId }: { sessionId: string }) {
   const { session, summary } = detail;
   const environment = environmentFromSnapshot(session.environmentSnapshot)?.name;
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title" testID="detail-workout">
         {session.workoutNameSnapshot}
       </Text>

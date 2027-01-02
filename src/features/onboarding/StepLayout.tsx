@@ -36,7 +36,7 @@ export function StepLayout({
   const text = STEP_TEXT[step];
   const { current, total } = stepProgress(step);
   return (
-    <Screen scroll>
+    <Screen>
       <StepProgress current={current} total={total} />
       <View className="gap-1">
         <Text variant="title">{text.title}</Text>

@@ -46,7 +46,7 @@ export function ProfileDataScreen() {
   };
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">Seus dados</Text>
       <ProfileFields
         input={input}

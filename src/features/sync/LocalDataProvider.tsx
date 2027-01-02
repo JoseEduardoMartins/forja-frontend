@@ -121,7 +121,7 @@ export type LocalData = {
 };
 
 type ContextValue =
-  { status: 'loading' } | { status: 'error' } | { status: 'ready'; data: LocalData };
+  { status: 'loading' } | { status: 'error'; retry(): void } | { status: 'ready'; data: LocalData };
 
 const LocalDataContext = createContext<ContextValue>({ status: 'loading' });
 
@@ -150,6 +150,8 @@ export function LocalDataProvider({
   const [session, setSession] = useState<Session | null>(null);
   const [sync, setSync] = useState<SyncState | null>(null);
   const [failed, setFailed] = useState(false);
+  // Cada "Tentar de novo" abre o banco outra vez.
+  const [attempt, setAttempt] = useState(0);
   const [online, setOnline] = useState(true);
 
   useEffect(() => {
@@ -191,7 +193,7 @@ export function LocalDataProvider({
       setSync(null);
       setFailed(false);
     };
-  }, [runtime, userId]);
+  }, [runtime, userId, attempt]);
 
   useEffect(() => {
     if (!session) return;
@@ -259,7 +261,7 @@ export function LocalDataProvider({
   );
 
   let value: ContextValue;
-  if (failed) value = { status: 'error' };
+  if (failed) value = { status: 'error', retry: () => setAttempt((n) => n + 1) };
   else if (!session || !sync || !repositories) value = { status: 'loading' };
   else {
     const { ctx, engine, scheduler } = session;
@@ -343,7 +345,10 @@ export function LocalDataGate({ children }: { children: ReactNode }) {
   const value = useContext(LocalDataContext);
   if (value.status === 'error') {
     return (
-      <ErrorState description="Não foi possível abrir os dados deste aparelho. Feche e abra o app." />
+      <ErrorState
+        description="Não foi possível abrir os dados deste aparelho."
+        onRetry={value.retry}
+      />
     );
   }
   if (value.status === 'loading') return <LoadingState />;

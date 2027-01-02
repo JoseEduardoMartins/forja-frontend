@@ -24,7 +24,7 @@ export function ExerciseHistoryScreen({ exerciseId }: { exerciseId: string }) {
   const points = series?.points ?? [];
   const best = series ? bestValue(series.kind, points) : null;
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title" testID="evolution-name">
         {name ?? 'Exercício'}
       </Text>

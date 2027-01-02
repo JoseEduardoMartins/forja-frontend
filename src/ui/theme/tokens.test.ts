@@ -17,17 +17,24 @@ function contrast(a: Rgb, b: Rgb): number {
   return (light + 0.05) / (dark + 0.05);
 }
 
+/** Cores de texto usadas sobre os três fundos das telas, e o texto dos botões e marcas cheias. */
+const textColors: ColorTokenName[] = [
+  'foreground',
+  'muted-foreground',
+  'primary',
+  'danger',
+  'success',
+  'warning',
+];
+const surfaces: ColorTokenName[] = ['background', 'surface', 'surface-muted'];
 const textPairs: [ColorTokenName, ColorTokenName][] = [
-  ['foreground', 'background'],
-  ['foreground', 'surface'],
-  ['foreground', 'surface-muted'],
-  ['muted-foreground', 'background'],
-  ['muted-foreground', 'surface'],
+  ...textColors.flatMap((text) =>
+    surfaces.map((surface): [ColorTokenName, ColorTokenName] => [text, surface]),
+  ),
   ['primary-foreground', 'primary'],
   ['danger-foreground', 'danger'],
   ['success-foreground', 'success'],
   ['warning-foreground', 'warning'],
-  ['primary', 'surface'],
 ];
 
 describe('tokens de cor', () => {

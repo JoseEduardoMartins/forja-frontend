@@ -41,7 +41,7 @@ export function DeleteAccountScreen() {
   };
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">Excluir conta</Text>
       <View className="gap-2">
         <Text>

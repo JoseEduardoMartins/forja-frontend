@@ -62,6 +62,8 @@ export function fakeDataRuntime({ onboarded = true }: { onboarded?: boolean } = 
   const connectivity = new Set<(online: boolean) => void>();
   const foreground = new Set<(active: boolean) => void>();
   let ids = 0;
+  /** Abrir o banco: quantas vezes ainda falha e se está segurado. */
+  const opening = { failures: 0, gate: null as Promise<void> | null };
   /** O que foi compartilhado (o último arquivo) e como a opção de compartilhar responde. */
   const sharing = {
     available: true,
@@ -74,6 +76,11 @@ export function fakeDataRuntime({ onboarded = true }: { onboarded?: boolean } = 
 
   const runtime: DataRuntime = {
     async openDatabase(userId) {
+      if (opening.gate) await opening.gate;
+      if (opening.failures > 0) {
+        opening.failures -= 1;
+        throw new Error('não abriu o banco');
+      }
       let file = files.get(userId);
       if (!file) {
         file = { db: createLocalDb().db, open: false };
@@ -142,6 +149,21 @@ export function fakeDataRuntime({ onboarded = true }: { onboarded?: boolean } = 
     timers,
     scripted,
     sharing,
+    /** As próximas `times` aberturas do banco falham. */
+    failOpen(times = 1) {
+      opening.failures = times;
+    },
+    /** Segura a abertura do banco até chamar a função devolvida. */
+    holdOpen() {
+      let release!: () => void;
+      opening.gate = new Promise<void>((resolve) => {
+        release = () => {
+          opening.gate = null;
+          resolve();
+        };
+      });
+      return release;
+    },
     /** Liga ou desliga a internet do servidor simulado e avisa o app. */
     setOnline(online: boolean) {
       net.online = online;

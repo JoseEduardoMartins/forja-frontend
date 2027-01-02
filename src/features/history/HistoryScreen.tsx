@@ -9,6 +9,7 @@ import { useLocalData } from '@/features/sync/LocalDataProvider';
 import { Button, EmptyState, Screen, Text } from '@/ui';
 
 import { HistoryCalendar } from './HistoryCalendar';
+import { OfflineNotice } from '@/features/sync/OfflineNotice';
 
 const count = (n: number, one: string, many: string) => (n === 1 ? `1 ${one}` : `${n} ${many}`);
 
@@ -28,7 +29,7 @@ function EntryRow({ entry }: { entry: HistoryEntry }) {
       accessibilityLabel={`${entry.workoutName}, ${date}${abandoned ? ', descartado' : ''}. ${details}`}
       accessibilityHint="Abre o detalhe do treino"
       onPress={() => router.push(`/history-session/${entry.id}`)}
-      className="gap-1 rounded-xl border border-border bg-surface p-4"
+      className="min-h-12 gap-1 rounded-xl border border-border bg-surface p-4"
       testID={`history-entry-${entry.id}`}
     >
       <View className="flex-row items-center justify-between gap-2">
@@ -61,7 +62,8 @@ export function HistoryScreen() {
   const entries = pages.flatMap((p) => p.entries);
   const next = pages.at(-1)?.next ?? null;
   return (
-    <Screen scroll>
+    <Screen>
+      <OfflineNotice />
       <Text variant="title">Histórico</Text>
       <HistoryCalendar
         month={month}

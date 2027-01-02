@@ -108,7 +108,7 @@ export function PlanPreviewScreen() {
   };
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">Prévia do treino</Text>
       <Text variant="muted">
         {repositories.plans.active()

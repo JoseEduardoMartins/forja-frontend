@@ -14,6 +14,7 @@ import { environmentNames } from './actions';
 import { ExerciseCard } from './ExerciseCard';
 import { StartPlanCard } from './StartPlanCard';
 import { proposeSwap } from './swap';
+import { OfflineNotice } from '@/features/sync/OfflineNotice';
 
 /** Quanto tempo "Desfazer" fica na tela depois de remover (decisão 87). */
 export const UNDO_MS = 10_000;
@@ -92,7 +93,8 @@ export function MyWorkoutScreen() {
 
   if (!active) {
     return (
-      <Screen scroll>
+      <Screen>
+        <OfflineNotice />
         <Text variant="title">Meu treino</Text>
         <StartPlanCard />
         {openCatalog}
@@ -123,7 +125,8 @@ export function MyWorkoutScreen() {
   };
 
   return (
-    <Screen scroll>
+    <Screen>
+      <OfflineNotice />
       <Text variant="title">Meu treino</Text>
       {removed ? (
         <View

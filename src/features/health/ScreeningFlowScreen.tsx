@@ -26,7 +26,7 @@ export function ScreeningFlowScreen() {
 
   if (!acceptedAt) {
     return (
-      <Screen scroll>
+      <Screen>
         <Text variant="title">Seus dados de saúde</Text>
         <ConsentContent />
         <View className="mt-auto gap-3 pt-4">
@@ -47,7 +47,7 @@ export function ScreeningFlowScreen() {
   };
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">Triagem de saúde</Text>
       <ScreeningQuestions
         answers={answers}

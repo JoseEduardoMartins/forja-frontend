@@ -50,7 +50,7 @@ describe('telas de acesso', () => {
     expect(
       screen.getByText('Entrar, criar conta e recuperar a senha precisam de internet.'),
     ).toBeOnTheScreen();
-    fake.setOnline(false);
+    await act(async () => fake.setOnline(false));
     await type('sign-in-email', ANA.email);
     await type('sign-in-password', ANA.password);
     await press('sign-in-submit');
@@ -145,6 +145,48 @@ describe('telas de acesso', () => {
     expect(
       await screen.findByText(/Se houver uma conta com ninguem@exemplo.test/),
     ).toBeOnTheScreen();
+  });
+
+  it('ACE-06: sem internet, criar conta diz por quê e desativa o botão; a conexão volta e libera', async () => {
+    const fake = await openApp('/sign-up', { signedIn: false });
+    expect(screen.queryByTestId('auth-offline')).toBeNull();
+    await act(async () => fake.setOnline(false));
+    expect(screen.getByTestId('auth-offline')).toHaveTextContent(
+      'Sem internet. Criar conta precisa de conexão; conecte-se para continuar.',
+    );
+    expect(screen.getByTestId('auth-offline')).toHaveProp('accessibilityRole', 'alert');
+    expect(screen.getByTestId('sign-up-submit')).toBeDisabled();
+    await type('sign-up-email', 'bia@exemplo.test');
+    await type('sign-up-password', 'senha-da-bia');
+    await type('sign-up-confirm', 'senha-da-bia');
+    await press('sign-up-submit');
+    expect(fake.server.calls.some((call) => call.includes('/signup'))).toBe(false);
+    await act(async () => fake.setOnline(true));
+    expect(screen.queryByTestId('auth-offline')).toBeNull();
+    expect(screen.getByTestId('sign-up-submit')).toBeEnabled();
+    await press('sign-up-submit');
+    expect(await screen.findByRole('header', { name: 'Hoje' })).toBeOnTheScreen();
+  });
+
+  it('ACE-06: sem internet, recuperar a senha desativa enviar, salvar e reenviar', async () => {
+    const fake = await openApp('/forgot-password', { signedIn: false });
+    await act(async () => fake.setOnline(false));
+    const message =
+      'Sem internet. Recuperar a senha precisa de conexão; conecte-se para continuar.';
+    expect(screen.getByTestId('auth-offline')).toHaveTextContent(message);
+    expect(screen.getByTestId('reset-request-submit')).toBeDisabled();
+    await act(async () => fake.setOnline(true));
+    expect(screen.getByTestId('reset-request-submit')).toBeEnabled();
+    await type('reset-email', ANA.email);
+    await press('reset-request-submit');
+    expect(await screen.findByTestId('reset-code')).toBeOnTheScreen();
+    await act(async () => fake.setOnline(false));
+    expect(screen.getByTestId('auth-offline')).toHaveTextContent(message);
+    expect(screen.getByTestId('reset-submit')).toBeDisabled();
+    expect(screen.getByTestId('reset-resend')).toBeDisabled();
+    await act(async () => fake.setOnline(true));
+    expect(screen.getByTestId('reset-submit')).toBeEnabled();
+    expect(screen.getByTestId('reset-resend')).toBeEnabled();
   });
 
   it('SIN-28: quando o servidor recusa a renovação, pede login sem tirar a pessoa do app', async () => {

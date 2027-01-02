@@ -75,7 +75,7 @@ export function WorkoutEnvironmentScreen({ workoutId }: { workoutId: string }) {
   const changes = proposal?.ok ? proposal.changes.filter((c) => c.kind !== 'kept') : [];
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">{`Onde fazer ${workout.name}`}</Text>
       {current === null ? (
         <Text accessibilityRole="alert" testID="day-env-missing">

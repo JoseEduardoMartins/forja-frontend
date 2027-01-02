@@ -83,7 +83,7 @@ export function HistoryCalendar({
               >
                 <View
                   className={cn(
-                    'h-8 w-8 items-center justify-center rounded-full',
+                    'min-h-8 min-w-8 items-center justify-center rounded-full px-1',
                     trained.has(date) && 'bg-primary',
                   )}
                 >

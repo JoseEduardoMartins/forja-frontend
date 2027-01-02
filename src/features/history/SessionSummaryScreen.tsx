@@ -5,6 +5,7 @@ import { Button, ErrorState, Screen, Text } from '@/ui';
 
 import { SuggestionList } from './SuggestionCard';
 import { SummaryRecords, SummaryTotals } from './SummaryParts';
+import { OfflineNotice } from '@/features/sync/OfflineNotice';
 
 const toToday = () => router.replace('/');
 
@@ -18,6 +19,7 @@ export function SessionSummaryScreen({ sessionId }: { sessionId: string }) {
   if (!detail?.summary) {
     return (
       <Screen>
+        <OfflineNotice />
         <ErrorState title="Resumo indisponível" description="Este treino não foi concluído." />
         <Button label="Fechar" onPress={toToday} testID="summary-close" />
       </Screen>
@@ -26,7 +28,8 @@ export function SessionSummaryScreen({ sessionId }: { sessionId: string }) {
   const { session, summary } = detail;
   const suggestions = repositories.suggestions.forSession(sessionId);
   return (
-    <Screen scroll>
+    <Screen>
+      <OfflineNotice />
       <Text variant="title">Treino concluído</Text>
       <Text variant="heading" testID="summary-workout">
         {session.workoutNameSnapshot}

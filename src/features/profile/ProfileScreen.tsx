@@ -9,6 +9,7 @@ import { Button, Screen, Text, useTheme } from '@/ui';
 import { PrivacySection } from './PrivacySection';
 import { ProfileDataSection } from './ProfileDataSection';
 import type { ThemePreference } from '@/ui';
+import { OfflineNotice } from '@/features/sync/OfflineNotice';
 
 const themeOptions: { value: ThemePreference; label: string }[] = [
   { value: 'system', label: 'Sistema' },
@@ -19,7 +20,8 @@ const themeOptions: { value: ThemePreference; label: string }[] = [
 /** Perfil completo: sincronização e sair dependem dos dados do aparelho. */
 export function ProfileScreen() {
   return (
-    <Screen scroll>
+    <Screen>
+      <OfflineNotice />
       <Text variant="title">Perfil</Text>
       <SyncSection />
       <ProfileDataSection />
