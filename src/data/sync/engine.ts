@@ -2,6 +2,7 @@ import { eq } from 'drizzle-orm';
 
 import type { LocalDb } from '../local/catalog';
 import { localMeta } from '../local/schema';
+import { logger } from '../logger';
 import { backoffDelay } from './backoff';
 import { outboxCount } from './outbox';
 import { pullAll } from './pull';
@@ -87,6 +88,7 @@ export function createSyncEngine({ db, transport, clock, pageSize }: SyncEngineO
     } catch (error) {
       if (!(error instanceof SyncTransportError)) throw error;
       problem = error.kind;
+      logger.warn('sync.failed', { kind: error.kind, attempt: failures + 1 });
       if (error.kind === 'unauthorized') {
         // Espera a pessoa entrar de novo; não conta como falha de rede.
         retryAt = null;

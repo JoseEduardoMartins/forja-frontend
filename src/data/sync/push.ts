@@ -7,6 +7,7 @@ import { parentRows, rowRef } from './dependencies';
 import type { OutboxItem } from './outbox';
 import { syncColumn, syncSpec, syncTable } from './tables';
 import { SyncTransportError, type SyncTransport } from './transport';
+import { logger } from '../logger';
 
 export const PUSH_BATCH_SIZE = 100;
 
@@ -107,8 +108,10 @@ export async function pushOutbox(
             })
             .where(eq(syncOutbox.mutationId, item.mutationId))
             .run();
-          if (blocks) outcome.blocked += 1;
-          else if (result.status === 'retry') transient ??= error;
+          if (blocks) {
+            outcome.blocked += 1;
+            logger.warn('sync.item_blocked', { table: item.tableName, code: result.code });
+          } else if (result.status === 'retry') transient ??= error;
         }
       }
       if (confirmed.length > 0)
