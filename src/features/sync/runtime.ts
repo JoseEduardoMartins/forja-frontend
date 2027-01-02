@@ -3,6 +3,7 @@ import { deleteDatabaseAsync } from 'expo-sqlite';
 
 import { watchConnectivity } from '@/data/device/connectivity';
 import { watchForeground } from '@/data/device/foreground';
+import { removeSharedFiles, shareTextFile } from '@/data/device/share-file';
 import type { LocalDb } from '@/data/local/catalog';
 import { openLocalDatabase } from '@/data/local/database';
 import { localDatabaseName } from '@/data/local/database-name';
@@ -22,6 +23,14 @@ export type DataRuntime = {
   timers: Timers;
   watchForeground(listener: (active: boolean) => void): () => void;
   watchConnectivity(listener: (online: boolean) => void): () => void;
+  /** Abre a opção de compartilhar do sistema com um arquivo de texto (exportar, decisão 150). */
+  shareTextFile(
+    fileName: string,
+    text: string,
+    mimeType: string,
+  ): Promise<'shared' | 'unavailable'>;
+  /** Apaga os arquivos exportados do cache. */
+  removeSharedFiles(): void;
 };
 
 let runtime: DataRuntime | undefined;
@@ -43,6 +52,8 @@ export function getDataRuntime(): DataRuntime {
       },
       watchForeground,
       watchConnectivity,
+      shareTextFile,
+      removeSharedFiles,
     };
   }
   return runtime;

@@ -5,6 +5,9 @@ import { HealthSection } from '@/features/health/HealthSection';
 import { SignOutSection } from '@/features/sync/SignOutSection';
 import { SyncSection } from '@/features/sync/SyncSection';
 import { Button, Screen, Text, useTheme } from '@/ui';
+
+import { PrivacySection } from './PrivacySection';
+import { ProfileDataSection } from './ProfileDataSection';
 import type { ThemePreference } from '@/ui';
 
 const themeOptions: { value: ThemePreference; label: string }[] = [
@@ -19,9 +22,11 @@ export function ProfileScreen() {
     <Screen scroll>
       <Text variant="title">Perfil</Text>
       <SyncSection />
+      <ProfileDataSection />
       <EnvironmentsSection />
       <HealthSection />
       <ThemeSection />
+      <PrivacySection />
       <SignOutSection />
     </Screen>
   );

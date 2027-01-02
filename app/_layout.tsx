@@ -51,6 +51,9 @@ function Routes({ hasAccount }: { hasAccount: boolean }) {
         <Stack.Screen name="session-summary/[id]" />
         <Stack.Screen name="history-session/[id]" />
         <Stack.Screen name="history-exercise/[id]" />
+        <Stack.Screen name="profile-data" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="preferences" options={{ presentation: 'modal' }} />
+        <Stack.Screen name="delete-account" options={{ presentation: 'modal' }} />
       </Stack.Protected>
       <Stack.Protected guard={hasAccount && !onboarded} redirectTo={home}>
         <Stack.Screen name="onboarding" />

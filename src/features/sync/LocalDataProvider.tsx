@@ -3,6 +3,7 @@ import { createContext, useContext, useEffect, useMemo, useState, type ReactNode
 import { applyEmbeddedCatalog } from '@/data/local/catalog';
 import type { LocalContext } from '@/data/local/context';
 import { createBodyMeasurementsRepository } from '@/data/repositories/body-measurements';
+import { logger } from '@/data/logger';
 import { createCatalogRepository } from '@/data/repositories/catalog';
 import { createEnvironmentsRepository } from '@/data/repositories/environments';
 import { createCustomExercisesRepository } from '@/data/repositories/custom-exercises';
@@ -16,6 +17,8 @@ import { createHealthScreeningsRepository } from '@/data/repositories/health-scr
 import { createLimitationsRepository } from '@/data/repositories/limitations';
 import { completeOnboarding } from '@/data/repositories/onboarding';
 import { createOnboardingDraftStore } from '@/data/repositories/onboarding-draft';
+import { createExportRepository } from '@/data/repositories/export';
+import { createProfileEditor } from '@/data/repositories/profile-edit';
 import { createPlansRepository } from '@/data/repositories/plans';
 import { createSessionEnd } from '@/data/repositories/session-end';
 import { createSessionsRepository } from '@/data/repositories/sessions';
@@ -53,6 +56,8 @@ export type LocalData = {
     profile: ReturnType<typeof createProfileRepository>;
     preferences: ReturnType<typeof createPreferencesRepository>;
     measurements: ReturnType<typeof createBodyMeasurementsRepository>;
+    /** Editar dados, peso e preferências pelo Perfil (decisão 152). */
+    profileEditor: ReturnType<typeof createProfileEditor>;
     environments: ReturnType<typeof createEnvironmentsRepository>;
     healthScreenings: ReturnType<typeof createHealthScreeningsRepository>;
     limitations: ReturnType<typeof createLimitationsRepository>;
@@ -101,6 +106,18 @@ export type LocalData = {
   retryBlocked(): Promise<SyncResult>;
   /** Apaga o banco deste aparelho e sai da conta (decisão 21). Quem chama já pediu confirmação. */
   signOut(): Promise<void>;
+  /** Há conexão agora (o aviso de sem internet e as ações que precisam dela, decisão 153). */
+  online: boolean;
+  /**
+   * Exclui a conta no servidor e, se deu certo, apaga o banco deste aparelho e sai (decisão 151).
+   * Quem chama já pediu a confirmação.
+   */
+  deleteAccount(): Promise<{ ok: true } | { ok: false; failure: 'offline' | 'unknown' }>;
+  /**
+   * Monta o arquivo com os dados do usuário e abre a opção de compartilhar (decisão 150). Funciona
+   * sem internet, com o que está no aparelho.
+   */
+  exportData(): Promise<'shared' | 'unavailable' | 'failed'>;
 };
 
 type ContextValue =
@@ -133,6 +150,7 @@ export function LocalDataProvider({
   const [session, setSession] = useState<Session | null>(null);
   const [sync, setSync] = useState<SyncState | null>(null);
   const [failed, setFailed] = useState(false);
+  const [online, setOnline] = useState(true);
 
   useEffect(() => {
     if (!userId) return;
@@ -159,6 +177,7 @@ export function LocalDataProvider({
         void scheduler.onOpen();
       },
       () => {
+        logger.error('local_db.open_failed');
         if (!cancelled) setFailed(true);
       },
     );
@@ -179,9 +198,10 @@ export function LocalDataProvider({
     const stopForeground = runtime.watchForeground(
       (active) => void session.scheduler.onForeground(active),
     );
-    const stopConnectivity = runtime.watchConnectivity(
-      (online) => void session.scheduler.onConnectivity(online),
-    );
+    const stopConnectivity = runtime.watchConnectivity((isOnline) => {
+      setOnline(isOnline);
+      void session.scheduler.onConnectivity(isOnline);
+    });
     return () => {
       stopForeground();
       stopConnectivity();
@@ -200,6 +220,7 @@ export function LocalDataProvider({
         profile: createProfileRepository(session.ctx),
         preferences: createPreferencesRepository(session.ctx),
         measurements: createBodyMeasurementsRepository(session.ctx),
+        profileEditor: createProfileEditor(session.ctx),
         environments: createEnvironmentsRepository(session.ctx),
         healthScreenings: createHealthScreeningsRepository(session.ctx),
         limitations: createLimitationsRepository(session.ctx),
@@ -261,8 +282,37 @@ export function LocalDataProvider({
         async signOut() {
           scheduler.dispose();
           session.close();
+          runtime.removeSharedFiles();
           await runtime.deleteDatabase(session.userId);
           await service.signOut();
+        },
+        online,
+        async exportData() {
+          try {
+            const document = createExportRepository(ctx).build();
+            const day = localDate(document.exportedAt);
+            return await runtime.shareTextFile(
+              `forja-dados-${day}.json`,
+              JSON.stringify(document, null, 2),
+              'application/json',
+            );
+          } catch {
+            logger.error('export.failed');
+            return 'failed';
+          }
+        },
+        async deleteAccount() {
+          const result = await service.deleteAccount();
+          if (!result.ok) {
+            logger.error('account.delete_failed', { kind: result.failure });
+            return result;
+          }
+          scheduler.dispose();
+          session.close();
+          runtime.removeSharedFiles();
+          await runtime.deleteDatabase(session.userId);
+          await service.signOut();
+          return result;
         },
       },
     };
