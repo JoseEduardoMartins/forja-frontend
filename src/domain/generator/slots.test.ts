@@ -51,7 +51,7 @@ describe('vagas', () => {
     });
   });
 
-  it('decisão 49: isolador do dia Inferior trabalha um músculo inferior; do Superior, um superior', () => {
+  it('GER-05: isolador do dia Inferior trabalha um músculo inferior; do Superior, um superior (decisão 49)', () => {
     const plan = generatePlan({ level: 'beginner', daysPerWeek: 4, sessionMinutes: 120 });
     const lowerSlugs = new Set(['glutes', 'quads', 'hamstrings', 'calves']);
     for (const day of plan.days) {

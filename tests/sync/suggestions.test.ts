@@ -128,7 +128,7 @@ describe('sugestões e histórico no Supabase local', () => {
     expect(tablet.suggestions.forSession(session.id)[0]!.status).toBe('accepted');
   });
 
-  it('decisão 139: o histórico do outro aparelho mostra as mesmas sessões, com o resumo', async () => {
+  it('EXE-24: o histórico do outro aparelho mostra as mesmas sessões, com o resumo (decisão 139)', async () => {
     const account = await createAccount(supabase, 'historico');
     const phone = await openSyncDevice(supabase, account);
     const tablet = await openSyncDevice(supabase, account);

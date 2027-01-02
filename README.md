@@ -7,9 +7,10 @@ aumentar, manter ou reduzir a carga.
 Este repositório tem o app (React Native + Expo). O banco, as migrações, a RLS e o seed ficam em
 [`forja-backend`](https://github.com/JoseEduardoMartins/forja-backend).
 
-> **Estado:** Fases 1 a 8 concluídas (base, banco, offline e sincronização, domínio, entrada,
-> treino, execução e evolução). Fase 9 (finalização) em andamento. Decisões em
-> [`docs/decisoes.md`](docs/decisoes.md); publicação em [`docs/publicacao.md`](docs/publicacao.md).
+> **Estado:** Fases 1 a 9 concluídas e aprovadas (base, banco, offline e sincronização, domínio, entrada,
+> treino, execução, evolução e finalização). Critérios de aceite em
+> [`docs/aceite.md`](docs/aceite.md); decisões em [`docs/decisoes.md`](docs/decisoes.md);
+> publicação em [`docs/publicacao.md`](docs/publicacao.md).
 
 ## Stack
 
@@ -84,6 +85,7 @@ pode lê-las.
 | `npm run contracts:copy`  | Copia os contratos do `forja-backend`                                                       |
 | `npm run contracts:check` | Confere se a cópia está igual à do backend                                                  |
 | `npm run check:bundle`    | Gera o bundle de produção (Android e iOS) e confere o que foi embutido (SEG-07)             |
+| `npm run check:matrix`    | Confere a matriz de testes contra os dois repositórios (precisa do `forja-backend` ao lado) |
 
 O CI (`.github/workflows/ci.yml`) roda lint, tipos, formatação e testes a cada PR, e o bundle de
 produção com um Supabase fictício: o endereço dado precisa estar lá e não pode haver chave de
@@ -96,6 +98,9 @@ desempenho e a mutação do domínio; a nota de mutação abaixo de 80% vira um 
 Cada regra de negócio tem um código (`CTL-01`, `PRO-12`...) e está na matriz
 [`docs/test-matrix.md`](docs/test-matrix.md), com o tipo de teste, o arquivo e a situação. Todo teste
 traz o código da regra no nome, então `npx jest -t PRO-12` roda só os testes daquela regra.
+`npm run check:matrix` confere a matriz contra os dois repositórios: o resumo, uma linha por regra,
+os arquivos apontados e o código em cada teste (MAT-01 a MAT-06). Roda no CI, no job que baixa também
+o `forja-backend`.
 
 | Comando                    | O que roda                                                                                                                                             |
 | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -107,7 +112,7 @@ traz o código da regra no nome, então `npx jest -t PRO-12` roda só os testes 
 | `npm run test:mutation`    | Mutação em `src/domain` com o Stryker (MUT-01); relatório em `reports/mutation/` e nota com `node scripts/mutation-score.mjs`                          |
 | `npm run test:nightly`     | O que roda à noite, menos a mutação: propriedades com 500 casos e desempenho                                                                           |
 | `npm run test:e2e`         | Jornadas E2E-01 a E2E-05 do Maestro em `.maestro/` (`--main` só a 1); precisa do Maestro, de um emulador e do Supabase local                           |
-| `npm run test:all`         | Todo o Jest e as jornadas                                                                                                                              |
+| `npm run test:all`         | Todo o Jest, a conferência da matriz e as jornadas                                                                                                     |
 
 Os testes de banco (pgTAP) ficam no `forja-backend` (`npm run test:db`).
 

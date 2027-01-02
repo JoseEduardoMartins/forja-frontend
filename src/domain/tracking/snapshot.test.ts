@@ -159,7 +159,7 @@ describe('cópia da prescrição ao iniciar (decisão 110)', () => {
     });
   });
 
-  it('decisão 119: o ambiente copiado volta no formato do domínio, com o objeto confirmado', () => {
+  it('EXE-10: o ambiente copiado volta no formato do domínio, com o objeto confirmado (decisão 119)', () => {
     const raw = environmentSnapshot('Casa', [
       {
         equipmentId: 'e1',

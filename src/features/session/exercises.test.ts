@@ -44,7 +44,7 @@ const copy = environmentSnapshot('Casa', [
 ]);
 
 describe('o ambiente da sessão (decisão 119)', () => {
-  it('decisão 119: vale o que foi copiado ao começar, não o ambiente como está agora', () => {
+  it('EXE-10: vale o que foi copiado ao começar, não o ambiente como está agora (decisão 119)', () => {
     expect(
       sessionEnvironment(repositories(true), { environmentId: 'casa', environmentSnapshot: copy }),
     ).toEqual({
@@ -66,7 +66,7 @@ describe('o ambiente da sessão (decisão 119)', () => {
     });
   });
 
-  it('decisão 119: ambiente excluído depois de começar fica com espaço pequeno e sem impacto', () => {
+  it('EXE-10: ambiente excluído depois de começar fica com espaço pequeno e sem impacto (decisão 119)', () => {
     const day = sessionEnvironment(repositories(false), {
       environmentId: 'casa',
       environmentSnapshot: copy,
@@ -75,7 +75,7 @@ describe('o ambiente da sessão (decisão 119)', () => {
     expect(day?.environment.equipment.map((e) => e.equipmentId)).toEqual(['colchonete']);
   });
 
-  it('decisão 96: sessão sem cópia usa o ambiente do dia', () => {
+  it('EXE-10: sessão sem cópia usa o ambiente do dia (decisão 96)', () => {
     expect(
       sessionEnvironment(repositories(true), { environmentId: null, environmentSnapshot: null }),
     ).toBe(live);

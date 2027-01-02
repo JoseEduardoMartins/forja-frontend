@@ -139,7 +139,7 @@ describe('sugestões ao concluir (decisão 128)', () => {
     expect(planRow(s, s.bench.id).targetLoadKg).toBe(40);
   });
 
-  it('decisão 130: "manter" fica gravado para o resumo, mas não aparece em Hoje', () => {
+  it('PRO-49: "manter" fica gravado para o resumo, mas não aparece em Hoje (decisão 130)', () => {
     const s = setup();
     const { session } = train(s, { bench: ALL_AT_MAX, pushUp: WITHIN });
     expect(byExercise(s.suggestions.forSession(session.id), s.pushUp.id)).toEqual([
@@ -148,7 +148,7 @@ describe('sugestões ao concluir (decisão 128)', () => {
     expect(s.suggestions.pending().map((x) => x.workoutExerciseId)).toEqual([s.bench.id]);
   });
 
-  it('decisão 128: exercício pulado não recebe sugestão', () => {
+  it('PRO-47: exercício pulado não recebe sugestão (decisão 128)', () => {
     const s = setup();
     const session = s.sessions.start({ workoutId: s.day.id });
     const [benchEntry, pushUpEntry] = session.exercises;
@@ -162,7 +162,7 @@ describe('sugestões ao concluir (decisão 128)', () => {
     ]);
   });
 
-  it('decisão 128: exercício avulso, acrescentado só na sessão, não recebe sugestão', () => {
+  it('PRO-47: exercício avulso, acrescentado só na sessão, não recebe sugestão (decisão 128)', () => {
     const s = setup();
     const session = s.sessions.start({ workoutId: s.day.id });
     const added = s.sessions.addExercise(session.id, {
@@ -191,7 +191,7 @@ describe('sugestões ao concluir (decisão 128)', () => {
     );
   });
 
-  it('decisão 128: treino de um plano que deixou de ser o ativo não recebe sugestão', () => {
+  it('PRO-47: treino de um plano que deixou de ser o ativo não recebe sugestão (decisão 128)', () => {
     const s = setup();
     const session = s.sessions.start({ workoutId: s.day.id });
     ALL_AT_MAX.reps.forEach((reps, i) =>
@@ -206,7 +206,7 @@ describe('sugestões ao concluir (decisão 128)', () => {
     expect(s.suggestions.forSession(session.id)).toEqual([]);
   });
 
-  it('decisão 128: exercício trocado só na sessão não recebe sugestão do exercício do treino', () => {
+  it('PRO-47: exercício trocado só na sessão não recebe sugestão do exercício do treino (decisão 128)', () => {
     const s = setup();
     const session = s.sessions.start({ workoutId: s.day.id });
     const pushUpEntry = session.exercises[1]!;
@@ -231,7 +231,7 @@ describe('sugestões ao concluir (decisão 128)', () => {
     expect(byExercise(s.suggestions.forSession(session.id), s.pushUp.id)).toEqual([]);
   });
 
-  it('decisão 128: compara com o treino como ficou depois de "Atualizar o treino"', () => {
+  it('PRO-47: compara com o treino como ficou depois de "Atualizar o treino" (decisão 128)', () => {
     const s = setup();
     const session = s.sessions.start({ workoutId: s.day.id });
     const benchEntry = session.exercises[0]!;
@@ -258,13 +258,13 @@ describe('sugestões ao concluir (decisão 128)', () => {
     ]);
   });
 
-  it('decisão 129: sessão descartada não gera sugestão', () => {
+  it('PRO-48: sessão descartada não gera sugestão (decisão 129)', () => {
     const s = setup();
     const { session } = train(s, { bench: ALL_AT_MAX }, 'abandon');
     expect(s.suggestions.forSession(session.id)).toEqual([]);
   });
 
-  it('decisão 129: sessão descartada não entra na comparação das sessões seguidas', () => {
+  it('PRO-48: sessão descartada não entra na comparação das sessões seguidas (decisão 129)', () => {
     const s = setup();
     const easy = { reps: [10, 10, 10], loadKg: 40, effort: 'easy' as const };
     train(s, { bench: easy });
@@ -276,7 +276,7 @@ describe('sugestões ao concluir (decisão 128)', () => {
     ]);
   });
 
-  it('decisão 131: a nova sugestão do mesmo exercício do treino ignora a anterior pendente', () => {
+  it('PRO-50: a nova sugestão do mesmo exercício do treino ignora a anterior pendente (decisão 131)', () => {
     const s = setup();
     const first = train(s, { bench: ALL_AT_MAX });
     const second = train(s, { bench: ALL_AT_MAX });
@@ -291,7 +291,7 @@ describe('sugestões ao concluir (decisão 128)', () => {
 describe('aceitar, ajustar e ignorar', () => {
   const benchSuggestion = (s: Setup) => byExercise(s.suggestions.pending(), s.bench.id)[0]!;
 
-  it('decisão 132: aceitar grava o treino e a situação juntos', () => {
+  it('PRO-51: aceitar grava o treino e a situação juntos (decisão 132)', () => {
     const s = setup();
     train(s, { bench: ALL_AT_MAX });
     const suggestion = benchSuggestion(s);
@@ -343,7 +343,7 @@ describe('aceitar, ajustar e ignorar', () => {
     expect(planRow(s, s.bench.id).targetLoadKg).toBe(40);
   });
 
-  it('decisão 133: com a carga do treino mudada, recusa com o aviso e marca como ignorada', () => {
+  it('PRO-52: com a carga do treino mudada, recusa com o aviso e marca como ignorada (decisão 133)', () => {
     const s = setup();
     train(s, { bench: ALL_AT_MAX });
     const suggestion = benchSuggestion(s);
@@ -357,7 +357,7 @@ describe('aceitar, ajustar e ignorar', () => {
     expect(s.suggestions.forSession(suggestion.sessionId)[0]!.status).toBe('dismissed');
   });
 
-  it('decisão 133: com o exercício trocado no treino, recusa e marca como ignorada', () => {
+  it('PRO-52: com o exercício trocado no treino, recusa e marca como ignorada (decisão 133)', () => {
     const s = setup();
     train(s, { bench: ALL_AT_MAX });
     const suggestion = benchSuggestion(s);
@@ -388,7 +388,7 @@ describe('aceitar, ajustar e ignorar', () => {
     });
   });
 
-  it('decisão 134: valor fora do passo do ambiente é recusado e nada muda', () => {
+  it('PRO-53: valor fora do passo do ambiente é recusado e nada muda (decisão 134)', () => {
     const s = setup();
     train(s, { bench: ALL_AT_MAX });
     const suggestion = benchSuggestion(s);
@@ -429,7 +429,7 @@ describe('aceitar, ajustar e ignorar', () => {
     expect(history.sets).toHaveLength(3);
   });
 
-  it('decisão 135: a troca por dor não tem Aceitar; "Trocar no treino" troca e marca como aceita', () => {
+  it('PRO-54: a troca por dor não tem Aceitar; "Trocar no treino" troca e marca como aceita (decisão 135)', () => {
     const s = setup();
     train(s, { bench: { ...ALL_AT_MAX, pain: true } });
     const [pain] = byExercise(s.suggestions.pending(), s.bench.id);

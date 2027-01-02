@@ -34,14 +34,14 @@ describe('ajuste ao tempo', () => {
     expect(seconds(entries)).toBeLessThanOrEqual(1000);
   });
 
-  it('decisão 8: o cardio do emagrecimento sai junto com os isoladores', () => {
+  it('GER-23: o cardio do emagrecimento sai junto com os isoladores (decisão 8)', () => {
     const day = [entry('main'), entry('isolation'), entry('cardio')];
     const { entries } = fitToTime(day, 1100);
     // 300 + 3 × 360 = 1380 s; o cardio, no fim, sai primeiro e basta: 1020 s.
     expect(entries.map((e) => e.role)).toEqual(['main', 'isolation']);
   });
 
-  it('decisão 49: com tudo em 1 série e ainda acima, tira exercícios do fim, mas não o de equilíbrio', () => {
+  it('GER-13, GER-21: com tudo em 1 série e ainda acima, tira exercícios do fim, mas não o de equilíbrio (decisão 49)', () => {
     const day = [entry('main', 1), entry('main', 1), entry('balance', 1), entry('main', 1)];
     const { entries, trimmed } = fitToTime(day, 600);
     expect(trimmed).toBe(true);
