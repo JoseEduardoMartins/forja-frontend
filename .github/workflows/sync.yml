@@ -12,6 +12,7 @@ on:
       - 'scripts/e2e-check.mjs'
       - 'package-lock.json'
       - '.github/workflows/sync.yml'
+      - 'scripts/supabase-start-ci.sh'
   workflow_dispatch:
 
 concurrency:
@@ -55,8 +56,7 @@ jobs:
         working-directory: forja-backend
 
       - name: Sobe o Supabase local (banco, autenticação, API e caixa de e-mail)
-        working-directory: forja-backend
-        run: npx supabase start -x storage-api,realtime,studio,edge-runtime,logflare,vector,postgres-meta,imgproxy
+        run: bash scripts/supabase-start-ci.sh
 
       # Um teste publica uma versão do catálogo direto no banco local (psql em DB_URL).
       - name: Cliente do Postgres
