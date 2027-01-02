@@ -58,8 +58,7 @@ jobs:
         working-directory: forja-backend
 
       - name: Sobe o Supabase local (banco, autenticação e API)
-        working-directory: forja-backend
-        run: npx supabase start -x storage-api,realtime,studio,edge-runtime,logflare,vector,postgres-meta,imgproxy
+        run: bash scripts/supabase-start-ci.sh
 
       - name: Cliente do Postgres
         run: command -v psql || (sudo apt-get update && sudo apt-get install -y postgresql-client)
