@@ -6,6 +6,10 @@
 module.exports = {
   preset: 'jest-expo',
   setupFilesAfterEnv: ['<rootDir>/jest/setup.ts'],
+  // As telas montam o app inteiro (Expo Router). Sozinho, o teste mais lento leva 1,5 s; com todos os
+  // arquivos em paralelo, o primeiro teste de um arquivo passou de 5 s (o padrão do Jest) no CI e
+  // aqui. O limite é de travamento, não de desempenho: desempenho é `npm run test:perf`.
+  testTimeout: 30_000,
   testPathIgnorePatterns: ['/node_modules/', '/.expo/', '<rootDir>/tests/sync/'],
   // Cópias temporárias do Stryker (testes de mutação).
   modulePathIgnorePatterns: ['<rootDir>/.stryker-tmp/', '<rootDir>/reports/'],
