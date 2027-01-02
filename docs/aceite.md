@@ -6,7 +6,7 @@ Um critério está **atendido** quando todas as regras citadas estão `coberto`,
 que falha se ela for quebrada. O conferidor da matriz (`npm run check:matrix`, MAT-06) confere que
 toda regra citada aqui existe na matriz.
 
-Revisado em 2027-01-01, no fim da Fase 9.
+Revisado em 2027-01-01, no fim da Fase 9; aprovado em 2027-01-02.
 
 ## Resumo
 

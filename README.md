@@ -7,7 +7,7 @@ aumentar, manter ou reduzir a carga.
 Este repositório tem o app (React Native + Expo). O banco, as migrações, a RLS e o seed ficam em
 [`forja-backend`](https://github.com/JoseEduardoMartins/forja-backend).
 
-> **Estado:** Fases 1 a 9 entregues (base, banco, offline e sincronização, domínio, entrada,
+> **Estado:** Fases 1 a 9 concluídas e aprovadas (base, banco, offline e sincronização, domínio, entrada,
 > treino, execução, evolução e finalização). Critérios de aceite em
 > [`docs/aceite.md`](docs/aceite.md); decisões em [`docs/decisoes.md`](docs/decisoes.md);
 > publicação em [`docs/publicacao.md`](docs/publicacao.md).
