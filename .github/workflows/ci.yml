@@ -32,6 +32,40 @@ jobs:
       - name: Testes
         run: npm test -- --ci --coverage
 
+  matrix:
+    name: Matriz de testes
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      # Usa o branch de mesmo nome no forja-backend quando existir (mudanças casadas); senão, main.
+      - name: Escolhe o branch do forja-backend
+        id: backend
+        env:
+          BRANCH: ${{ github.head_ref || github.ref_name }}
+        run: |
+          if git ls-remote --exit-code --heads https://github.com/JoseEduardoMartins/forja-backend.git "$BRANCH" > /dev/null; then
+            echo "ref=$BRANCH" >> "$GITHUB_OUTPUT"
+          else
+            echo "ref=main" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          repository: JoseEduardoMartins/forja-backend
+          ref: ${{ steps.backend.outputs.ref }}
+          path: forja-backend
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # Resumo, regras únicas, arquivos apontados e o código da regra em cada teste (MAT-01 a 05).
+      - name: Matriz de acordo com os dois repositórios
+        env:
+          FORJA_BACKEND_DIR: forja-backend
+        run: npm run check:matrix
+
   bundle:
     name: Bundle de produção
     runs-on: ubuntu-latest

@@ -78,7 +78,7 @@
     "test:mutation": "stryker run",
     "test:nightly": "FORJA_PROPERTY_RUNS=500 jest src/domain tests/contract && npm run test:perf",
     "test:e2e": "node scripts/run-e2e.mjs",
-    "test:all": "jest && npm run test:sync && npm run test:e2e",
+    "test:all": "jest && npm run check:matrix && npm run test:sync && npm run test:e2e",
     "test:watch": "jest --watch",
     "test:coverage": "jest --coverage",
     "format": "prettier --write .",
@@ -88,6 +88,7 @@
     "db:check": "drizzle-kit generate && git diff --exit-code -- src/data/local/migrations && test -z \"$(git status --porcelain -- src/data/local/migrations)\"",
     "contracts:copy": "node scripts/copy-contracts.mjs",
     "contracts:check": "node scripts/copy-contracts.mjs --check",
+    "check:matrix": "node scripts/check-matrix.mjs",
     "check:bundle": "node scripts/check-bundle.mjs"
   },
   "private": true
