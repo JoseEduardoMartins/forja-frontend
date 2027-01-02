@@ -7,7 +7,7 @@ import { SignInForm } from './SignInForm';
 
 export function SignInScreen() {
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">Entrar</Text>
       <Text variant="muted">Acesse com seu e-mail e senha.</Text>
       <SignInForm />

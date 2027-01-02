@@ -57,7 +57,7 @@ export function ForgotPasswordScreen() {
 
   if (!email) {
     return (
-      <Screen scroll>
+      <Screen>
         <Text variant="title">Recuperar senha</Text>
         <Text variant="muted">Enviaremos um código para o seu e-mail.</Text>
         <FormTextField
@@ -82,7 +82,7 @@ export function ForgotPasswordScreen() {
   }
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">Recuperar senha</Text>
       <Text variant="muted">
         Se houver uma conta com {email}, ela vai receber um código de 6 números. Digite o código e a

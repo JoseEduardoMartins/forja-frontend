@@ -53,7 +53,7 @@ export function AddExerciseScreen({ workoutId }: { workoutId: string }) {
   };
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">{`Adicionar a ${workout.name}`}</Text>
       <Text variant="muted" testID="add-where">
         {where

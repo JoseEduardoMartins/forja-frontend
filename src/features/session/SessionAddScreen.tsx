@@ -59,7 +59,7 @@ export function SessionAddScreen({ sessionId }: { sessionId: string }) {
   };
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">{`Adicionar a ${session.workoutNameSnapshot}`}</Text>
       <Text variant="muted" testID="session-add-where">
         {where

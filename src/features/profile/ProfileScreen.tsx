@@ -19,7 +19,7 @@ const themeOptions: { value: ThemePreference; label: string }[] = [
 /** Perfil completo: sincronização e sair dependem dos dados do aparelho. */
 export function ProfileScreen() {
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">Perfil</Text>
       <SyncSection />
       <ProfileDataSection />

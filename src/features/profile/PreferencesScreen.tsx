@@ -77,7 +77,7 @@ export function PreferencesScreen() {
   };
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">Preferências de treino</Text>
       <View className="gap-4">
         <SingleChoice

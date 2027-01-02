@@ -55,7 +55,7 @@ export function CatalogScreen() {
   };
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">Catálogo de exercícios</Text>
       <TextField
         label="Buscar exercício"

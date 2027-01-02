@@ -95,7 +95,7 @@ export function CustomExerciseScreen({ id }: { id: string }) {
   };
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">{isNew ? 'Novo exercício' : 'Editar exercício'}</Text>
       <Text variant="muted">
         O treino gerado não usa exercícios próprios: você os adiciona ao treino.

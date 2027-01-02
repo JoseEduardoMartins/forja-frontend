@@ -27,7 +27,7 @@ export function SignUpScreen() {
   });
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">Criar conta</Text>
       <Text variant="muted">Comece com seu e-mail e uma senha.</Text>
       <FormTextField

@@ -167,7 +167,7 @@ export function SessionScreen({ sessionId }: { sessionId: string }) {
   };
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">{session.workoutNameSnapshot}</Text>
       {where ? <Text variant="caption" testID="session-environment">{`Em ${where}`}</Text> : null}
       {!open ? (

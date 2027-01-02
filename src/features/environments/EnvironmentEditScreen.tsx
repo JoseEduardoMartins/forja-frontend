@@ -95,7 +95,7 @@ export function EnvironmentEditScreen({ id }: { id: string }) {
   };
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">{isNew ? 'Novo ambiente' : 'Editar ambiente'}</Text>
       <EnvironmentForm catalog={catalog} templates={templates} controller={controller} now={now} />
       {error ? (

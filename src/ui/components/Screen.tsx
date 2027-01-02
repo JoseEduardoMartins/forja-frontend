@@ -7,23 +7,24 @@ import { cn } from '../cn';
 
 export type ScreenProps = {
   children: ReactNode;
-  scroll?: boolean;
   edges?: Edge[];
   className?: string;
 };
 
-/** Contêiner de tela: fundo do tema, área segura e rolagem opcional. */
-export function Screen({ children, scroll = false, edges = ['top'], className }: ScreenProps) {
-  const content = <View className={cn('flex-1 gap-4 px-5 py-4', className)}>{children}</View>;
+/**
+ * Contêiner de tela: fundo do tema, área segura e rolagem. Toda tela rola, para que a fonte
+ * ampliada do sistema nunca esconda texto nem botões (decisão 155).
+ */
+export function Screen({ children, edges = ['top'], className }: ScreenProps) {
   return (
     <SafeAreaView edges={edges} className="flex-1 bg-background">
-      {scroll ? (
-        <ScrollView contentContainerClassName="flex-grow" keyboardShouldPersistTaps="handled">
-          {content}
-        </ScrollView>
-      ) : (
-        content
-      )}
+      <ScrollView
+        contentContainerClassName="flex-grow"
+        keyboardShouldPersistTaps="handled"
+        testID="screen-scroll"
+      >
+        <View className={cn('flex-1 gap-4 px-5 py-4', className)}>{children}</View>
+      </ScrollView>
     </SafeAreaView>
   );
 }

@@ -14,7 +14,7 @@ export function TodayScreen() {
   const active = repositories.plans.active();
   const sessions = repositories.sessions.inProgress();
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">Hoje</Text>
       <SyncStatusBadge />
       <NeedsLoginBanner />

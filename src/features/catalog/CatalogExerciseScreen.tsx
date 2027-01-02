@@ -54,7 +54,7 @@ export function CatalogExerciseScreen({ id }: { id: string }) {
   };
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">{exercise.name}</Text>
       {isOwn ? (
         <Text variant="caption" testID="exercise-own">

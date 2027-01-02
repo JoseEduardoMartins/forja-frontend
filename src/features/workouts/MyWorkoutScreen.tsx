@@ -92,7 +92,7 @@ export function MyWorkoutScreen() {
 
   if (!active) {
     return (
-      <Screen scroll>
+      <Screen>
         <Text variant="title">Meu treino</Text>
         <StartPlanCard />
         {openCatalog}
@@ -123,7 +123,7 @@ export function MyWorkoutScreen() {
   };
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">Meu treino</Text>
       {removed ? (
         <View

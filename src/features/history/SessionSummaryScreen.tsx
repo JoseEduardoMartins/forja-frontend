@@ -26,7 +26,7 @@ export function SessionSummaryScreen({ sessionId }: { sessionId: string }) {
   const { session, summary } = detail;
   const suggestions = repositories.suggestions.forSession(sessionId);
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">Treino concluído</Text>
       <Text variant="heading" testID="summary-workout">
         {session.workoutNameSnapshot}

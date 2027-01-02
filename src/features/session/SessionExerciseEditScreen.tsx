@@ -71,7 +71,7 @@ export function SessionExerciseEditScreen({ id }: { id: string }) {
   };
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">{found.exerciseNameSnapshot}</Text>
       <Text variant="muted">
         Vale só para esta sessão. Ao concluir, você escolhe se leva para o treino.

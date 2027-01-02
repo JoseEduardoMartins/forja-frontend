@@ -76,7 +76,7 @@ export function ElsewhereScreen({ workoutId }: { workoutId: string }) {
   const kept = proposal?.ok ? proposal.changes.filter((c) => c.kind !== 'removed').length : 0;
 
   return (
-    <Screen scroll>
+    <Screen>
       <Text variant="title">Treinar em outro lugar hoje</Text>
       <Text>{`Só a sessão de hoje muda. ${workout.name} continua igual no seu plano.`}</Text>
       <SingleChoice
