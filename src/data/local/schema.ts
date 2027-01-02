@@ -16,7 +16,15 @@
  * Além delas: `sync_outbox` (fila de envio), `sync_cursors` (um cursor por tabela) e `local_meta`.
  */
 import { sql } from 'drizzle-orm';
-import { check, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core';
+import {
+  check,
+  index,
+  integer,
+  primaryKey,
+  real,
+  sqliteTable,
+  text,
+} from 'drizzle-orm/sqlite-core';
 
 const timestamps = {
   createdAt: text('created_at').notNull(),
@@ -314,19 +322,24 @@ export const workoutExercises = sqliteTable(
 // ---------------------------------------------------------------------------------------------
 // Execução (a sessão guarda cópias: editar o treino não muda o histórico)
 
-export const workoutSessions = sqliteTable('workout_sessions', {
-  id: text('id').primaryKey(),
-  userId: text('user_id').notNull(),
-  workoutId: text('workout_id').references(() => workouts.id),
-  environmentId: text('environment_id').references(() => trainingEnvironments.id),
-  environmentSnapshot: json<Record<string, unknown>>('environment_snapshot'),
-  workoutNameSnapshot: text('workout_name_snapshot').notNull(),
-  status: text('status').notNull(),
-  startedAt: text('started_at').notNull(),
-  finishedAt: text('finished_at'),
-  notes: text('notes'),
-  ...timestamps,
-});
+export const workoutSessions = sqliteTable(
+  'workout_sessions',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    workoutId: text('workout_id').references(() => workouts.id),
+    environmentId: text('environment_id').references(() => trainingEnvironments.id),
+    environmentSnapshot: json<Record<string, unknown>>('environment_snapshot'),
+    workoutNameSnapshot: text('workout_name_snapshot').notNull(),
+    status: text('status').notNull(),
+    startedAt: text('started_at').notNull(),
+    finishedAt: text('finished_at'),
+    notes: text('notes'),
+    ...timestamps,
+  },
+  // O histórico vem em páginas, da mais recente para a mais antiga (decisão 139, PERF-02).
+  (t) => [index('workout_sessions_user_started').on(t.userId, t.startedAt, t.id)],
+);
 
 export const sessionExercises = sqliteTable('session_exercises', {
   id: text('id').primaryKey(),
@@ -386,6 +399,8 @@ export const progressionSuggestions = sqliteTable('progression_suggestions', {
   suggestedValue: real('suggested_value'),
   suggestedExerciseId: text('suggested_exercise_id').references(() => exercises.id),
   reasonCode: text('reason_code').notNull(),
+  // O texto mostrado ao criar a sugestão: motivo e o que fazer (PRO-41).
+  message: text('message').notNull(),
   status: text('status').notNull().default('pending'),
   algorithmVersion: text('algorithm_version').notNull(),
   ...timestamps,

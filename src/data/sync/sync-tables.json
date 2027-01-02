@@ -658,6 +658,7 @@
         "suggested_value",
         "suggested_exercise_id",
         "reason_code",
+        "message",
         "status",
         "algorithm_version",
         "created_at",
@@ -675,6 +676,7 @@
         "suggested_value",
         "suggested_exercise_id",
         "reason_code",
+        "message",
         "status",
         "algorithm_version",
         "created_at",
@@ -684,5 +686,5 @@
       "position": 22
     }
   ],
-  "hash": "ed2376171256dd4f86e83c2479c5faa786d78de6ec917933ad17a4fbb3aa3929"
+  "hash": "a6083607b4c4c27909964ef20a64ca25e60fd127e608e65a7d00cd346961bf0d"
 }

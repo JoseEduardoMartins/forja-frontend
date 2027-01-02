@@ -1,7 +1,7 @@
 /**
  * @jest-environment node
  */
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -41,6 +41,55 @@ describe('migrações do SQLite', () => {
       ).toBe(journal.entries.length);
       expect(again.prepare('select value from local_meta').all()).toEqual([{ value: 'v' }]);
       again.close();
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it('SEG-09: o banco da versão anterior, com dados, recebe a migração nova sem perder nada', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'forja-db-'));
+    try {
+      // A versão anterior: só a primeira migração.
+      const previous = join(dir, 'previous');
+      mkdirSync(join(previous, 'meta'), { recursive: true });
+      const [first] = journal.entries;
+      copyFileSync(
+        join(MIGRATIONS_FOLDER, `${first!.tag}.sql`),
+        join(previous, `${first!.tag}.sql`),
+      );
+      writeFileSync(
+        join(previous, 'meta', '_journal.json'),
+        JSON.stringify({ ...journal, entries: [first] }),
+      );
+      const file = join(dir, 'forja.db');
+      const old = new Database(file);
+      // Só as linhas que a migração toca; os pais não importam aqui.
+      old.pragma('foreign_keys = OFF');
+      migrate(drizzle(old), { migrationsFolder: previous });
+      const ts = `'2027-01-01T10:00:00.000Z', '2027-01-01T10:00:00.000Z'`;
+      old.exec(`
+        insert into workout_sessions (id, user_id, workout_name_snapshot, status, started_at, created_at, updated_at)
+        values ('s1', 'u1', 'Treino A', 'completed', '2027-01-01T09:00:00.000Z', ${ts});
+        insert into progression_suggestions
+          (id, user_id, workout_exercise_id, session_exercise_id, action, reason_code, algorithm_version, created_at, updated_at)
+        values ('p1', 'u1', 'we1', 'se1', 'maintain', 'within_range', 'forja-prog/1', ${ts});
+      `);
+      old.close();
+
+      const current = new Database(file);
+      migrate(drizzle(current), { migrationsFolder: MIGRATIONS_FOLDER });
+      expect(current.prepare('select id, status from workout_sessions').all()).toEqual([
+        { id: 's1', status: 'completed' },
+      ]);
+      expect(current.prepare('select id, message from progression_suggestions').all()).toEqual([
+        { id: 'p1', message: 'Sugestão criada antes de o motivo ser guardado.' },
+      ]);
+      expect(
+        current
+          .prepare(`select name from sqlite_master where type = 'index' and name = ?`)
+          .get('workout_sessions_user_started'),
+      ).toEqual({ name: 'workout_sessions_user_started' });
+      current.close();
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

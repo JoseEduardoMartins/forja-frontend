@@ -6,10 +6,15 @@ import { createBodyMeasurementsRepository } from '../../src/data/repositories/bo
 import { createCatalogRepository } from '../../src/data/repositories/catalog';
 import { createCustomExercisesRepository } from '../../src/data/repositories/custom-exercises';
 import { createEnvironmentsRepository } from '../../src/data/repositories/environments';
+import { createHistoryRepository } from '../../src/data/repositories/history';
 import { createPlansRepository } from '../../src/data/repositories/plans';
-import { createProfileRepository } from '../../src/data/repositories/profile';
+import {
+  createPreferencesRepository,
+  createProfileRepository,
+} from '../../src/data/repositories/profile';
 import { createSessionEnd } from '../../src/data/repositories/session-end';
 import { createSessionsRepository } from '../../src/data/repositories/sessions';
+import { createSuggestionsRepository } from '../../src/data/repositories/suggestions';
 import { createSyncEngine } from '../../src/data/sync/engine';
 import { upsertRow } from '../../src/data/sync/outbox';
 import { fromServer, SYNC_TABLES, type SyncTableName } from '../../src/data/sync/tables';
@@ -74,6 +79,9 @@ export async function openSyncDevice(
     plans: createPlansRepository(ctx),
     sessions: createSessionsRepository(ctx),
     sessionEnd: createSessionEnd(ctx),
+    suggestions: createSuggestionsRepository(ctx),
+    history: createHistoryRepository(ctx),
+    preferences: createPreferencesRepository(ctx),
     catalog: createCatalogRepository(db),
     /** "Sincronizar agora". */
     sync: () => engine.sync({ force: true }),
