@@ -1,16 +1,12 @@
 import { router } from 'expo-router';
-import { View } from 'react-native';
 
-import { formatMetric, METRIC_LABELS } from '@/domain/tracking/metrics';
-import { formatDuration } from '@/domain/tracking/format';
 import { useLocalData } from '@/features/sync/LocalDataProvider';
 import { Button, ErrorState, Screen, Text } from '@/ui';
 
 import { SuggestionList } from './SuggestionCard';
+import { SummaryRecords, SummaryTotals } from './SummaryParts';
 
 const toToday = () => router.replace('/');
-
-const sets = (n: number) => (n === 1 ? '1 série' : `${n} séries`);
 
 /**
  * O resumo ao concluir (EXE-19, decisão 136): duração, séries concluídas, recordes e as sugestões
@@ -35,38 +31,8 @@ export function SessionSummaryScreen({ sessionId }: { sessionId: string }) {
       <Text variant="heading" testID="summary-workout">
         {session.workoutNameSnapshot}
       </Text>
-      <View
-        className="gap-1 rounded-xl border border-border bg-surface p-4"
-        testID="summary-totals"
-      >
-        <Text testID="summary-duration">{`Duração: ${formatDuration(summary.durationSeconds)}`}</Text>
-        <Text testID="summary-sets">
-          {`Séries concluídas: ${summary.workingSets}${
-            summary.warmupSets > 0 ? `, mais ${sets(summary.warmupSets)} de aquecimento` : ''
-          }`}
-        </Text>
-        {summary.skippedExercises > 0 ? (
-          <Text testID="summary-skipped">
-            {summary.skippedExercises === 1
-              ? '1 exercício pulado'
-              : `${summary.skippedExercises} exercícios pulados`}
-          </Text>
-        ) : null}
-      </View>
-      <View className="gap-2" testID="summary-records">
-        <Text variant="heading">Recordes</Text>
-        {summary.records.length === 0 ? (
-          <Text variant="muted" testID="summary-no-records">
-            Nenhum recorde desta vez.
-          </Text>
-        ) : (
-          summary.records.map((r, i) => (
-            <Text key={r.exerciseId} testID={`summary-record-${i}`}>
-              {`${r.name}: ${METRIC_LABELS[r.kind].toLowerCase()}, ${formatMetric(r.kind, r.value)} (antes, ${formatMetric(r.kind, r.previous)})`}
-            </Text>
-          ))
-        )}
-      </View>
+      <SummaryTotals summary={summary} testID="summary" />
+      <SummaryRecords summary={summary} testID="summary" />
       <SuggestionList
         suggestions={suggestions}
         title="Para o próximo treino"

@@ -226,6 +226,11 @@ Além das pastas previstas no documento do produto, há `features/auth` (acesso)
   (`src/features/history/SuggestionCard.tsx`) tem Aceitar, Ajustar valor e Ignorar; a troca por
   dor abre Meu treino com `?swap=<exercício do treino>&suggestion=<id>&at=<agora>` (o `at` faz
   cada toque abrir a proposta de novo). Hoje lista `suggestions.pending()`.
+- Telas do histórico: a aba `app/(tabs)/history.tsx` tem o calendário (`HistoryCalendar`, grade em
+  `src/domain/time/calendar.ts`, sem `Date`) e a lista com "Carregar mais"; o detalhe fica em
+  `app/history-session/[id].tsx` e a evolução de um exercício em `app/history-exercise/[id].tsx`.
+  O gráfico (`ExerciseChart`, com `react-native-svg`) é uma imagem só para o leitor de tela, com a
+  descrição de `src/features/history/chart.ts`; os valores vêm também em lista de texto.
 - Rota nova precisa do tipo gerado pelo Expo Router (`.expo/types/router.d.ts`, fora do git):
   rode `npx expo start` uma vez, ou o `tsc` recusa o caminho.
 - Migrações locais: `npm run db:generate` cria a próxima a partir do schema. Coluna obrigatória nova
